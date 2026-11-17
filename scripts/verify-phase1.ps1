@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Phase2, [switch]$Phase3)
+param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,14 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+if ($Phase4) {
+    $Phase3 = $true
+    $settings.STAYORA_MQ_ENABLED = 'true'
+    $settings.STAYORA_PAYMENT_WINDOW_MS = '10000'
+    $settings.STAYORA_CLOSE_DELAY_LEVEL = '3'
+    $settings.STAYORA_DELAY_CONSUMER_ENABLED = 'true'
+    $settings.STAYORA_TASK_PORT = '48086'
+}
 if ($Phase3) {
     $Phase2 = $true
     $settings.STAYORA_PAY_PORT = '48084'
@@ -29,9 +37,19 @@ if ($Phase2) {
 }
 
 function Invoke-Checked {
-    param([string]$Command, [string[]]$Arguments)
-    & $Command @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE" }
+    param([string]$Command, [string[]]$Arguments, [string]$LogPath)
+    if ($LogPath) {
+        $ErrorActionPreference = 'Continue'
+        & $Command @Arguments 2>&1 | ForEach-Object { $_.ToString() } |
+            Tee-Object -FilePath $LogPath | Out-Host
+    } else {
+        & $Command @Arguments
+    }
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0) {
+        $detail = if ($LogPath) { " See $LogPath" } else { '' }
+        throw "$Command $($Arguments -join ' ') failed with exit code $exitCode.$detail"
+    }
 }
 
 function Request {
@@ -89,7 +107,7 @@ try {
     if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $phase = if ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
+    $phase = if ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
     $project = if ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
     $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
@@ -97,9 +115,15 @@ try {
     $compose = @('compose', '--env-file', '.env.test.example', '-p', $project, '--profile', 'apps')
     Invoke-Checked .\mvnw.cmd @('-B', '-ntp', 'clean', 'verify') | Tee-Object -FilePath (Join-Path $evidence 'build.log') | Out-Host
     $dependencies = if ($Phase2) { @('mysql', 'redis-state') } else { @('mysql') }
+    if ($Phase4) { $dependencies += 'rocketmq-broker' }
     Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240') + @($dependencies))
+    if ($Phase4) {
+        Invoke-Checked docker ($compose + @('exec', '-T', 'rocketmq-broker', 'sh', '/stayora/create-event-topics.sh')) `
+            -LogPath (Join-Path $evidence 'rocketmq-topics.log')
+    }
     $apps = @('user-service', 'hotel-service', 'reserve-service')
     if ($Phase3) { $apps += 'pay-service' }
+    if ($Phase4) { $apps += 'task-service' }
     Invoke-Checked docker ($compose + @('up', '-d', '--build') + $apps)
     $user = "http://127.0.0.1:$env:STAYORA_USER_PORT"
     $hotel = "http://127.0.0.1:$env:STAYORA_HOTEL_PORT"
@@ -110,6 +134,7 @@ try {
         $pay = "http://127.0.0.1:$env:STAYORA_PAY_PORT"
         $healthUrls += $pay
     }
+    if ($Phase4) { $healthUrls += "http://127.0.0.1:$env:STAYORA_TASK_PORT" }
     foreach ($url in $healthUrls) {
         $ready = $false
         $deadline = (Get-Date).AddSeconds(120)
@@ -208,7 +233,10 @@ try {
     $normalized = ($counts -join ' ').Trim() -replace '\s+', ','
     Require ($normalized -eq '3,2,4,6,4,6,6,3') 'account, catalog, guard and seed row counts'
 
-    if ($Phase2) {
+    if ($Phase4) {
+        & (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
+        Write-Host "Phase 4 reliability checks passed. Evidence: $evidence"
+    } elseif ($Phase2) {
         & (Join-Path $PSScriptRoot 'check-phase2-booking.ps1')
         if ($Phase3) {
             & (Join-Path $PSScriptRoot 'check-phase3-payment.ps1')

@@ -27,8 +27,11 @@ public class OrderPaymentController {
     private final PaymentPeer peer;
     private final int internalPort;
     private final Environment environment;
+    private final OrderMaintenance maintenance;
+    private final RoomRebuild roomRebuild;
 
-    public OrderPaymentController(OrderLifecycle orders, OrderEffects effects, Environment environment,
+    public OrderPaymentController(OrderLifecycle orders, OrderEffects effects, Environment environment, OrderMaintenance maintenance,
+                                  RoomRebuild roomRebuild,
                                   @Value("${STAYORA_CATALOG_PORT:18183}") int internalPort,
                                   @Value("${STAYORA_PAYMENT_SECRET:}") String secret) {
         this.orders = orders;
@@ -36,6 +39,8 @@ public class OrderPaymentController {
         this.peer = new PaymentPeer(secret);
         this.internalPort = internalPort;
         this.environment = environment;
+        this.maintenance = maintenance;
+        this.roomRebuild = roomRebuild;
     }
 
     @GetMapping("/internal/payments/orders/{no}")
@@ -49,6 +54,23 @@ public class OrderPaymentController {
     public void capture(@RequestBody Capture notice, HttpServletRequest request) {
         requirePeer(request);
         orders.capture(notice);
+    }
+
+    @GetMapping("/internal/payments/capture-receipts/{trade}")
+    public java.util.Map<String, Boolean> captureReceipt(@PathVariable String trade, HttpServletRequest request) {
+        requirePeer(request);
+        return java.util.Collections.singletonMap("processed", maintenance.received(trade));
+    }
+
+    @PostMapping("/internal/payments/maintenance/{batch}")
+    public java.util.Map<String, Integer> maintain(@PathVariable String batch, HttpServletRequest request) {
+        requirePeer(request);
+        return maintenance.run(batch);
+    }
+
+    @PostMapping("/operator/rooms/rebuild")
+    public java.util.Map<String, Object> rebuildRooms() {
+        return roomRebuild.rebuild();
     }
 
     @PostMapping("/orders/{no}/cancel")

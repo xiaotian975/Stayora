@@ -2,6 +2,7 @@ package com.stayora.pay;
 
 import com.stayora.common.payment.PaymentContract.Capture;
 import com.stayora.common.payment.PaymentContract.Order;
+import com.stayora.common.messaging.Outbox;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -16,9 +17,11 @@ import java.util.UUID;
 @Repository
 public class PaymentStore {
     private final JdbcTemplate jdbc;
+    private final Outbox outbox;
 
-    public PaymentStore(JdbcTemplate jdbc) {
+    public PaymentStore(JdbcTemplate jdbc, Outbox outbox) {
         this.jdbc = jdbc;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -85,9 +88,23 @@ public class PaymentStore {
         if (!actual.signedText().equals(notice.signedText())) {
             throw conflict("PROVIDER_TRADE_MISMATCH");
         }
-        jdbc.update("INSERT INTO payment_capture(trade_no,order_no,recorded_ms) VALUES(?,?,?) "
-                + "ON DUPLICATE KEY UPDATE trade_no=trade_no", notice.tradeNo, notice.orderNo, now());
+        ensureCaptureEvent(notice);
         jdbc.update("UPDATE payment_order SET status='CAPTURED' WHERE order_no=? AND status='OPEN'", notice.orderNo);
+    }
+
+    private void ensureCaptureEvent(Capture notice) {
+        if (!exists("SELECT COUNT(*) FROM payment_capture WHERE trade_no=?", notice.tradeNo)) {
+            jdbc.update("INSERT INTO payment_capture(trade_no,order_no,recorded_ms) VALUES(?,?,?)",
+                    notice.tradeNo, notice.orderNo, now());
+        }
+        String published = jdbc.queryForObject("SELECT outbox_event_id FROM payment_capture WHERE trade_no=?",
+                String.class, notice.tradeNo);
+        if (published == null) {
+            String eventId = outbox.append("PAYMENT_CAPTURED", notice.orderNo, notice, 0);
+            if (eventId != null) {
+                jdbc.update("UPDATE payment_capture SET outbox_event_id=? WHERE trade_no=?", eventId, notice.tradeNo);
+            }
+        }
     }
 
     @Transactional
@@ -97,8 +114,12 @@ public class PaymentStore {
         if (exists("SELECT COUNT(*) FROM payment_settlement WHERE trade_no=?", trade)) {
             throw conflict("CAPTURE_ALREADY_SETTLED");
         }
+        boolean first = !exists("SELECT COUNT(*) FROM payment_refund WHERE trade_no=?", trade);
         jdbc.update("INSERT INTO payment_refund(refund_no,trade_no,amount_minor,currency,refunded_ms) VALUES(?,?,?,?,?) "
                 + "ON DUPLICATE KEY UPDATE trade_no=trade_no", id(), trade, capture.amountMinor, capture.currency, now());
+        if (first) {
+            outbox.append("REFUND_SUCCEEDED", orderNo, capture, 0);
+        }
         return jdbc.queryForObject("SELECT refund_no FROM payment_refund WHERE trade_no=?", String.class, trade);
     }
 

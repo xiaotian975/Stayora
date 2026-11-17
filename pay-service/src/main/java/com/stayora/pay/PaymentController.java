@@ -38,12 +38,15 @@ public class PaymentController {
     private final RestTemplate reserve;
     private final Environment environment;
     private final int internalPort;
+    private final boolean reliableMessages;
+    private final FundsReconciliation reconciliation;
 
-    public PaymentController(PaymentStore payments, Environment environment, RestTemplateBuilder builder,
+    public PaymentController(PaymentStore payments, Environment environment, RestTemplateBuilder builder, FundsReconciliation reconciliation,
                              @Value("${STAYORA_PAYMENT_SECRET:}") String serviceSecret,
                              @Value("${STAYORA_PROVIDER_SECRET:}") String providerSecret,
                              @Value("${STAYORA_RESERVE_URL:http://127.0.0.1:18183}") String reserveUrl,
-                             @Value("${STAYORA_PAY_INTERNAL_PORT:18184}") int internalPort) {
+                             @Value("${STAYORA_PAY_INTERNAL_PORT:18184}") int internalPort,
+                             @Value("${STAYORA_MQ_ENABLED:false}") boolean reliableMessages) {
         this.payments = payments;
         this.environment = environment;
         this.peer = new PaymentPeer(serviceSecret);
@@ -51,6 +54,8 @@ public class PaymentController {
         this.reserve = builder.rootUri(reserveUrl).setConnectTimeout(Duration.ofSeconds(2))
                 .setReadTimeout(Duration.ofSeconds(5)).build();
         this.internalPort = internalPort;
+        this.reliableMessages = reliableMessages;
+        this.reconciliation = reconciliation;
     }
 
     @PostMapping("/orders/{no}/payment")
@@ -90,7 +95,7 @@ public class PaymentController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "INVALID_SIGNATURE");
         }
         payments.record(notice);
-        if ("CAPTURED".equals(notice.outcome)) {
+        if ("CAPTURED".equals(notice.outcome) && !reliableMessages) {
             try {
                 reserve.postForLocation("/internal/payments/captures", new HttpEntity<>(notice, peer.headers()));
             } catch (RestClientException failure) {
@@ -135,6 +140,12 @@ public class PaymentController {
     public Map<String, String> settle(@PathVariable String no, @PathVariable String trade, HttpServletRequest request) {
         requirePeer(request);
         return Collections.singletonMap("settlementNo", payments.settle(no, trade));
+    }
+
+    @PostMapping("/internal/payments/maintenance/{batch}")
+    public Map<String, Integer> maintain(@PathVariable String batch, HttpServletRequest request) {
+        requirePeer(request);
+        return reconciliation.run(batch);
     }
 
     private void requirePeer(HttpServletRequest request) {

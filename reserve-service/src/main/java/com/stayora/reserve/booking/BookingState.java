@@ -18,6 +18,7 @@ final class BookingState {
     final long roomId;
     final String attemptToken;
     final long attemptDeadline;
+    final String attemptNamespace;
     final String orderNo;
     final String failureCode;
     final int resultStatus;
@@ -38,6 +39,7 @@ final class BookingState {
         roomId = row.getLong("room_id");
         attemptToken = row.getString("attempt_token");
         attemptDeadline = row.getLong("attempt_deadline_ms");
+        attemptNamespace = row.getString("attempt_namespace");
         orderNo = row.getString("order_no");
         failureCode = row.getString("failure_code");
         resultStatus = row.getInt("result_status");

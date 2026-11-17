@@ -2,6 +2,8 @@ package com.stayora.reserve.booking;
 
 import com.stayora.common.payment.PaymentContract.Capture;
 import com.stayora.common.payment.PaymentContract.Order;
+import com.stayora.common.messaging.OrderEvent;
+import com.stayora.common.messaging.Outbox;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -14,10 +16,14 @@ import java.util.List;
 public class OrderLifecycle {
     private final JdbcTemplate jdbc;
     private final BookingStore bookings;
+    private final Outbox outbox;
+    private final RoomGate gate;
 
-    public OrderLifecycle(JdbcTemplate jdbc, BookingStore bookings) {
+    public OrderLifecycle(JdbcTemplate jdbc, BookingStore bookings, Outbox outbox, RoomGate gate) {
         this.jdbc = jdbc;
         this.bookings = bookings;
+        this.outbox = outbox;
+        this.gate = gate;
     }
 
     public Order snapshot(String number) {
@@ -43,6 +49,7 @@ public class OrderLifecycle {
         if (notice == null || !notice.valid() || !"CAPTURED".equals(notice.outcome)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "INVALID_CAPTURE");
         }
+        String namespace = gate.lockRunningNamespace();
         OrderRow order = lock(notice.orderNo);
         if (order.amountMinor != notice.amountMinor || !order.currency.equals(notice.currency)) {
             throw conflict("CAPTURE_SNAPSHOT_MISMATCH");
@@ -61,10 +68,15 @@ public class OrderLifecycle {
                 notice.tradeNo, order.id, disposition);
         if (eligible) {
             redeemCoupon(order);
-            jdbc.update("UPDATE orders SET status='PAID',payment_status='CAPTURED',paid_trade_no=? WHERE id=?",
+            jdbc.update("UPDATE orders SET status='PAID',payment_status='CAPTURED',paid_trade_no=?,"
+                            + "order_version=order_version+1 WHERE id=?",
                     notice.tradeNo, order.id);
+            publish(order, "ORDER_PAID", notice.tradeNo);
         } else {
             if ("PENDING_PAYMENT".equals(order.status)) {
+                if (namespace == null) {
+                    throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "ROOM_MAINTENANCE");
+                }
                 terminate(order, "CLOSED_TIMEOUT", now);
             }
             enqueueRefund(order, notice.tradeNo);
@@ -74,6 +86,7 @@ public class OrderLifecycle {
 
     @Transactional
     public BookingStore.OrderView cancel(String number, long userId) {
+        requireRoomWrites();
         OrderRow order = lock(number);
         if (order.userId != userId) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND");
@@ -95,6 +108,7 @@ public class OrderLifecycle {
 
     @Transactional
     public BookingStore.OrderView timeout(String number) {
+        requireRoomWrites();
         OrderRow order = lock(number);
         if ("PENDING_PAYMENT".equals(order.status)) {
             long now = bookings.now();
@@ -107,7 +121,20 @@ public class OrderLifecycle {
     }
 
     @Transactional
+    public boolean closeIfDue(String number) {
+        requireRoomWrites();
+        OrderRow order = lock(number);
+        long now = bookings.now();
+        if (!"PENDING_PAYMENT".equals(order.status) || now < order.expiresMs) {
+            return false;
+        }
+        terminate(order, "CLOSED_TIMEOUT", now);
+        return true;
+    }
+
+    @Transactional
     public BookingStore.OrderView complete(String number) {
+        requireRoomWrites();
         OrderRow order = lock(number);
         if (!"COMPLETED".equals(order.status)) {
             if (!"PAID".equals(order.status) || bookings.now() < order.checkOutMs
@@ -115,10 +142,18 @@ public class OrderLifecycle {
                 throw conflict("ORDER_NOT_READY_FOR_CHECKOUT");
             }
             releaseOccupancy(order);
-            jdbc.update("UPDATE orders SET status='COMPLETED',settlement_status='PENDING' WHERE id=?", order.id);
+            jdbc.update("UPDATE orders SET status='COMPLETED',settlement_status='PENDING',order_version=order_version+1 WHERE id=?",
+                    order.id);
+            publish(order, "ORDER_COMPLETED", order.paidTrade);
             event(order, "SETTLE", order.orderNo, order.paidTrade);
         }
         return bookings.order(order.userId, number);
+    }
+
+    private void requireRoomWrites() {
+        if (gate.lockRunningNamespace() == null) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "ROOM_MAINTENANCE");
+        }
     }
 
     private void terminate(OrderRow order, String status, long now) {
@@ -129,7 +164,8 @@ public class OrderLifecycle {
                             + "WHERE id=? AND locked_order_no=? AND status=?",
                     now, order.couponId, order.orderNo, currentCouponState);
         }
-        jdbc.update("UPDATE orders SET status=? WHERE id=?", status, order.id);
+        jdbc.update("UPDATE orders SET status=?,order_version=order_version+1 WHERE id=?", status, order.id);
+        publish(order, "CANCELLED".equals(status) ? "ORDER_CANCELLED" : "ORDER_CLOSED", null);
         event(order, "CLOSE_PAYMENT", order.orderNo, null);
     }
 
@@ -149,6 +185,22 @@ public class OrderLifecycle {
     private void enqueueRefund(OrderRow order, String trade) {
         event(order, "REFUND", trade, trade);
         jdbc.update("UPDATE orders SET refund_status='PENDING' WHERE id=?", order.id);
+        publish(order, "REFUND_REQUESTED", trade);
+    }
+
+    void publishRoomReleased(long orderId) {
+        outbox.append("ROOM_RELEASED", jdbc.queryForObject("SELECT order_no FROM orders WHERE id=?", String.class, orderId),
+                eventPayload(orderId, null), 0);
+    }
+
+    private void publish(OrderRow order, String type, String trade) {
+        outbox.append(type, order.orderNo, eventPayload(order.id, trade), 0);
+    }
+
+    private OrderEvent eventPayload(long id, String trade) {
+        return jdbc.queryForObject("SELECT order_no,user_id,order_version,hotel_id,room_type_id,checkin_ms,checkout_ms "
+                        + "FROM orders WHERE id=?", (row, index) -> new OrderEvent(row.getString(1),
+                row.getLong(2), row.getLong(3), row.getLong(4), row.getLong(5), row.getLong(6), row.getLong(7), trade), id);
     }
 
     private void event(OrderRow order, String type, String key, String trade) {

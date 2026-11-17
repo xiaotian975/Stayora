@@ -1,11 +1,14 @@
 package com.stayora.reserve.booking;
 
 import com.stayora.common.catalog.StayDates;
+import com.stayora.common.messaging.OrderEvent;
+import com.stayora.common.messaging.Outbox;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
@@ -15,11 +18,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class BookingStore {
     private static final long PROCESSING_MS = 30000;
     private static final long ATTEMPT_MS = 5000;
-    private static final long PAYMENT_MS = 1800000;
     private final JdbcTemplate jdbc;
+    private final Outbox outbox;
+    private final RoomGate gate;
+    private final long paymentWindowMs;
+    private final int closeDelayLevel;
 
-    public BookingStore(JdbcTemplate jdbc) {
+    public BookingStore(JdbcTemplate jdbc, Outbox outbox, RoomGate gate,
+                        @Value("${STAYORA_PAYMENT_WINDOW_MS:1800000}") long paymentWindowMs,
+                        @Value("${STAYORA_CLOSE_DELAY_LEVEL:16}") int closeDelayLevel) {
         this.jdbc = jdbc;
+        this.outbox = outbox;
+        this.gate = gate;
+        this.paymentWindowMs = paymentWindowMs;
+        this.closeDelayLevel = closeDelayLevel;
     }
 
     @Transactional
@@ -54,15 +66,19 @@ public class BookingStore {
 
     @Transactional
     public BookingState beginAttempt(BookingState expected, long roomId) {
+        String namespace = gate.lockRunningNamespace();
+        if (namespace == null) {
+            throw new BookingFailure(503, "ROOM_MAINTENANCE");
+        }
         BookingState current = locked(expected.id);
         long timestamp = now();
         if (!sameActiveAttempt(expected, current) || timestamp >= current.processingDeadline
                 || (current.attemptToken != null && timestamp >= current.attemptDeadline)) {
             return null;
         }
-        jdbc.update("UPDATE booking_request SET room_id=?,attempt_token=?,attempt_deadline_ms=? WHERE id=?",
+        jdbc.update("UPDATE booking_request SET room_id=?,attempt_token=?,attempt_deadline_ms=?,attempt_namespace=? WHERE id=?",
                 roomId, UUID.randomUUID().toString(), Math.min(timestamp + ATTEMPT_MS, current.processingDeadline),
-                current.id);
+                namespace, current.id);
         return locked(current.id);
     }
 
@@ -78,6 +94,9 @@ public class BookingStore {
 
     @Transactional(isolation = Isolation.REPEATABLE_READ)
     public boolean place(BookingState expected, BookingInput input) {
+        if (!expected.attemptNamespace.equals(gate.lockRunningNamespace())) {
+            throw new BookingFailure(503, "ROOM_MAINTENANCE");
+        }
         BookingState current = locked(expected.id);
         if (!sameActiveAttempt(expected, current) || now() >= current.attemptDeadline) {
             throw new BookingFailure(409, "ATTEMPT_EXPIRED");
@@ -130,7 +149,7 @@ public class BookingStore {
                         + "checkin_ms,checkout_ms,created_ms,expires_ms,original_amount_minor,discount_minor,"
                         + "payable_amount_minor,currency,status,coupon_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'CNY','PENDING_PAYMENT',?)",
                 orderNo, current.id, current.userId, current.hotelId, current.typeId, current.roomId,
-                current.startMs, current.endMs, timestamp, timestamp + PAYMENT_MS, original, discount,
+                current.startMs, current.endMs, timestamp, timestamp + paymentWindowMs, original, discount,
                 original - discount, coupon == null ? null : coupon.id);
 
         Long orderId = jdbc.queryForObject("SELECT id FROM orders WHERE order_no=?", Long.class, orderNo);
@@ -141,6 +160,11 @@ public class BookingStore {
             throw new BookingFailure(409, "COUPON_UNAVAILABLE");
         }
         jdbc.update("UPDATE booking_request SET status='SUCCEEDED',order_no=? WHERE id=?", orderNo, current.id);
+        OrderEvent event = new OrderEvent(orderNo, current.userId, 1, current.hotelId, current.typeId,
+                current.startMs, current.endMs, null);
+        outbox.append("ORDER_CREATED", orderNo, event, 0);
+        outbox.append("ORDER_CLOSE_DUE", orderNo, event, closeDelayLevel);
+        outbox.append("ROOM_OCCUPANCY_CHANGED", orderNo, event, 0);
         return true;
     }
 

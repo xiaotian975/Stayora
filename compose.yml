@@ -125,6 +125,8 @@ services:
       - "127.0.0.1:${STAYORA_HOTEL_PORT:-18082}:18082"
     environment:
       <<: *app-env
+      STAYORA_MQ_ENABLED: ${STAYORA_MQ_ENABLED:-false}
+      STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
       STAYORA_JWT_SECRET: ${STAYORA_JWT_SECRET:-}
       STAYORA_CATALOG_SECRET: ${STAYORA_CATALOG_SECRET:-}
       STAYORA_RESERVE_URL: http://reserve-service:18183
@@ -146,6 +148,10 @@ services:
       STAYORA_PAY_URL: http://pay-service:18184
       STAYORA_REDIS_CACHE_HOST: redis-cache
       STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
+      STAYORA_MQ_ENABLED: ${STAYORA_MQ_ENABLED:-false}
+      STAYORA_DELAY_CONSUMER_ENABLED: ${STAYORA_DELAY_CONSUMER_ENABLED:-true}
+      STAYORA_PAYMENT_WINDOW_MS: ${STAYORA_PAYMENT_WINDOW_MS:-1800000}
+      STAYORA_CLOSE_DELAY_LEVEL: ${STAYORA_CLOSE_DELAY_LEVEL:-16}
       STAYORA_ES_URL: http://elasticsearch:9200
 
   pay-service:
@@ -157,6 +163,8 @@ services:
       - "127.0.0.1:${STAYORA_PAY_PORT:-18084}:18084"
     environment:
       <<: *app-env
+      STAYORA_MQ_ENABLED: ${STAYORA_MQ_ENABLED:-false}
+      STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
       STAYORA_JWT_SECRET: ${STAYORA_JWT_SECRET:-}
       STAYORA_PAYMENT_SECRET: ${STAYORA_PAYMENT_SECRET:-}
       STAYORA_PROVIDER_SECRET: ${STAYORA_PROVIDER_SECRET:-}
@@ -181,6 +189,11 @@ services:
       - "127.0.0.1:${STAYORA_TASK_PORT:-18086}:18086"
     environment:
       <<: *app-env
+      STAYORA_MQ_ENABLED: ${STAYORA_MQ_ENABLED:-false}
+      STAYORA_MAINTENANCE_MS: ${STAYORA_MAINTENANCE_MS:-30000}
+      STAYORA_PAYMENT_SECRET: ${STAYORA_PAYMENT_SECRET:-}
+      STAYORA_RESERVE_URL: http://reserve-service:18183
+      STAYORA_PAY_URL: http://pay-service:18184
 
 volumes:
   mysql-data:

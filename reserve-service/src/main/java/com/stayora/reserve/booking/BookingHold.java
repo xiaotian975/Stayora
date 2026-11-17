@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StreamUtils;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.exceptions.JedisException;
@@ -27,9 +28,14 @@ public class BookingHold {
     private final int port;
     private final String holdScript;
     private final String releaseScript;
+    private final RoomGate gate;
+    private final TransactionTemplate tx;
 
-    public BookingHold(@Value("${STAYORA_REDIS_STATE_HOST:127.0.0.1}") String host,
+    public BookingHold(RoomGate gate, TransactionTemplate tx,
+                       @Value("${STAYORA_REDIS_STATE_HOST:127.0.0.1}") String host,
                        @Value("${STAYORA_REDIS_BOOKING_PORT:16379}") int port) throws IOException {
+        this.gate = gate;
+        this.tx = tx;
         this.host = host;
         this.port = port;
         this.holdScript = load("redis/hold.lua");
@@ -37,7 +43,17 @@ public class BookingHold {
     }
 
     String hold(BookingState state) {
-        return execute("hold", holdScript, state);
+        return tx.execute(status -> {
+            String namespace = gate.lockRunningNamespace();
+            if (!state.attemptNamespace.equals(namespace)) {
+                throw new BookingFailure(503, "ROOM_MAINTENANCE");
+            }
+            return execute("hold", holdScript, state, namespace);
+        });
+    }
+
+    String rebuild(BookingState state, String namespace, boolean verify) {
+        return execute(verify ? "verify" : "repair", holdScript, state, namespace);
     }
 
     boolean release(BookingState state) {
@@ -45,21 +61,30 @@ public class BookingHold {
             return true;
         }
         try {
-            return "RELEASED".equals(execute("release", releaseScript, state));
+            return Boolean.TRUE.equals(tx.execute(status -> {
+                String namespace = gate.lockRunningNamespace();
+                return namespace != null && "RELEASED".equals(execute("release", releaseScript, state, namespace));
+            }));
         } catch (JedisException failure) {
             LOG.warn("Booking hold release pending requestRow={}", state.id, failure);
             return false;
         }
     }
 
-    private String execute(String operation, String script, BookingState state) {
+    private String execute(String operation, String script, BookingState state, String namespace) {
         List<String> keys = new ArrayList<>();
         List<String> args = new ArrayList<>();
-        String prefix = "booking:{" + state.hotelId + ":" + state.typeId + "}:room:" + state.roomId + ":";
+        String scope = namespace.isEmpty() ? "booking:" : "booking:" + namespace + ":";
+        String prefix = scope + "{" + state.hotelId + ":" + state.typeId + "}:room:" + state.roomId + ":";
         keys.add(prefix + "attempt:" + state.attemptToken);
         args.add(state.attemptToken);
         args.add(Long.toString(state.attemptDeadline));
         appendSlices(prefix, state.startMs, state.endMs, keys, args);
+        if ("repair".equals(operation)) {
+            args.add("REPAIR");
+        } else if ("verify".equals(operation)) {
+            args.add("VERIFY");
+        }
 
         long started = System.nanoTime();
         try (Jedis redis = new Jedis(host, port, 1500)) {

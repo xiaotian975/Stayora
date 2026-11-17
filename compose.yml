@@ -179,6 +179,13 @@ services:
       - "127.0.0.1:${STAYORA_MARKETING_PORT:-18085}:18085"
     environment:
       <<: *app-env
+      STAYORA_JWT_SECRET: ${STAYORA_JWT_SECRET:-}
+      STAYORA_MQ_ENABLED: ${STAYORA_MQ_ENABLED:-false}
+      STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
+      STAYORA_REDIS_STATE_HOST: redis-state
+      STAYORA_REDIS_BOOKING_PORT: "6379"
+      STAYORA_DRAW_CHANCE_PERCENT: ${STAYORA_DRAW_CHANCE_PERCENT:-25}
+      STAYORA_DRAW_SEED: ${STAYORA_DRAW_SEED:-}
 
   task-service:
     <<: *app

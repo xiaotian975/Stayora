@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4)
+param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,15 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+if ($Phase5) {
+    $Phase5Coupons = $true
+    $settings.STAYORA_DRAW_CHANCE_PERCENT = '100'
+    $settings.STAYORA_DRAW_SEED = '42'
+}
+if ($Phase5Coupons) {
+    $Phase4 = $true
+    $settings.STAYORA_MARKETING_PORT = '48085'
+}
 if ($Phase4) {
     $Phase3 = $true
     $settings.STAYORA_MQ_ENABLED = 'true'
@@ -107,7 +116,7 @@ try {
     if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $phase = if ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
+    $phase = if ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
     $project = if ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
     $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
@@ -124,6 +133,7 @@ try {
     $apps = @('user-service', 'hotel-service', 'reserve-service')
     if ($Phase3) { $apps += 'pay-service' }
     if ($Phase4) { $apps += 'task-service' }
+    if ($Phase5Coupons) { $apps += 'marketing-service' }
     Invoke-Checked docker ($compose + @('up', '-d', '--build') + $apps)
     $user = "http://127.0.0.1:$env:STAYORA_USER_PORT"
     $hotel = "http://127.0.0.1:$env:STAYORA_HOTEL_PORT"
@@ -135,6 +145,10 @@ try {
         $healthUrls += $pay
     }
     if ($Phase4) { $healthUrls += "http://127.0.0.1:$env:STAYORA_TASK_PORT" }
+    if ($Phase5Coupons) {
+        $marketing = "http://127.0.0.1:$env:STAYORA_MARKETING_PORT"
+        $healthUrls += $marketing
+    }
     foreach ($url in $healthUrls) {
         $ready = $false
         $deadline = (Get-Date).AddSeconds(120)
@@ -234,8 +248,17 @@ try {
     Require ($normalized -eq '3,2,4,6,4,6,6,3') 'account, catalog, guard and seed row counts'
 
     if ($Phase4) {
-        & (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
-        Write-Host "Phase 4 reliability checks passed. Evidence: $evidence"
+        if ($Phase5Coupons) {
+            . (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
+            & (Join-Path $PSScriptRoot 'check-phase5-coupons.ps1')
+            if ($Phase5) {
+                & (Join-Path $PSScriptRoot 'check-phase5-draws.ps1')
+            }
+            Write-Host "Phase 5 checks passed. Evidence: $evidence"
+        } else {
+            & (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
+            Write-Host "Phase 4 reliability checks passed. Evidence: $evidence"
+        }
     } elseif ($Phase2) {
         & (Join-Path $PSScriptRoot 'check-phase2-booking.ps1')
         if ($Phase3) {

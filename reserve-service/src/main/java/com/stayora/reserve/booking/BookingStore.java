@@ -233,6 +233,9 @@ public class BookingStore {
     }
 
     public static final class OrderView {
+        public final String paymentStatus;
+        public final String refundStatus;
+        public final String settlementStatus;
         public final String orderNo;
         public final String status;
         public final long hotelId;
@@ -247,6 +250,9 @@ public class BookingStore {
         public final String expiresAt;
 
         OrderView(ResultSet row) throws SQLException {
+            paymentStatus = row.getString("payment_status");
+            refundStatus = row.getString("refund_status");
+            settlementStatus = row.getString("settlement_status");
             orderNo = row.getString("order_no");
             status = row.getString("status");
             hotelId = row.getLong("hotel_id");

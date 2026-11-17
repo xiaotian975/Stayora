@@ -52,7 +52,9 @@ public class StayoraSecurity {
 
     @Bean
     public SecurityFilterChain stayoraFilterChain(HttpSecurity http,
-            @Value("${stayora.internal-catalog.enabled:false}") boolean internalCatalog) throws Exception {
+            @Value("${stayora.internal-catalog.enabled:false}") boolean internalCatalog,
+            @Value("${stayora.payments.internal:false}") boolean internalPayments,
+            @Value("${stayora.payments.provider:false}") boolean provider) throws Exception {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
@@ -64,6 +66,12 @@ public class StayoraSecurity {
                 .and();
         if (internalCatalog) {
             stateless.authorizeRequests().antMatchers("/internal/catalog/**").permitAll();
+        }
+        if (internalPayments) {
+            stateless.authorizeRequests().antMatchers("/internal/payments/**").permitAll();
+        }
+        if (provider) {
+            stateless.authorizeRequests().antMatchers(HttpMethod.POST, "/provider/callback").permitAll();
         }
         stateless.authorizeRequests()
                 .antMatchers("/error").permitAll()

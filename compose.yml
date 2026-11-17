@@ -142,6 +142,8 @@ services:
       STAYORA_REDIS_STATE_HOST: redis-state
       STAYORA_REDIS_BOOKING_PORT: "6379"
       STAYORA_JWT_SECRET: ${STAYORA_JWT_SECRET:-}
+      STAYORA_PAYMENT_SECRET: ${STAYORA_PAYMENT_SECRET:-}
+      STAYORA_PAY_URL: http://pay-service:18184
       STAYORA_REDIS_CACHE_HOST: redis-cache
       STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
       STAYORA_ES_URL: http://elasticsearch:9200
@@ -155,6 +157,10 @@ services:
       - "127.0.0.1:${STAYORA_PAY_PORT:-18084}:18084"
     environment:
       <<: *app-env
+      STAYORA_JWT_SECRET: ${STAYORA_JWT_SECRET:-}
+      STAYORA_PAYMENT_SECRET: ${STAYORA_PAYMENT_SECRET:-}
+      STAYORA_PROVIDER_SECRET: ${STAYORA_PROVIDER_SECRET:-}
+      STAYORA_RESERVE_URL: http://reserve-service:18183
 
   marketing-service:
     <<: *app

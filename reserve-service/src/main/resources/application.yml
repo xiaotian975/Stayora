@@ -9,3 +9,5 @@ stayora:
   schema: reserve_db
   internal-catalog:
     enabled: true
+  payments:
+    internal: true

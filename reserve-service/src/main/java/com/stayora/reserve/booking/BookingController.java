@@ -78,7 +78,7 @@ public class BookingController {
         return expected(new BookingFailure(503, "DEPENDENCY_UNAVAILABLE"));
     }
 
-    private static long userId(Jwt token) {
+    static long userId(Jwt token) {
         try {
             return Long.parseLong(token.getSubject());
         } catch (NumberFormatException failure) {

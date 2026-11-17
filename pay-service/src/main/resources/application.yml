@@ -7,3 +7,6 @@ server:
   port: ${STAYORA_HTTP_PORT:18084}
 stayora:
   schema: pay_db
+  payments:
+    internal: true
+    provider: true

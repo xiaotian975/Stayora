@@ -8,6 +8,7 @@ import java.util.List;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,6 +27,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration(proxyBeanMethods = false)
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class StayoraSecurity {
     public static final String ISSUER = "https://auth.stayora.local";
     public static final String AUDIENCE = "stayora-api";
@@ -49,16 +51,21 @@ public class StayoraSecurity {
     }
 
     @Bean
-    public SecurityFilterChain stayoraFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain stayoraFilterChain(HttpSecurity http,
+            @Value("${stayora.internal-catalog.enabled:false}") boolean internalCatalog) throws Exception {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter authentication = new JwtAuthenticationConverter();
         authentication.setJwtGrantedAuthoritiesConverter(authorities);
 
-        http.csrf().disable()
+        HttpSecurity stateless = http.csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and().authorizeRequests()
+                .and();
+        if (internalCatalog) {
+            stateless.authorizeRequests().antMatchers("/internal/catalog/**").permitAll();
+        }
+        stateless.authorizeRequests()
                 .antMatchers("/error").permitAll()
                 .antMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                 .antMatchers(HttpMethod.POST, "/auth/login").permitAll()

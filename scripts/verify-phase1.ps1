@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param()
+param([switch]$Phase2)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,13 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+if ($Phase2) {
+    $settings.STAYORA_MYSQL_PORT = '43306'
+    $settings.STAYORA_USER_PORT = '48081'
+    $settings.STAYORA_HOTEL_PORT = '48082'
+    $settings.STAYORA_RESERVE_PORT = '48083'
+    $settings.STAYORA_REDIS_STATE_PORT = '46379'
+}
 
 function Invoke-Checked {
     param([string]$Command, [string[]]$Arguments)
@@ -50,7 +57,7 @@ function Request {
 
 function Require($Condition, [string]$Label) {
     if (!$Condition) { throw "FAIL $Label" }
-    "PASS $Label" | Tee-Object -FilePath $results -Append | Out-Host
+    "PASS $Label" | Tee-Object -FilePath $resultLogPath -Append | Out-Host
 }
 
 function Base64Url([byte[]]$Bytes) {
@@ -75,12 +82,16 @@ try {
     }
     if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
 
-    $evidence = Join-Path (Get-Location) ('evidence\phase1\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+    $phase = if ($Phase2) { 'phase2' } else { 'phase1' }
+    $project = if ($Phase2) { "stayora-phase2-$stamp" } else { 'stayora-phase1-test' }
+    $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
-    $results = Join-Path $evidence 'results.log'
-    $compose = @('compose', '--env-file', '.env.test.example', '-p', 'stayora-phase1-test', '--profile', 'apps')
+    $resultLogPath = Join-Path $evidence 'results.log'
+    $compose = @('compose', '--env-file', '.env.test.example', '-p', $project, '--profile', 'apps')
     Invoke-Checked .\mvnw.cmd @('-B', '-ntp', 'clean', 'verify') | Tee-Object -FilePath (Join-Path $evidence 'build.log') | Out-Host
-    Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240', 'mysql'))
+    $dependencies = if ($Phase2) { @('mysql', 'redis-state') } else { @('mysql') }
+    Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240') + @($dependencies))
     Invoke-Checked docker ($compose + @('up', '-d', '--build', 'user-service', 'hotel-service', 'reserve-service'))
     $user = "http://127.0.0.1:$env:STAYORA_USER_PORT"
     $hotel = "http://127.0.0.1:$env:STAYORA_HOTEL_PORT"
@@ -184,7 +195,12 @@ try {
     $normalized = ($counts -join ' ').Trim() -replace '\s+', ','
     Require ($normalized -eq '3,2,4,6,4,6,6,3') 'account, catalog, guard and seed row counts'
 
-    Write-Host "Phase 1 checks passed. Evidence: $evidence"
+    if ($Phase2) {
+        & (Join-Path $PSScriptRoot 'check-phase2-booking.ps1')
+        Write-Host "Phase 2 checks passed. Evidence: $evidence"
+    } else {
+        Write-Host "Phase 1 checks passed. Evidence: $evidence"
+    }
 } catch {
     if ($evidence -and $compose) {
         $_ | Out-String | Set-Content (Join-Path $evidence 'failure-error.log')
@@ -192,6 +208,9 @@ try {
     }
     throw
 } finally {
+    if ($Phase2 -and $compose) {
+        & docker @compose down --volumes
+    }
     foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
     Pop-Location
 }

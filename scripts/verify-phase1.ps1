@@ -1,0 +1,197 @@
+[CmdletBinding()]
+param()
+
+$ErrorActionPreference = 'Stop'
+Push-Location (Split-Path -Parent $PSScriptRoot)
+$settings = @{
+    STAYORA_PROFILE = 'test,demo'
+    STAYORA_JWT_SECRET = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    STAYORA_CATALOG_SECRET = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    STAYORA_DEMO_PASSWORD = [Guid]::NewGuid().ToString('N')
+    STAYORA_MYSQL_PORT = '33306'
+    STAYORA_USER_PORT = '38081'
+    STAYORA_HOTEL_PORT = '38082'
+    STAYORA_RESERVE_PORT = '38083'
+}
+$previous = @{}
+
+function Invoke-Checked {
+    param([string]$Command, [string[]]$Arguments)
+    & $Command @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$Command failed with exit code $LASTEXITCODE" }
+}
+
+function Request {
+    param([string]$Uri, [string]$Method = 'GET', [string]$Token, $Body, [int]$Expected = 200)
+    $params = @{ Uri = $Uri; Method = $Method; UseBasicParsing = $true; TimeoutSec = 10 }
+    $params.Headers = @{ Accept = 'application/json' }
+    if ($Token) { $params.Headers.Authorization = "Bearer $Token" }
+    if ($null -ne $Body) {
+        $params.ContentType = 'application/json; charset=utf-8'
+        $params.Body = [Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $Body -Compress))
+    }
+    try {
+        $response = Invoke-WebRequest @params
+    } catch {
+        $errorResponse = $_.Exception.Response
+        if ($errorResponse -and [int]$errorResponse.StatusCode -eq $Expected) { return }
+        throw
+    }
+    if ([int]$response.StatusCode -ne $Expected) {
+        throw "Expected HTTP $Expected for $Method $Uri, got $($response.StatusCode)"
+    }
+    $content = $response.Content
+    if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
+    if ($content) {
+        $decoded = ConvertFrom-Json -InputObject $content
+        Write-Output $decoded
+    }
+}
+
+function Require($Condition, [string]$Label) {
+    if (!$Condition) { throw "FAIL $Label" }
+    "PASS $Label" | Tee-Object -FilePath $results -Append | Out-Host
+}
+
+function Base64Url([byte[]]$Bytes) {
+    [Convert]::ToBase64String($Bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+}
+
+function Sign-ProbeToken($Claims) {
+    $header = Base64Url ([Text.Encoding]::UTF8.GetBytes('{"alg":"HS256"}'))
+    $payload = Base64Url ([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $Claims -Compress)))
+    $mac = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes($env:STAYORA_JWT_SECRET))
+    try {
+        $data = "$header.$payload"
+        $signature = Base64Url ($mac.ComputeHash([Text.Encoding]::ASCII.GetBytes($data)))
+        "$data.$signature"
+    } finally { $mac.Dispose() }
+}
+
+try {
+    foreach ($name in $settings.Keys) {
+        $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        [Environment]::SetEnvironmentVariable($name, $settings[$name], 'Process')
+    }
+    if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
+
+    $evidence = Join-Path (Get-Location) ('evidence\phase1\' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+    New-Item -ItemType Directory -Path $evidence -Force | Out-Null
+    $results = Join-Path $evidence 'results.log'
+    $compose = @('compose', '--env-file', '.env.test.example', '-p', 'stayora-phase1-test', '--profile', 'apps')
+    Invoke-Checked .\mvnw.cmd @('-B', '-ntp', 'clean', 'verify') | Tee-Object -FilePath (Join-Path $evidence 'build.log') | Out-Host
+    Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240', 'mysql'))
+    Invoke-Checked docker ($compose + @('up', '-d', '--build', 'user-service', 'hotel-service', 'reserve-service'))
+    $user = "http://127.0.0.1:$env:STAYORA_USER_PORT"
+    $hotel = "http://127.0.0.1:$env:STAYORA_HOTEL_PORT"
+    $reserve = "http://127.0.0.1:$env:STAYORA_RESERVE_PORT"
+
+    foreach ($url in @($user, $hotel, $reserve)) {
+        $ready = $false
+        $deadline = (Get-Date).AddSeconds(120)
+        do {
+            try { $ready = (Request "$url/actuator/health").status -eq 'UP' }
+            catch { Write-Verbose $_.Exception.Message }
+            if (!$ready) { Start-Sleep -Seconds 2 }
+        } until ($ready -or (Get-Date) -ge $deadline)
+        Require $ready "health $url"
+    }
+
+    $tokens = @{}
+    foreach ($account in 'demo-user-a', 'demo-user-b', 'demo-operator') {
+        $login = @{ username = $account; password = $env:STAYORA_DEMO_PASSWORD }
+        $deadline = (Get-Date).AddSeconds(20)
+        do {
+            try { $tokens[$account] = (Request "$user/auth/login" -Method POST -Body $login).accessToken }
+            catch {
+                if ((Get-Date) -ge $deadline) { throw }
+                Start-Sleep -Seconds 1
+            }
+        } until ($tokens[$account])
+    }
+    $a = $tokens['demo-user-a']
+    $b = $tokens['demo-user-b']
+    $operator = $tokens['demo-operator']
+    Require ((Request "$user/auth/me" -Token $a).userId -eq '1') 'user A JWT subject'
+    Require ((Request "$user/auth/me" -Token $b).userId -eq '2') 'user B JWT subject'
+    Require ((Request "$user/auth/me" -Token $operator).role -eq 'OPERATOR') 'operator JWT role'
+    Request "$user/auth/login" -Method POST -Body @{username='demo-user-a';password='incorrect'} -Expected 401
+    Request "$user/auth/me" -Expected 401
+    Request "$hotel/operator/catalog/sync" -Method POST -Token $a -Expected 403
+
+    $parts = $a.Split('.')
+    $parts[2] = $(if ($parts[2][0] -eq 'A') { 'B' } else { 'A' }) + $parts[2].Substring(1)
+    Request "$user/auth/me" -Token ($parts -join '.') -Expected 401
+    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $claims = @{ sub='1'; role='USER'; iss='https://auth.stayora.local'; aud=@('stayora-api'); iat=($now-120); exp=($now-60) }
+    Request "$user/auth/me" -Token (Sign-ProbeToken $claims) -Expected 401
+    $claims.exp = $now + 600
+    Require ((Request "$user/auth/me" -Token (Sign-ProbeToken $claims)).userId -eq '1') 'valid test signature'
+    $claims.aud = @('untrusted-api')
+    Request "$user/auth/me" -Token (Sign-ProbeToken $claims) -Expected 401
+    $claims.aud = @('stayora-api')
+    $claims.iss = 'https://untrusted.example'
+    Request "$user/auth/me" -Token (Sign-ProbeToken $claims) -Expected 401
+    Require $true 'bad credentials, missing token, 403 role denial, invalid signature, expiry, audience and issuer'
+
+    $today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow, 'China Standard Time').Date
+    $base = $today.ToString('yyyy-MM-dd')
+    $d1 = $today.AddDays(1).ToString('yyyy-MM-dd')
+    $d3 = $today.AddDays(3).ToString('yyyy-MM-dd')
+    $d15 = $today.AddDays(15).ToString('yyyy-MM-dd')
+    $d90 = $today.AddDays(90).ToString('yyyy-MM-dd')
+    $d104 = $today.AddDays(104).ToString('yyyy-MM-dd')
+    $d105 = $today.AddDays(105).ToString('yyyy-MM-dd')
+    for ($run = 1; $run -le 2; $run++) {
+        Require ((Request "$hotel/operator/catalog/sync" -Method POST -Token $operator).status -eq 'APPLIED') "catalog sync $run"
+        Request "$hotel/operator/catalog/demo-occupancy?baseDate=$base&seed=42" -Method POST -Token $operator -Expected 204
+    }
+    Require (@(Request "$hotel/hotels/search" -Token $a).Count -eq 2) '2 demo hotels'
+    Require (@(Request "$hotel/hotels/1/room-types" -Token $a).Count -eq 2 -and
+             @(Request "$hotel/hotels/2/room-types" -Token $a).Count -eq 2) '4 demo room types'
+
+    $calendar = Request "$hotel/room-types/101/calendar?startDate=$d1&endDate=$d15" -Token $a
+    Require ($calendar.days.Count -eq 14 -and $calendar.days[0].availableCount -eq 1 -and
+        $calendar.days[1].availableCount -eq 1 -and $calendar.days[2].availableCount -eq 2 -and
+        $calendar.days[0].priceMinor -eq 39900 -and $calendar.asOf) '14-day priced calendar with split occupancy'
+    $stay = Request "$hotel/room-types/101/availability?checkInDate=$d1&checkOutDate=$d3" -Token $a
+    Require ($stay.availableCount -eq 0) 'multi-night stay requires one physical room'
+    $lastStay = Request "$hotel/room-types/101/availability?checkInDate=$d90&checkOutDate=$d104" -Token $a
+    Require ($lastStay.availableCount -eq 2) 'day 90 check-in, 14-night stay'
+    Request "$hotel/room-types/101/availability?checkInDate=$d90&checkOutDate=$d105" -Token $a -Expected 400
+    Request "$hotel/room-types/101/calendar?startDate=$d3&endDate=$d1" -Token $a -Expected 400
+    Request "$hotel/room-types/99999/calendar?startDate=$d1&endDate=$d3" -Token $a -Expected 404
+    Request "$reserve/internal/catalog/room-types/101/availability?startDate=$d1&endDate=$d3" -Expected 404
+    Require $true 'invalid date, missing type and unpublished catalog API'
+
+    Request "$hotel/operator/hotels/1/room-types/101/rooms/9999" -Method PUT -Token $operator -Body @{number='303';enabled=$true} -Expected 409
+    Request "$hotel/operator/hotels/2/room-types/101/rooms/9999" -Method PUT -Token $operator -Body @{number='999';enabled=$true} -Expected 409
+    Require $true 'duplicate room number and cross-hotel room assignment'
+    $room = "$hotel/operator/hotels/1/room-types/101/rooms/1011"
+    try {
+        $updated = Request $room -Method PUT -Token $operator -Body @{number='301';enabled=$false}
+        Require ($updated.status -eq 'APPLIED') 'room deactivation synchronized'
+        $reduced = Request "$hotel/room-types/101/calendar?startDate=$d3&endDate=$d15" -Token $a
+        Require ($reduced.days[0].availableCount -eq 1) 'disabled room excluded'
+    } finally {
+        $restored = Request $room -Method PUT -Token $operator -Body @{number='301';enabled=$true}
+        Require ($restored.status -eq 'APPLIED') 'demo room restored'
+    }
+
+    $sql = "SELECT (SELECT COUNT(*) FROM user_db.app_user), (SELECT COUNT(*) FROM hotel_db.hotel), (SELECT COUNT(*) FROM hotel_db.room_type), (SELECT COUNT(*) FROM hotel_db.room), (SELECT COUNT(*) FROM reserve_db.room_type_directory), (SELECT COUNT(*) FROM reserve_db.room_directory), (SELECT COUNT(*) FROM reserve_db.room_guard), (SELECT COUNT(*) FROM reserve_db.room_occupancy WHERE seed_key LIKE 'phase1-demo:%');"
+    $counts = $sql | & docker @compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --protocol=socket -uroot -N -B'
+    if ($LASTEXITCODE -ne 0) { throw 'MySQL count check failed' }
+    $normalized = ($counts -join ' ').Trim() -replace '\s+', ','
+    Require ($normalized -eq '3,2,4,6,4,6,6,3') 'account, catalog, guard and seed row counts'
+
+    Write-Host "Phase 1 checks passed. Evidence: $evidence"
+} catch {
+    if ($evidence -and $compose) {
+        $_ | Out-String | Set-Content (Join-Path $evidence 'failure-error.log')
+        & docker @compose logs --no-color --tail 120 2>&1 | Out-File (Join-Path $evidence 'failure-services.log')
+    }
+    throw
+} finally {
+    foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
+    Pop-Location
+}

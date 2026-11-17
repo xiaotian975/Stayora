@@ -8,4 +8,5 @@
 **/.idea/
 *.iml
 /evidence/phase0/
+/evidence/phase1/
 *.log

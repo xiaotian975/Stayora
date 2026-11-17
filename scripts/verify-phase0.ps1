@@ -6,8 +6,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $projectRoot
+$previousJwt = $env:STAYORA_JWT_SECRET
+$previousCatalog = $env:STAYORA_CATALOG_SECRET
 
 try {
+    $env:STAYORA_JWT_SECRET = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+    $env:STAYORA_CATALOG_SECRET = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
     if (Test-Path -LiteralPath '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') {
         . .\use-stayora-tools.ps1
     }
@@ -131,5 +135,7 @@ try {
     }
     throw $failure
 } finally {
+    $env:STAYORA_JWT_SECRET = $previousJwt
+    $env:STAYORA_CATALOG_SECRET = $previousCatalog
     Pop-Location
 }

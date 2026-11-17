@@ -42,6 +42,8 @@ docker compose --env-file .env.test.example -p stayora-phase0-test --profile app
 
 ## 本地开发
 
+阶段 1 的登录、酒店目录和房态验收见 [阶段 1 API 与验收](docs/api/phase1.md)。直接启动用户、酒店和预订服务前，设置 `STAYORA_JWT_SECRET` 与 `STAYORA_CATALOG_SECRET`，每个密钥至少 32 字节。
+
 ```powershell
 . .\use-stayora-tools.ps1
 .\mvnw.cmd -B -ntp clean verify

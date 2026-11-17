@@ -1,0 +1,7 @@
+CREATE TABLE app_user (
+    id BIGINT PRIMARY KEY,
+    username VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    password_hash VARCHAR(60) CHARACTER SET ascii NOT NULL,
+    role ENUM('USER', 'OPERATOR') NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;

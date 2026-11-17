@@ -1,0 +1,70 @@
+package com.stayora.common.security;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration(proxyBeanMethods = false)
+public class StayoraSecurity {
+    public static final String ISSUER = "https://auth.stayora.local";
+    public static final String AUDIENCE = "stayora-api";
+
+    @Bean
+    public SecretKey stayoraJwtKey(@Value("${STAYORA_JWT_SECRET:}") String secret) {
+        return new SecretKeySpec(SharedSecrets.requireKey(secret, "STAYORA_JWT_SECRET"), "HmacSHA256");
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder(SecretKey key) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<Jwt>(Arrays.asList(
+                new JwtTimestampValidator(Duration.ZERO),
+                new JwtIssuerValidator(ISSUER),
+                new JwtClaimValidator<List<String>>("aud", Collections.singletonList(AUDIENCE)::equals),
+                new JwtClaimValidator<Instant>("exp", expiration -> expiration != null),
+                new JwtClaimValidator<String>("sub", subject -> subject != null && subject.matches("[1-9][0-9]{0,18}")),
+                new JwtClaimValidator<String>("role", role -> "USER".equals(role) || "OPERATOR".equals(role)))));
+        return decoder;
+    }
+
+    @Bean
+    public SecurityFilterChain stayoraFilterChain(HttpSecurity http) throws Exception {
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthoritiesClaimName("role");
+        authorities.setAuthorityPrefix("ROLE_");
+        JwtAuthenticationConverter authentication = new JwtAuthenticationConverter();
+        authentication.setJwtGrantedAuthoritiesConverter(authorities);
+
+        http.csrf().disable()
+                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and().authorizeRequests()
+                .antMatchers("/error").permitAll()
+                .antMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                .antMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                .antMatchers("/operator/**").hasRole("OPERATOR")
+                .anyRequest().authenticated()
+                .and().oauth2ResourceServer().jwt().jwtAuthenticationConverter(authentication);
+        return http.build();
+    }
+}

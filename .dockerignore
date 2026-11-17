@@ -1,0 +1,5 @@
+**
+!*-service/
+!*-service/target/
+!*-service/target/app.jar
+!*-service/Dockerfile

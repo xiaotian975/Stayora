@@ -1,0 +1,11 @@
+/.tools/
+/*.zip
+/*.msi
+/*.exe
+.env
+!/.env.example
+**/target/
+**/.idea/
+*.iml
+/evidence/phase0/
+*.log

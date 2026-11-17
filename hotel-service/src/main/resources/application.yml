@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: hotel-service
+  config:
+    import: classpath:stayora-defaults.yml
+server:
+  port: ${STAYORA_HTTP_PORT:18082}
+stayora:
+  schema: hotel_db

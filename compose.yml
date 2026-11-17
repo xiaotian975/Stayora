@@ -1,0 +1,175 @@
+name: stayora
+
+x-app: &app
+  profiles: [apps]
+  depends_on:
+    mysql:
+      condition: service_healthy
+  mem_limit: 448m
+
+x-app-env: &app-env
+  SPRING_PROFILES_ACTIVE: ${STAYORA_PROFILE:-dev}
+  STAYORA_MYSQL_HOST: mysql
+  STAYORA_MYSQL_PORT: "3306"
+  STAYORA_DB_PASSWORD: ${STAYORA_DB_PASSWORD:-stayora_dev_local}
+
+services:
+  mysql:
+    image: mysql:8.0.44
+    environment:
+      MYSQL_ROOT_PASSWORD: ${STAYORA_MYSQL_ROOT_PASSWORD:-stayora_root_dev_local}
+      STAYORA_DB_PASSWORD: ${STAYORA_DB_PASSWORD:-stayora_dev_local}
+    command: ["--default-time-zone=+00:00", "--innodb-buffer-pool-size=128M"]
+    ports:
+      - "127.0.0.1:${STAYORA_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/01-stayora.sh:/docker-entrypoint-initdb.d/01-stayora.sh:ro
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$STAYORA_DB_PASSWORD\" mysql -h 127.0.0.1 -u task_db task_db -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 25
+      start_period: 20s
+
+  redis-state:
+    image: redis:7.2.11-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:${STAYORA_REDIS_STATE_PORT:-16379}:6379"
+    volumes:
+      - redis-state-data:/data
+    mem_limit: 256m
+    healthcheck: &redis-health
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis-cache:
+    image: redis:7.2.11-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:${STAYORA_REDIS_CACHE_PORT:-16380}:6379"
+    mem_limit: 192m
+    healthcheck: *redis-health
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:4.9.4
+    command: ["sh", "mqnamesrv"]
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx192m -Xmn64m"
+    mem_limit: 448m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/9876"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rocketmq-broker:
+    build: ./infra/rocketmq
+    command: ["sh", "/stayora/start-broker.sh"]
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_healthy
+    environment:
+      NAMESRV_ADDR: rocketmq-namesrv:9876
+      JAVA_OPT_EXT: "-Xms256m -Xmx384m -Xmn96m -XX:MaxDirectMemorySize=256m"
+    volumes:
+      - ./infra/rocketmq:/stayora:ro
+      - rocketmq-data:/home/rocketmq/store
+    mem_limit: 896m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/10911"]
+      interval: 5s
+      timeout: 3s
+      retries: 25
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.29
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:${STAYORA_ES_PORT:-19200}:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  user-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_USER_PORT:-18081}:18081"
+    environment:
+      <<: *app-env
+
+  hotel-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: hotel-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_HOTEL_PORT:-18082}:18082"
+    environment:
+      <<: *app-env
+
+  reserve-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: reserve-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_RESERVE_PORT:-18083}:18083"
+    environment:
+      <<: *app-env
+      STAYORA_REDIS_STATE_HOST: redis-state
+      STAYORA_REDIS_CACHE_HOST: redis-cache
+      STAYORA_MQ_NAMESRV: rocketmq-namesrv:9876
+      STAYORA_ES_URL: http://elasticsearch:9200
+
+  pay-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: pay-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_PAY_PORT:-18084}:18084"
+    environment:
+      <<: *app-env
+
+  marketing-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: marketing-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_MARKETING_PORT:-18085}:18085"
+    environment:
+      <<: *app-env
+
+  task-service:
+    <<: *app
+    build:
+      context: .
+      dockerfile: task-service/Dockerfile
+    ports:
+      - "127.0.0.1:${STAYORA_TASK_PORT:-18086}:18086"
+    environment:
+      <<: *app-env
+
+volumes:
+  mysql-data:
+  redis-state-data:
+  rocketmq-data:
+  elasticsearch-data:

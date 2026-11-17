@@ -1,0 +1,44 @@
+spring:
+  profiles:
+    default: dev
+  main:
+    banner-mode: "off"
+  datasource:
+    url: jdbc:mysql://${STAYORA_MYSQL_HOST:127.0.0.1}:${STAYORA_MYSQL_PORT:13306}/${stayora.schema}?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+    username: ${stayora.schema}
+    password: ${STAYORA_DB_PASSWORD:stayora_dev_local}
+    hikari:
+      maximum-pool-size: 4
+  flyway:
+    locations: classpath:db/migration
+  elasticsearch:
+    uris: ${STAYORA_ES_URL:http://127.0.0.1:19200}
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+server:
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    elasticsearch:
+      enabled: false
+logging:
+  config: classpath:stayora-logback.xml
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    password: ${STAYORA_DB_PASSWORD:stayora_test_local}
+    hikari:
+      maximum-pool-size: 2
+    url: jdbc:mysql://${STAYORA_MYSQL_HOST:127.0.0.1}:${STAYORA_MYSQL_PORT:23306}/${stayora.schema}?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+management:
+  endpoint:
+    health:
+      show-details: always

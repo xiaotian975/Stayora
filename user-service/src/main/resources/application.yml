@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: user-service
+  config:
+    import: classpath:stayora-defaults.yml
+server:
+  port: ${STAYORA_HTTP_PORT:18081}
+stayora:
+  schema: user_db

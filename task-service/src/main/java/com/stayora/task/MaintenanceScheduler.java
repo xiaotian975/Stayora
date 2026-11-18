@@ -1,6 +1,9 @@
 package com.stayora.task;
 
+import com.stayora.common.messaging.BoundedWorker;
 import com.stayora.common.payment.PaymentPeer;
+import io.micrometer.core.instrument.MeterRegistry;
+import javax.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,8 +29,9 @@ class MaintenanceScheduler {
     private final PaymentPeer peer;
     private final String reserve;
     private final String pay;
+    private final BoundedWorker worker;
 
-    MaintenanceScheduler(JdbcTemplate jdbc, RestTemplateBuilder builder,
+    MaintenanceScheduler(JdbcTemplate jdbc, RestTemplateBuilder builder, MeterRegistry metrics,
                          @Value("${STAYORA_PAYMENT_SECRET:}") String secret,
                          @Value("${STAYORA_RESERVE_URL:http://127.0.0.1:18183}") String reserve,
                          @Value("${STAYORA_PAY_URL:http://127.0.0.1:18184}") String pay) {
@@ -36,10 +40,20 @@ class MaintenanceScheduler {
         this.peer = new PaymentPeer(secret);
         this.reserve = reserve;
         this.pay = pay;
+        this.worker = new BoundedWorker("maintenance", metrics);
     }
 
     @Scheduled(initialDelay = 4000, fixedDelayString = "${STAYORA_MAINTENANCE_MS:30000}")
-    void tick() {
+    void enqueue() {
+        worker.submit(this::tick);
+    }
+
+    @PreDestroy
+    void close() {
+        worker.close();
+    }
+
+    private void tick() {
         String batch = UUID.randomUUID().toString();
         check(batch, "reserve", reserve);
         check(batch, "pay", pay);

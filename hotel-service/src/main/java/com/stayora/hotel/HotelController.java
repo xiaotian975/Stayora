@@ -1,5 +1,7 @@
 package com.stayora.hotel;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.stayora.common.catalog.Availability;
 import com.stayora.common.catalog.StayDates;
 import com.stayora.common.security.SharedSecrets;
@@ -35,14 +37,23 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class HotelController {
     private final HotelCatalog catalog;
+    private final HotelSearch search;
+    private final HotelCache cache;
+    private final HotelHeat heat;
+    private final ObjectMapper json;
     private final RestTemplate reserve;
     private final Environment environment;
     private final Clock clock = Clock.systemUTC();
 
-    public HotelController(HotelCatalog catalog, RestTemplateBuilder builder, Environment environment,
+    public HotelController(HotelCatalog catalog, HotelSearch search, HotelCache cache, HotelHeat heat,
+                           ObjectMapper json, RestTemplateBuilder builder, Environment environment,
                            @Value("${STAYORA_RESERVE_URL:http://127.0.0.1:18183}") String reserveUrl,
                            @Value("${STAYORA_CATALOG_SECRET:}") String key) {
         this.catalog = catalog;
+        this.search = search;
+        this.cache = cache;
+        this.heat = heat;
+        this.json = json;
         this.environment = environment;
         SharedSecrets.requireKey(key, "STAYORA_CATALOG_SECRET");
         this.reserve = builder.rootUri(reserveUrl).defaultHeader("X-Stayora-Catalog-Key", key)
@@ -50,8 +61,29 @@ public class HotelController {
     }
 
     @GetMapping("/hotels/search")
-    public List<Map<String, Object>> hotels() {
-        return catalog.hotels();
+    public List<Map<String, Object>> hotels(@RequestParam(required = false) Double lat,
+                                             @RequestParam(required = false) Double lon,
+                                             @RequestParam(required = false) Double radiusKm,
+                                             @RequestParam(required = false) String q,
+                                             @RequestParam(required = false) String tag) {
+        if (lat == null && lon == null && radiusKm == null && q == null && tag == null) {
+            return catalog.hotels();
+        }
+        return search.nearby(lat, lon, radiusKm, q, tag);
+    }
+
+    @PostMapping("/operator/hotels/search/rebuild")
+    public Map<String, Long> rebuildSearch() {
+        return java.util.Collections.singletonMap("indexed", search.rebuild());
+    }
+
+    @GetMapping("/hotels/{id}")
+    public ObjectNode detail(@PathVariable long id) {
+        ObjectNode result = cache.get("h" + id, "detail", () -> catalog.detail(id));
+        if (result == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hotel not found");
+        }
+        return result;
     }
 
     @GetMapping("/hotels/{id}/room-types")
@@ -65,7 +97,9 @@ public class HotelController {
                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         LocalDate start = startDate == null ? LocalDate.now(clock.withZone(StayDates.ZONE)) : startDate;
         LocalDate end = endDate == null ? start.plusDays(14) : endDate;
-        return availability(id, start, end, false);
+        Availability result = availability(id, start, end, false);
+        heat.record(id);
+        return result;
     }
 
     @GetMapping("/room-types/{id}/availability")
@@ -79,8 +113,20 @@ public class HotelController {
         if (!StayDates.validRange(from, to, stay, clock)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid date range");
         }
-        if (!catalog.visibleType(id)) {
+        if (id <= 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room type not found");
+        }
+        ObjectNode result = cache.get("t" + id, from + "/" + to + "/" + stay,
+                () -> readAvailability(id, from, to, stay));
+        if (result == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room type not found");
+        }
+        return json.convertValue(result, Availability.class);
+    }
+
+    private Availability readAvailability(long id, LocalDate from, LocalDate to, boolean stay) {
+        if (!catalog.visibleType(id)) {
+            return null;
         }
         try {
             return reserve.getForObject("/internal/catalog/room-types/{id}/availability?startDate={from}&endDate={to}&stay={stay}",

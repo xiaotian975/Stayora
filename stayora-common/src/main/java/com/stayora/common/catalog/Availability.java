@@ -6,6 +6,7 @@ import java.util.List;
 public final class Availability {
     public long roomTypeId;
     public String asOf;
+    public boolean stale;
     public long priceMinor;
     public String currency = "CNY";
     public List<Day> days = new ArrayList<>();

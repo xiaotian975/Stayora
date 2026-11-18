@@ -1,9 +1,11 @@
 package com.stayora.hotel;
 
 import com.stayora.common.catalog.CatalogSnapshot;
+import com.stayora.common.messaging.Outbox;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,12 +18,27 @@ import org.springframework.web.server.ResponseStatusException;
 public class HotelCatalog {
     private final JdbcTemplate jdbc;
 
-    public HotelCatalog(JdbcTemplate jdbc) {
+    private final Outbox outbox;
+
+    public HotelCatalog(JdbcTemplate jdbc, Outbox outbox) {
         this.jdbc = jdbc;
+        this.outbox = outbox;
     }
 
     public List<Map<String, Object>> hotels() {
         return jdbc.queryForList("SELECT id,name,latitude,longitude,tags FROM hotel WHERE enabled=TRUE ORDER BY id");
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Map<String, Object> detail(long id) {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT id,name,latitude,longitude,tags FROM hotel WHERE id=? AND enabled=TRUE", id);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> result = new LinkedHashMap<>(rows.get(0));
+        result.put("roomTypes", roomTypes(id));
+        return result;
     }
 
     public List<Map<String, Object>> roomTypes(long hotelId) {
@@ -77,10 +94,12 @@ public class HotelCatalog {
         }
         jdbc.update("INSERT INTO hotel(id,name,latitude,longitude,tags,enabled) VALUES(?,?,?,?,?,?) "
                         + "ON DUPLICATE KEY UPDATE name=VALUES(name),latitude=VALUES(latitude),"
-                        + "longitude=VALUES(longitude),tags=VALUES(tags),enabled=VALUES(enabled)",
+                        + "longitude=VALUES(longitude),tags=VALUES(tags),enabled=VALUES(enabled),search_version=search_version+1",
                 id, info.name.trim(), info.latitude, info.longitude, info.tags, info.enabled);
         jdbc.update("UPDATE room_type SET catalog_version=catalog_version+1 WHERE hotel_id=?", id);
-        return jdbc.queryForList("SELECT id FROM room_type WHERE hotel_id=? ORDER BY id", Long.class, id);
+        List<Long> types = jdbc.queryForList("SELECT id FROM room_type WHERE hotel_id=? ORDER BY id", Long.class, id);
+        publishCatalogChange("HOTEL_SEARCH_CHANGED", id, types);
+        return types;
     }
 
     @Transactional
@@ -100,7 +119,9 @@ public class HotelCatalog {
             jdbc.update("UPDATE room_type SET name=?,price_minor=?,enabled=?,catalog_version=catalog_version+1 WHERE id=?",
                     info.name.trim(), info.priceMinor, info.enabled, id);
         }
-        return Collections.singletonList(id);
+        List<Long> types = Collections.singletonList(id);
+        publishCatalogChange("HOTEL_CATALOG_CHANGED", hotelId, types);
+        return types;
     }
 
     @Transactional
@@ -128,7 +149,16 @@ public class HotelCatalog {
             jdbc.update("UPDATE room SET room_number=?,enabled=? WHERE id=?", info.number, info.enabled, id);
         }
         jdbc.update("UPDATE room_type SET catalog_version=catalog_version+1 WHERE id=?", typeId);
-        return Collections.singletonList(typeId);
+        List<Long> affectedTypes = Collections.singletonList(typeId);
+        publishCatalogChange("HOTEL_CATALOG_CHANGED", hotelId, affectedTypes);
+        return affectedTypes;
+    }
+
+    private void publishCatalogChange(String eventType, long hotelId, List<Long> typeIds) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("hotelId", hotelId);
+        payload.put("roomTypeIds", typeIds);
+        outbox.append(eventType, Long.toString(hotelId), payload, 0);
     }
 
     private void lockHotel(long id) {

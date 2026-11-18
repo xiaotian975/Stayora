@@ -144,6 +144,7 @@ public class OrderLifecycle {
             releaseOccupancy(order);
             jdbc.update("UPDATE orders SET status='COMPLETED',settlement_status='PENDING',order_version=order_version+1 WHERE id=?",
                     order.id);
+            publish(order, "ROOM_OCCUPANCY_CHANGED", null);
             publish(order, "ORDER_COMPLETED", order.paidTrade);
             event(order, "SETTLE", order.orderNo, order.paidTrade);
         }
@@ -165,6 +166,7 @@ public class OrderLifecycle {
                     now, order.couponId, order.orderNo, currentCouponState);
         }
         jdbc.update("UPDATE orders SET status=?,order_version=order_version+1 WHERE id=?", status, order.id);
+        publish(order, "ROOM_OCCUPANCY_CHANGED", null);
         publish(order, "CANCELLED".equals(status) ? "ORDER_CANCELLED" : "ORDER_CLOSED", null);
         event(order, "CLOSE_PAYMENT", order.orderNo, null);
     }

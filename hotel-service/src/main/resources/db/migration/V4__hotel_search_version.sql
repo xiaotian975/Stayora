@@ -1,0 +1,1 @@
+ALTER TABLE hotel ADD COLUMN search_version BIGINT NOT NULL DEFAULT 1;

@@ -1,6 +1,7 @@
 package com.stayora.common.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,10 +24,10 @@ public class MessagingConfiguration {
 
     @Bean
     @ConditionalOnProperty(name = "STAYORA_MQ_ENABLED", havingValue = "true")
-    RocketEvents rocketEvents(Outbox outbox, ObjectMapper json, ObjectProvider<EventHandler> handlers,
+    RocketEvents rocketEvents(Outbox outbox, ObjectMapper json, ObjectProvider<EventHandler> handlers, MeterRegistry metrics,
                               @Value("${STAYORA_MQ_NAMESRV:127.0.0.1:9876}") String nameserver,
                               @Value("${spring.application.name}") String application) {
         return new RocketEvents(outbox, json, handlers.orderedStream().collect(java.util.stream.Collectors.toList()),
-                nameserver, application);
+                nameserver, application, metrics);
     }
 }

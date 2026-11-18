@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5)
+param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,16 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+if ($Phase6) {
+    $Phase6Search = $true
+    $settings.STAYORA_HOTEL_CACHE_ENABLED = 'false'
+    $settings.STAYORA_REDIS_CACHE_PORT = '46380'
+}
+if ($Phase6Search) {
+    $Phase5 = $true
+    $settings.STAYORA_ES_SEARCH_ENABLED = 'true'
+    $settings.STAYORA_ES_PORT = '49200'
+}
 if ($Phase5) {
     $Phase5Coupons = $true
     $settings.STAYORA_DRAW_CHANCE_PERCENT = '100'
@@ -116,7 +126,7 @@ try {
     if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $phase = if ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
+    $phase = if ($Phase6Search) { 'phase6' } elseif ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
     $project = if ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
     $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
@@ -125,6 +135,8 @@ try {
     Invoke-Checked .\mvnw.cmd @('-B', '-ntp', 'clean', 'verify') | Tee-Object -FilePath (Join-Path $evidence 'build.log') | Out-Host
     $dependencies = if ($Phase2) { @('mysql', 'redis-state') } else { @('mysql') }
     if ($Phase4) { $dependencies += 'rocketmq-broker' }
+    if ($Phase6Search) { $dependencies += 'elasticsearch' }
+    if ($Phase6) { $dependencies += 'redis-cache' }
     Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240') + @($dependencies))
     if ($Phase4) {
         Invoke-Checked docker ($compose + @('exec', '-T', 'rocketmq-broker', 'sh', '/stayora/create-event-topics.sh')) `
@@ -254,7 +266,17 @@ try {
             if ($Phase5) {
                 & (Join-Path $PSScriptRoot 'check-phase5-draws.ps1')
             }
-            Write-Host "Phase 5 checks passed. Evidence: $evidence"
+            if ($Phase6Search) {
+                & (Join-Path $PSScriptRoot 'check-phase6-search.ps1')
+                if ($Phase6) {
+                    & (Join-Path $PSScriptRoot 'check-phase6-cache.ps1')
+                    Write-Host "Phase 6 checks passed. Evidence: $evidence"
+                } else {
+                    Write-Host "Phase 6 geo search checks passed. Evidence: $evidence"
+                }
+            } else {
+                Write-Host "Phase 5 checks passed. Evidence: $evidence"
+            }
         } else {
             & (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
             Write-Host "Phase 4 reliability checks passed. Evidence: $evidence"

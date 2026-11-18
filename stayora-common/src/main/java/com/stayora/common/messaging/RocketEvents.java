@@ -1,6 +1,7 @@
 package com.stayora.common.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.apache.rocketmq.client.consumer.listener.ConsumeConcurrentlyStatus;
 import org.apache.rocketmq.client.consumer.listener.MessageListenerConcurrently;
@@ -30,19 +31,25 @@ public class RocketEvents {
     private final List<EventHandler> handlers;
     private final String nameserver;
     private final String application;
+    private final BoundedWorker worker;
     private DefaultMQProducer producer;
     private final Map<String, DefaultMQPushConsumer> consumers = new LinkedHashMap<>();
 
-    RocketEvents(Outbox outbox, ObjectMapper json, List<EventHandler> handlers, String nameserver, String application) {
+    RocketEvents(Outbox outbox, ObjectMapper json, List<EventHandler> handlers, String nameserver, String application, MeterRegistry metrics) {
         this.outbox = outbox;
         this.json = json;
         this.handlers = handlers;
         this.nameserver = nameserver;
         this.application = application;
+        this.worker = new BoundedWorker("outbox", metrics);
     }
 
     @Scheduled(initialDelay = 500, fixedDelay = 1000)
-    public void poll() {
+    public void enqueuePoll() {
+        worker.submit(this::poll);
+    }
+
+    private void poll() {
         startClients();
         if (producer == null) {
             return;
@@ -140,6 +147,7 @@ public class RocketEvents {
 
     @PreDestroy
     public void shutdown() {
+        worker.close();
         consumers.values().forEach(DefaultMQPushConsumer::shutdown);
         if (producer != null) {
             producer.shutdown();

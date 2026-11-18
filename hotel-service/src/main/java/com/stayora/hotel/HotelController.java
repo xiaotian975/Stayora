@@ -3,17 +3,14 @@ package com.stayora.hotel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.stayora.common.catalog.Availability;
+import com.stayora.common.traffic.TrafficControl;
 import com.stayora.common.catalog.StayDates;
-import com.stayora.common.security.SharedSecrets;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -42,22 +39,22 @@ public class HotelController {
     private final HotelHeat heat;
     private final ObjectMapper json;
     private final RestTemplate reserve;
+    private final CatalogPeer catalogPeer;
+    private final TrafficControl traffic;
     private final Environment environment;
     private final Clock clock = Clock.systemUTC();
 
     public HotelController(HotelCatalog catalog, HotelSearch search, HotelCache cache, HotelHeat heat,
-                           ObjectMapper json, RestTemplateBuilder builder, Environment environment,
-                           @Value("${STAYORA_RESERVE_URL:http://127.0.0.1:18183}") String reserveUrl,
-                           @Value("${STAYORA_CATALOG_SECRET:}") String key) {
+                           ObjectMapper json, CatalogPeer catalogPeer, Environment environment, TrafficControl traffic) {
         this.catalog = catalog;
         this.search = search;
         this.cache = cache;
         this.heat = heat;
         this.json = json;
         this.environment = environment;
-        SharedSecrets.requireKey(key, "STAYORA_CATALOG_SECRET");
-        this.reserve = builder.rootUri(reserveUrl).defaultHeader("X-Stayora-Catalog-Key", key)
-                .setConnectTimeout(Duration.ofSeconds(2)).setReadTimeout(Duration.ofSeconds(3)).build();
+        this.catalogPeer = catalogPeer;
+        this.traffic = traffic;
+        this.reserve = catalogPeer.writes();
     }
 
     @GetMapping("/hotels/search")
@@ -97,7 +94,7 @@ public class HotelController {
                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         LocalDate start = startDate == null ? LocalDate.now(clock.withZone(StayDates.ZONE)) : startDate;
         LocalDate end = endDate == null ? start.plusDays(14) : endDate;
-        Availability result = availability(id, start, end, false);
+        Availability result = traffic.request(TrafficControl.CALENDAR, Long.toString(id), () -> availability(id, start, end, false));
         heat.record(id);
         return result;
     }
@@ -106,7 +103,7 @@ public class HotelController {
     public Availability stay(@PathVariable long id,
                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkInDate,
                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkOutDate) {
-        return availability(id, checkInDate, checkOutDate, true);
+        return traffic.request(TrafficControl.CALENDAR, Long.toString(id), () -> availability(id, checkInDate, checkOutDate, true));
     }
 
     public Availability availability(long id, LocalDate from, LocalDate to, boolean stay) {
@@ -128,12 +125,7 @@ public class HotelController {
         if (!catalog.visibleType(id)) {
             return null;
         }
-        try {
-            return reserve.getForObject("/internal/catalog/room-types/{id}/availability?startDate={from}&endDate={to}&stay={stay}",
-                    Availability.class, id, from, to, stay);
-        } catch (RestClientException failure) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Availability unavailable", failure);
-        }
+        return traffic.dependency("catalog.read", () -> catalogPeer.availability(id, from, to, stay));
     }
 
     @PutMapping("/operator/hotels/{id}")

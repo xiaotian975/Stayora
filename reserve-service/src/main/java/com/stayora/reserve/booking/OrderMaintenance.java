@@ -16,12 +16,14 @@ class OrderMaintenance {
     private final OrderLifecycle orders;
     private final OrderEffects effects;
     private final RoomReconciler rooms;
+    private final OrderArchive archive;
 
-    OrderMaintenance(JdbcTemplate jdbc, OrderLifecycle orders, OrderEffects effects, RoomReconciler rooms) {
+    OrderMaintenance(JdbcTemplate jdbc, OrderLifecycle orders, OrderEffects effects, RoomReconciler rooms, OrderArchive archive) {
         this.jdbc = jdbc;
         this.orders = orders;
         this.effects = effects;
         this.rooms = rooms;
+        this.archive = archive;
     }
 
     Map<String, Integer> run(String batchId) {
@@ -48,6 +50,7 @@ class OrderMaintenance {
         results.put("expiredCoupons", coupons);
         results.put("effects", effects.deliverReady());
         results.put("roomChecks", rooms.run(batchId));
+        results.put("archived", archive.run());
         return results;
     }
 

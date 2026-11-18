@@ -27,9 +27,10 @@ public class OrderEffects {
     private final PaymentPeer peer;
     private final TransactionTemplate tx;
     private final OrderLifecycle lifecycle;
+    private final OrderLocation locations;
 
     public OrderEffects(JdbcTemplate jdbc, BookingHold holds, RestTemplateBuilder builder, TransactionTemplate tx,
-                        OrderLifecycle lifecycle,
+                        OrderLifecycle lifecycle, OrderLocation locations,
                         @Value("${STAYORA_PAY_URL:http://127.0.0.1:18184}") String url,
                         @Value("${STAYORA_PAYMENT_SECRET:}") String key) {
         this.jdbc = jdbc;
@@ -39,11 +40,12 @@ public class OrderEffects {
         this.peer = new PaymentPeer(key);
         this.tx = tx;
         this.lifecycle = lifecycle;
+        this.locations = locations;
     }
 
     public void deliver(String orderNo) {
         List<Effect> pending = jdbc.query("SELECT e.id,e.order_id,e.effect_type,e.trade_no,o.booking_request_id "
-                        + "FROM order_effect e JOIN orders o ON o.id=e.order_id "
+                        + "FROM order_effect e JOIN order_record o ON o.id=e.order_id "
                         + "WHERE o.order_no=? AND e.done=FALSE ORDER BY e.id LIMIT 100",
                 (row, i) -> new Effect(row.getLong("id"), row.getLong("order_id"), row.getString("effect_type"),
                         row.getString("trade_no"), row.getLong("booking_request_id")), orderNo);
@@ -55,7 +57,7 @@ public class OrderEffects {
 
     int deliverReady() {
         List<Effect> pending = jdbc.query("SELECT e.id,e.order_id,e.effect_type,e.trade_no,e.attempts,o.booking_request_id,o.order_no "
-                        + "FROM order_effect e JOIN orders o ON o.id=e.order_id WHERE e.done=FALSE "
+                        + "FROM order_effect e JOIN order_record o ON o.id=e.order_id WHERE e.done=FALSE "
                         + "AND e.next_attempt_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 "
                         + "ORDER BY e.next_attempt_ms,e.id LIMIT 30",
                 (row, i) -> new Effect(row.getLong("id"), row.getLong("order_id"), row.getString("effect_type"),
@@ -114,16 +116,17 @@ public class OrderEffects {
     }
 
     private void acknowledge(Effect effect) {
-        jdbc.queryForObject("SELECT id FROM orders WHERE id=? FOR UPDATE", Long.class, effect.orderId);
+        String table = locations.lockId(effect.orderId);
+        jdbc.queryForObject("SELECT id FROM " + table + " WHERE id=? FOR UPDATE", Long.class, effect.orderId);
         if (jdbc.update("UPDATE order_effect SET done=TRUE,last_error=NULL WHERE id=? AND done=FALSE", effect.id) == 0) {
             return;
         }
         if ("REFUND".equals(effect.type)) {
-            jdbc.update("UPDATE orders SET refund_status=IF(EXISTS(SELECT 1 FROM order_effect "
+            jdbc.update("UPDATE " + table + " SET refund_status=IF(EXISTS(SELECT 1 FROM order_effect "
                     + "WHERE order_id=? AND effect_type='REFUND' AND done=FALSE),'PENDING','REFUNDED') WHERE id=?",
                     effect.orderId, effect.orderId);
         } else if ("SETTLE".equals(effect.type)) {
-            jdbc.update("UPDATE orders SET settlement_status='SETTLED' WHERE id=?", effect.orderId);
+            jdbc.update("UPDATE " + table + " SET settlement_status='SETTLED' WHERE id=?", effect.orderId);
         } else if ("RELEASE_ROOM".equals(effect.type)) {
             lifecycle.publishRoomReleased(effect.orderId);
         }

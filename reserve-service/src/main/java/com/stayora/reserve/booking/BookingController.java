@@ -1,5 +1,6 @@
 package com.stayora.reserve.booking;
 
+import com.stayora.common.traffic.TrafficControl;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
@@ -20,16 +21,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class BookingController {
     private final BookingService service;
+    private final TrafficControl traffic;
 
-    public BookingController(BookingService service) {
+    public BookingController(BookingService service, TrafficControl traffic) {
         this.service = service;
+        this.traffic = traffic;
     }
 
     @PostMapping("/reservations")
     public ResponseEntity<?> submit(@AuthenticationPrincipal Jwt jwt,
                                     @RequestHeader(value = "Idempotency-Key", required = false) String key,
                                     @RequestBody BookingInput input) {
-        BookingService.Result result = service.submit(userId(jwt), key, input);
+        BookingService.Result result = traffic.request(TrafficControl.BOOKING, input.hotelId + ":" + input.roomTypeId,
+                () -> service.submit(userId(jwt), key, input));
         if (result.order != null) {
             return ResponseEntity.status(result.httpStatus).body(result.order);
         }

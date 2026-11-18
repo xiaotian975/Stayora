@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6)
+param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6, [switch]$Phase7)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,19 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+if ($Phase7) {
+    $Phase6 = $true
+    foreach ($setting in @('STAYORA_ARCHIVE_ENABLED','STAYORA_TRAFFIC_ENABLED','STAYORA_BOOKING_QPS',
+        'STAYORA_BOOKING_HOT_QPS','STAYORA_CALENDAR_QPS','STAYORA_CALENDAR_HOT_QPS')) {
+        $settings[$setting] = switch ($setting) {
+            'STAYORA_BOOKING_QPS' { '200' }
+            'STAYORA_BOOKING_HOT_QPS' { '30' }
+            'STAYORA_CALENDAR_QPS' { '500' }
+            'STAYORA_CALENDAR_HOT_QPS' { '100' }
+            default { 'false' }
+        }
+    }
+}
 if ($Phase6) {
     $Phase6Search = $true
     $settings.STAYORA_HOTEL_CACHE_ENABLED = 'false'
@@ -126,7 +139,7 @@ try {
     if (Test-Path '.tools\temurin8\jdk-8.0.512.9-hotspot\bin\javac.exe') { . .\use-stayora-tools.ps1 }
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $phase = if ($Phase6Search) { 'phase6' } elseif ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
+    $phase = if ($Phase7) { 'phase7' } elseif ($Phase6Search) { 'phase6' } elseif ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
     $project = if ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
     $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
@@ -270,7 +283,12 @@ try {
                 & (Join-Path $PSScriptRoot 'check-phase6-search.ps1')
                 if ($Phase6) {
                     & (Join-Path $PSScriptRoot 'check-phase6-cache.ps1')
-                    Write-Host "Phase 6 checks passed. Evidence: $evidence"
+                    if ($Phase7) {
+                        & (Join-Path $PSScriptRoot 'check-phase7.ps1')
+                        Write-Host "Phase 7 checks passed. Evidence: $evidence"
+                    } else {
+                        Write-Host "Phase 6 checks passed. Evidence: $evidence"
+                    }
                 } else {
                     Write-Host "Phase 6 geo search checks passed. Evidence: $evidence"
                 }

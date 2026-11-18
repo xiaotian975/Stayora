@@ -153,6 +153,7 @@ public class BookingStore {
                 original - discount, coupon == null ? null : coupon.id);
 
         Long orderId = jdbc.queryForObject("SELECT id FROM orders WHERE order_no=?", Long.class, orderNo);
+        jdbc.update("INSERT INTO order_identity(id,order_no) VALUES(?,?)", orderId, orderNo);
         jdbc.update("INSERT INTO room_occupancy(room_id,start_ms,end_ms,order_id,attempt_token) VALUES(?,?,?,?,?)",
                 current.roomId, current.startMs, current.endMs, orderId, current.attemptToken);
         if (coupon != null && jdbc.update("UPDATE user_coupon SET status='LOCKED',locked_order_no=? "
@@ -193,7 +194,7 @@ public class BookingStore {
     }
 
     public OrderView order(long userId, String orderNo) {
-        List<OrderView> rows = jdbc.query("SELECT * FROM orders WHERE user_id=? AND order_no=?",
+        List<OrderView> rows = jdbc.query("SELECT * FROM order_record WHERE user_id=? AND order_no=?",
                 (row, number) -> new OrderView(row), userId, orderNo);
         return rows.isEmpty() ? null : rows.get(0);
     }

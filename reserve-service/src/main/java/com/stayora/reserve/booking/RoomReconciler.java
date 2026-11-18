@@ -18,12 +18,14 @@ class RoomReconciler {
     private final TransactionTemplate tx;
     private final BookingHold holds;
     private final RoomGate gate;
+    private final OrderLocation locations;
 
-    RoomReconciler(JdbcTemplate jdbc, TransactionTemplate tx, BookingHold holds, RoomGate gate) {
+    RoomReconciler(JdbcTemplate jdbc, TransactionTemplate tx, BookingHold holds, RoomGate gate, OrderLocation locations) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.holds = holds;
         this.gate = gate;
+        this.locations = locations;
     }
 
     int run(String batch) {
@@ -53,8 +55,9 @@ class RoomReconciler {
             return;
         }
         Long orderId = jdbc.queryForObject("SELECT order_id FROM room_occupancy WHERE id=?", Long.class, id);
+        String table = locations.lockId(orderId);
         Map<String, Object> order = jdbc.queryForMap(
-                "SELECT room_id,booking_request_id FROM orders WHERE id=? FOR UPDATE", orderId);
+                "SELECT room_id,booking_request_id FROM " + table + " WHERE id=? FOR UPDATE", orderId);
         jdbc.queryForObject("SELECT room_id FROM room_guard WHERE room_id=? FOR UPDATE",
                 Long.class, order.get("room_id"));
         Map<String, Object> occupancy = jdbc.queryForMap(

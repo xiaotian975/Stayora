@@ -18,16 +18,18 @@ public class OrderLifecycle {
     private final BookingStore bookings;
     private final Outbox outbox;
     private final RoomGate gate;
+    private final OrderLocation locations;
 
-    public OrderLifecycle(JdbcTemplate jdbc, BookingStore bookings, Outbox outbox, RoomGate gate) {
+    public OrderLifecycle(JdbcTemplate jdbc, BookingStore bookings, Outbox outbox, RoomGate gate, OrderLocation locations) {
         this.jdbc = jdbc;
         this.bookings = bookings;
         this.outbox = outbox;
         this.gate = gate;
+        this.locations = locations;
     }
 
     public Order snapshot(String number) {
-        List<Order> rows = jdbc.query("SELECT order_no,user_id,payable_amount_minor,currency,expires_ms,status FROM orders WHERE order_no=?",
+        List<Order> rows = jdbc.query("SELECT order_no,user_id,payable_amount_minor,currency,expires_ms,status FROM order_record WHERE order_no=?",
                 (row, index) -> {
                     Order order = new Order();
                     order.orderNo = row.getString("order_no");
@@ -68,7 +70,7 @@ public class OrderLifecycle {
                 notice.tradeNo, order.id, disposition);
         if (eligible) {
             redeemCoupon(order);
-            jdbc.update("UPDATE orders SET status='PAID',payment_status='CAPTURED',paid_trade_no=?,"
+            jdbc.update("UPDATE " + order.table + " SET status='PAID',payment_status='CAPTURED',paid_trade_no=?,"
                             + "order_version=order_version+1 WHERE id=?",
                     notice.tradeNo, order.id);
             publish(order, "ORDER_PAID", notice.tradeNo);
@@ -142,7 +144,7 @@ public class OrderLifecycle {
                 throw conflict("ORDER_NOT_READY_FOR_CHECKOUT");
             }
             releaseOccupancy(order);
-            jdbc.update("UPDATE orders SET status='COMPLETED',settlement_status='PENDING',order_version=order_version+1 WHERE id=?",
+            jdbc.update("UPDATE " + order.table + " SET status='COMPLETED',settlement_status='PENDING',terminal_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000,order_version=order_version+1 WHERE id=?",
                     order.id);
             publish(order, "ROOM_OCCUPANCY_CHANGED", null);
             publish(order, "ORDER_COMPLETED", order.paidTrade);
@@ -165,7 +167,7 @@ public class OrderLifecycle {
                             + "WHERE id=? AND locked_order_no=? AND status=?",
                     now, order.couponId, order.orderNo, currentCouponState);
         }
-        jdbc.update("UPDATE orders SET status=?,order_version=order_version+1 WHERE id=?", status, order.id);
+        jdbc.update("UPDATE " + order.table + " SET status=?,terminal_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000,order_version=order_version+1 WHERE id=?", status, order.id);
         publish(order, "ROOM_OCCUPANCY_CHANGED", null);
         publish(order, "CANCELLED".equals(status) ? "ORDER_CANCELLED" : "ORDER_CLOSED", null);
         event(order, "CLOSE_PAYMENT", order.orderNo, null);
@@ -186,12 +188,12 @@ public class OrderLifecycle {
 
     private void enqueueRefund(OrderRow order, String trade) {
         event(order, "REFUND", trade, trade);
-        jdbc.update("UPDATE orders SET refund_status='PENDING' WHERE id=?", order.id);
+        jdbc.update("UPDATE " + order.table + " SET refund_status='PENDING' WHERE id=?", order.id);
         publish(order, "REFUND_REQUESTED", trade);
     }
 
     void publishRoomReleased(long orderId) {
-        outbox.append("ROOM_RELEASED", jdbc.queryForObject("SELECT order_no FROM orders WHERE id=?", String.class, orderId),
+        outbox.append("ROOM_RELEASED", jdbc.queryForObject("SELECT order_no FROM order_record WHERE id=?", String.class, orderId),
                 eventPayload(orderId, null), 0);
     }
 
@@ -201,7 +203,7 @@ public class OrderLifecycle {
 
     private OrderEvent eventPayload(long id, String trade) {
         return jdbc.queryForObject("SELECT order_no,user_id,order_version,hotel_id,room_type_id,checkin_ms,checkout_ms "
-                        + "FROM orders WHERE id=?", (row, index) -> new OrderEvent(row.getString(1),
+                        + "FROM order_record WHERE id=?", (row, index) -> new OrderEvent(row.getString(1),
                 row.getLong(2), row.getLong(3), row.getLong(4), row.getLong(5), row.getLong(6), row.getLong(7), trade), id);
     }
 
@@ -212,8 +214,9 @@ public class OrderLifecycle {
     }
 
     private OrderRow lock(String number) {
-        List<OrderRow> rows = jdbc.query("SELECT * FROM orders WHERE order_no=? FOR UPDATE", (row, index) ->
-                new OrderRow(row.getLong("id"), row.getLong("user_id"), row.getLong("room_id"),
+        String table = locations.lockNumber(number);
+        List<OrderRow> rows = jdbc.query("SELECT * FROM " + table + " WHERE order_no=? FOR UPDATE", (row, index) ->
+                new OrderRow(table, row.getLong("id"), row.getLong("user_id"), row.getLong("room_id"),
                         row.getObject("coupon_id", Long.class), row.getLong("payable_amount_minor"),
                         row.getString("currency"), row.getString("status"), row.getLong("expires_ms"),
                         row.getLong("checkin_ms"), row.getLong("checkout_ms"), row.getString("paid_trade_no"),
@@ -229,6 +232,7 @@ public class OrderLifecycle {
     }
 
     private static final class OrderRow {
+        final String table;
         final long id;
         final long userId;
         final long roomId;
@@ -242,8 +246,9 @@ public class OrderLifecycle {
         final String paidTrade;
         final String orderNo;
 
-        OrderRow(long id, long userId, long roomId, Long couponId, long amountMinor, String currency,
+        OrderRow(String table, long id, long userId, long roomId, Long couponId, long amountMinor, String currency,
                  String status, long expiresMs, long checkInMs, long checkOutMs, String paidTrade, String orderNo) {
+            this.table = table;
             this.id = id;
             this.userId = userId;
             this.roomId = roomId;

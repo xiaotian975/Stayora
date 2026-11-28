@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Stayora operator checkout fixture",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a paid order whose planned checkout time has already passed. Supply checkoutOrderNo and demoPassword before running."
+  },
+  "variable": [
+    {
+      "key": "userUrl",
+      "value": "http://127.0.0.1:18081",
+      "type": "string"
+    },
+    {
+      "key": "hotelUrl",
+      "value": "http://127.0.0.1:18082",
+      "type": "string"
+    },
+    {
+      "key": "reserveUrl",
+      "value": "http://127.0.0.1:18083",
+      "type": "string"
+    },
+    {
+      "key": "payUrl",
+      "value": "http://127.0.0.1:18084",
+      "type": "string"
+    },
+    {
+      "key": "marketingUrl",
+      "value": "http://127.0.0.1:18085",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "SET_DEMO_PASSWORD",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operatorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderNo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "checkInDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "checkOutDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "checkoutOrderNo",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign in operator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{userUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo-operator\",\n  \"password\": \"{{demoPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.collectionVariables.set('operatorToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm eligible checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reserveUrl}}/operator/orders/{{checkoutOrderNo}}/checkout",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{operatorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Order is completed',()=>pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

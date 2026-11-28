@@ -70,6 +70,26 @@ function Require-Competition($Results, [int]$Successes, [string]$Label) {
 }
 
 try {
+    # Observe actual session isolation and the per-room guard held by successful occupancy writers.
+    $null = Read-Sql @'
+CREATE TABLE p2_booking_lock_probe(order_id BIGINT PRIMARY KEY, isolation_name VARCHAR(64), guard_held BOOLEAN);
+DELIMITER //
+CREATE TRIGGER p2_probe_occupancy_lock AFTER INSERT ON room_occupancy FOR EACH ROW
+BEGIN
+  IF NEW.order_id IS NOT NULL THEN
+    INSERT INTO p2_booking_lock_probe(order_id,isolation_name,guard_held)
+    SELECT NEW.order_id,@@transaction_isolation,EXISTS(
+      SELECT 1 FROM performance_schema.data_locks l
+      JOIN performance_schema.threads t ON t.THREAD_ID=l.THREAD_ID
+      WHERE t.PROCESSLIST_ID=CONNECTION_ID() AND l.OBJECT_SCHEMA=DATABASE()
+        AND l.OBJECT_NAME='room_guard' AND l.INDEX_NAME='PRIMARY'
+        AND l.LOCK_TYPE='RECORD' AND l.LOCK_STATUS='GRANTED' AND l.LOCK_MODE LIKE 'X%'
+        AND l.LOCK_DATA=CAST(NEW.room_id AS CHAR)
+    );
+  END IF;
+END//
+DELIMITER ;
+'@
     Request "$reserve/orders/00000000-0000-0000-0000-000000000000" -Expected 401
     $one = @(Batch-Booking 100 'p2-single' (New-Booking 102 20) $a)
     Require-Competition $one 1 '100 different requests compete for one physical room'
@@ -91,6 +111,29 @@ try {
     Request "$reserve/orders/$($original.orderNo)" -Token $b -Expected 404
     Require ((Request "$reserve/orders/$($original.orderNo)" -Token $a).orderNo -eq $original.orderNo) 'only the order owner reads the order'
     Require ((Book 'p2-idempotency' $sameInput $b).Status -eq 201) 'idempotency keys scoped to the JWT user'
+
+    # The first attempt must commit atomically with its registration, before Redis is called.
+    $null = Read-Sql @'
+DELIMITER //
+CREATE TRIGGER p2_fail_preparation BEFORE UPDATE ON booking_request FOR EACH ROW
+BEGIN
+  IF NEW.request_id='p2-prepare-rollback' AND NEW.attempt_token IS NOT NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Injected first attempt failure';
+  END IF;
+END//
+DELIMITER ;
+'@
+    $prepareInput = New-Booking 102 32
+    try {
+        $failedPrepare = Book 'p2-prepare-rollback' $prepareInput $a
+        Require ($failedPrepare.Status -eq 503 -and $failedPrepare.Body.code -eq 'DEPENDENCY_UNAVAILABLE') 'first-attempt database failure is explicitly unavailable'
+        Require ((Read-Sql "SELECT COUNT(*) FROM booking_request WHERE request_id='p2-prepare-rollback'") -eq '0') 'failed first attempt rolls back its registration too'
+        $prepareDate = $today.AddDays(32).ToString('yyyyMMdd')
+        Require ((Redis ZCARD "booking:{1:102}:room:1021:$prepareDate") -eq '0') 'failed preparation never creates a Redis hold'
+    } finally {
+        $null = Read-Sql 'DROP TRIGGER p2_fail_preparation'
+    }
+    Require ((Book 'p2-prepare-rollback' $prepareInput $a).Status -eq 201) 'same request can succeed after rolled-back preparation recovers'
 
     $dbFallback = New-Booking 201 30
     $dbOrder = Book 'p2-db-fallback-first' $dbFallback $a
@@ -116,10 +159,13 @@ try {
         @($couponResults | Where-Object { $_.Status -eq 409 -and $_.Body.code -eq 'COUPON_UNAVAILABLE' }).Count -eq 1) 'precise rollback frees the room and concurrent orders lock the coupon once'
     Require ((Read-Sql "SELECT COUNT(*) FROM user_coupon WHERE coupon_code='DEMO-AVAILABLE' AND status='LOCKED'") -eq '1') 'coupon lock persisted'
     Require ((Read-Sql "SELECT COUNT(*) FROM orders a JOIN orders b ON a.id < b.id AND a.room_id=b.room_id AND a.checkin_ms<b.checkout_ms AND a.checkout_ms>b.checkin_ms") -eq '0') 'database has zero overlapping orders'
+    Require ((Read-Sql 'SELECT COUNT(*) FROM p2_booking_lock_probe') -gt 0) 'real successful bookings expose their occupancy lock context'
+    Require ((Read-Sql "SELECT COUNT(*) FROM p2_booking_lock_probe WHERE isolation_name<>'READ-COMMITTED' OR guard_held=FALSE") -eq '0') 'RC occupancy inserts retain an exclusive guard on the exact physical room'
 
     & (Join-Path $PSScriptRoot 'check-phase2-lua.ps1')
     Read-Sql 'EXPLAIN SELECT id FROM room_occupancy WHERE room_id=2011 AND active=TRUE AND start_ms<1900000000000 AND end_ms>1800000000000 LIMIT 1 FOR UPDATE' |
         Out-File (Join-Path $evidence 'explain-occupancy.log')
 } finally {
     $http.Dispose()
+    $null = Read-Sql 'DROP TRIGGER IF EXISTS p2_probe_occupancy_lock; DROP TABLE IF EXISTS p2_booking_lock_probe'
 }

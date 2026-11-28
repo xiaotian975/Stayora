@@ -285,6 +285,9 @@ try {
                     & (Join-Path $PSScriptRoot 'check-phase6-cache.ps1')
                     if ($Phase7) {
                         & (Join-Path $PSScriptRoot 'check-phase7.ps1')
+                        & (Join-Path $PSScriptRoot 'check-phase8-invariants.ps1')
+                        & (Join-Path $PSScriptRoot 'check-phase8-restart.ps1')
+                        & (Join-Path $PSScriptRoot 'check-phase8-invariants.ps1')
                         Write-Host "Phase 7 checks passed. Evidence: $evidence"
                     } else {
                         Write-Host "Phase 6 checks passed. Evidence: $evidence"

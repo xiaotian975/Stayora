@@ -1,0 +1,745 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Stayora" version="24.7.17">
+  <diagram id="01-overview" name="业务总流程">
+    <mxGraphModel dx="1680" dy="2530" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="2530" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Stayora · 项目业务总流程" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#142c47;strokeColor=none;fontColor=#ffffff;fontSize=34;fontStyle=1;fontFamily=Microsoft YaHei;align=left;spacingLeft=36;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="28" width="1624" height="144" />
+        </mxCell>
+        <mxCell id="v2" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="200" width="1624" height="310" />
+        </mxCell>
+        <mxCell id="v3" value="01  角色、酒店检索与可用日历" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="216" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v4" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="550" width="1624" height="310" />
+        </mxCell>
+        <mxCell id="v5" value="02  预占物理房间与正式建单" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="566" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v6" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="900" width="1624" height="670" />
+        </mxCell>
+        <mxCell id="v7" value="03  支付、取消、超时与离店结算" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="916" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v8" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="1610" width="1624" height="300" />
+        </mxCell>
+        <mxCell id="v9" value="04  支付触发抽奖，离店后奖励生效" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1626" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v10" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="1950" width="1624" height="295" />
+        </mxCell>
+        <mxCell id="v11" value="05  可靠消息与巡检补偿" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1966" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v12" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="2285" width="1624" height="170" />
+        </mxCell>
+        <mxCell id="v13" value="06  运营与数据维护支撑" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="2301" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="e14" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-auth" target="o-search">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="352" />
+            <mxPoint as="targetPoint" x="460" y="352" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-search" target="o-calendar">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="352" />
+            <mxPoint as="targetPoint" x="860" y="352" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-calendar" target="o-input">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1220" y="352" />
+            <mxPoint as="targetPoint" x="1260" y="352" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-admit" target="o-room">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="702" />
+            <mxPoint as="targetPoint" x="460" y="702" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-room" target="o-lua">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="702" />
+            <mxPoint as="targetPoint" x="860" y="702" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-lua" target="o-commit">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1220" y="702" />
+            <mxPoint as="targetPoint" x="1260" y="702" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e20" value="提交预订" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-input" target="o-admit">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1620" y="352" />
+            <mxPoint as="targetPoint" x="60" y="702" />
+            <Array as="points">
+              <mxPoint x="1640" y="352" />
+              <mxPoint x="1640" y="530" />
+              <mxPoint x="44" y="530" />
+              <mxPoint x="44" y="702" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-commit" target="o-pending">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1620" y="702" />
+            <mxPoint as="targetPoint" x="840" y="980" />
+            <Array as="points">
+              <mxPoint x="1640" y="702" />
+              <mxPoint x="1640" y="880" />
+              <mxPoint x="840" y="880" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" value="未到期有效支付" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#3b68b1;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-pending" target="o-paid">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1122" />
+            <mxPoint as="targetPoint" x="300" y="1185" />
+            <Array as="points">
+              <mxPoint x="840" y="1148" />
+              <mxPoint x="300" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e23" value="用户取消" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-pending" target="o-cancel">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1122" />
+            <mxPoint as="targetPoint" x="840" y="1185" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" value="到达支付截止时间" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-pending" target="o-timeout">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1122" />
+            <mxPoint as="targetPoint" x="1380" y="1185" />
+            <Array as="points">
+              <mxPoint x="840" y="1148" />
+              <mxPoint x="1380" y="1148" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e25" value="入住前取消" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-paid" target="o-paid-cancel">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="300" y="1327" />
+            <mxPoint as="targetPoint" x="300" y="1400" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e26" value="正常离店" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-paid" target="o-complete">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="530" y="1256" />
+            <mxPoint as="targetPoint" x="840" y="1400" />
+            <Array as="points">
+              <mxPoint x="560" y="1256" />
+              <mxPoint x="560" y="1365" />
+              <mxPoint x="840" y="1365" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e27" value="到期后确认真实扣款" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#bb5c4e;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-timeout" target="o-late">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1380" y="1327" />
+            <mxPoint as="targetPoint" x="1380" y="1400" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e28" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-eligible" target="o-draw">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="1762" />
+            <mxPoint as="targetPoint" x="460" y="1762" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e29" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-draw" target="o-prize">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="1762" />
+            <mxPoint as="targetPoint" x="860" y="1762" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e30" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-prize" target="o-reward">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1220" y="1762" />
+            <mxPoint as="targetPoint" x="1260" y="1762" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e31" value="ORDER_PAID" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-paid" target="o-eligible">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="70" y="1256" />
+            <mxPoint as="targetPoint" x="240" y="1692" />
+            <Array as="points">
+              <mxPoint x="44" y="1256" />
+              <mxPoint x="44" y="1684" />
+              <mxPoint x="240" y="1684" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e32" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-outbox" target="o-mq">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="2102" />
+            <mxPoint as="targetPoint" x="460" y="2102" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e33" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-mq" target="o-consume">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="2102" />
+            <mxPoint as="targetPoint" x="860" y="2102" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e34" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="o-consume" target="o-reconcile">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1220" y="2102" />
+            <mxPoint as="targetPoint" x="1260" y="2102" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="o-auth" value="USER / OPERATOR&lt;br&gt;&lt;b&gt;登录与角色校验&lt;/b&gt;&lt;br&gt;普通用户：查房、预订、取消&lt;br&gt;运营：维护主数据、确认离店" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="282" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-search" value="HOTEL-SERVICE&lt;br&gt;&lt;b&gt;搜索附近酒店&lt;/b&gt;&lt;br&gt;ES：名称、标签与地理距离&lt;br&gt;MySQL 主数据维护搜索投影" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="282" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-calendar" value="HOTEL-SERVICE&lt;br&gt;&lt;b&gt;查询日历快照&lt;/b&gt;&lt;br&gt;Caffeine → Redis 缓存 → 回源&lt;br&gt;只展示可用数及快照时间" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="282" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-input" value="USER → RESERVE&lt;br&gt;&lt;b&gt;选房型、日期并提交&lt;/b&gt;&lt;br&gt;用户选房型，系统分配房间&lt;br&gt;携带幂等键，可选一张券" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="282" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-admit" value="ADMISSION&lt;br&gt;&lt;b&gt;限流与幂等登记&lt;/b&gt;&lt;br&gt;Sentinel 拦截突刺流量&lt;br&gt;同用户 + 请求号只执行一次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="632" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-room" value="ROOM ALLOCATION&lt;br&gt;&lt;b&gt;选择候选物理房间&lt;/b&gt;&lt;br&gt;整个入住区间使用同一间房&lt;br&gt;每次尝试先登记独立 token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="632" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-lua" value="REDIS STATE&lt;br&gt;&lt;b&gt;Lua 原子预占&lt;/b&gt;&lt;br&gt;校验所有日期片段的区间冲突&lt;br&gt;全部无冲突才写入房态 Redis" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="632" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-commit" value="RESERVE TRANSACTION&lt;br&gt;&lt;b&gt;MySQL 正式提交&lt;/b&gt;&lt;br&gt;锁房间保护行，复查重叠&lt;br&gt;同事务建单、占用、锁券、事件" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="632" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-pending" value="ORDER LIFECYCLE&lt;br&gt;&lt;b&gt;待支付：创建模拟支付单&lt;/b&gt;&lt;br&gt;支付单按订单唯一；30 分钟支付期&lt;br&gt;回调验签、金额校验、流水幂等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="620" y="980" width="440" height="142" />
+        </mxCell>
+        <mxCell id="o-paid" value="PAYMENT ACCEPTED&lt;br&gt;&lt;b&gt;有效支付 → PAID&lt;/b&gt;&lt;br&gt;记录唯一有效扣款引用&lt;br&gt;同事务核销锁定优惠券" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="1185" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-cancel" value="USER CANCEL&lt;br&gt;&lt;b&gt;未支付取消 → CANCELLED&lt;/b&gt;&lt;br&gt;撤销数据库占用，返券或过期&lt;br&gt;事件释放 Redis、关闭支付单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1185" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-timeout" value="30 MINUTES&lt;br&gt;&lt;b&gt;到期未付 → CLOSED_TIMEOUT&lt;/b&gt;&lt;br&gt;延迟消息 + 定时扫描兜底&lt;br&gt;撤销占用、返券或过期、关支付单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1150" y="1185" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-paid-cancel" value="REVERSE FLOW&lt;br&gt;&lt;b&gt;已支付，入住前自助取消&lt;/b&gt;&lt;br&gt;转 CANCELLED；全额退款&lt;br&gt;返券或过期，并撤销待生效奖品" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="70" y="1400" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-complete" value="COMPLETION&lt;br&gt;&lt;b&gt;到退房时间，运营确认离店&lt;/b&gt;&lt;br&gt;转 COMPLETED，结束有效占用&lt;br&gt;支付侧校验后唯一创建模拟结算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1400" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-late" value="PAYMENT COMPENSATION&lt;br&gt;&lt;b&gt;迟到或额外扣款 → 退款&lt;/b&gt;&lt;br&gt;取消、超时终态继续保持&lt;br&gt;按实际扣款流水补偿退款一次" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0ee;strokeColor=#d6e2ec;fontColor=#bb5c4e;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1150" y="1400" width="460" height="142" />
+        </mxCell>
+        <mxCell id="o-eligible" value="ELIGIBILITY&lt;br&gt;&lt;b&gt;有效支付事件建立资格&lt;/b&gt;&lt;br&gt;ORDER_PAID 幂等消费&lt;br&gt;用户主动发起抽奖" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1692" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-draw" value="DRAW ATTEMPT&lt;br&gt;&lt;b&gt;唯一抽奖尝试&lt;/b&gt;&lt;br&gt;订单号 + 活动号唯一&lt;br&gt;固化候选奖品和预扣 token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="1692" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-prize" value="PRIZE INVENTORY&lt;br&gt;&lt;b&gt;奖品库存与结果落库&lt;/b&gt;&lt;br&gt;Lua 预扣 + DB 条件扣减&lt;br&gt;中奖、未中奖均只保存一个结果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="1692" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-reward" value="REWARD LIFECYCLE&lt;br&gt;&lt;b&gt;中奖权益先待生效&lt;/b&gt;&lt;br&gt;订单完成后生效&lt;br&gt;订单取消则撤销并回补库存" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="1692" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-outbox" value="RELIABLE EVENTS&lt;br&gt;&lt;b&gt;业务事务 + Outbox&lt;/b&gt;&lt;br&gt;订单、支付等变更与事件同提交&lt;br&gt;投递失败保留事件，退避补发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="2032" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-mq" value="EVENT DELIVERY&lt;br&gt;&lt;b&gt;RocketMQ 至少一次投递&lt;/b&gt;&lt;br&gt;建单 / 支付 / 取消 / 完成事件&lt;br&gt;重复与乱序均为正常边界" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="2032" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-consume" value="IDEMPOTENT CONSUMER&lt;br&gt;&lt;b&gt;消费幂等与业务唯一键&lt;/b&gt;&lt;br&gt;消费记录与本地变更同事务&lt;br&gt;提交成功后确认消息" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="2032" width="360" height="140" />
+        </mxCell>
+        <mxCell id="o-reconcile" value="TASK-SERVICE&lt;br&gt;&lt;b&gt;定时核对业务结果&lt;/b&gt;&lt;br&gt;房态、资金、奖品库存对账&lt;br&gt;可修复则补偿；失败告警可重放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="2032" width="360" height="140" />
+        </mxCell>
+        <mxCell id="v58" value="查询可短暂降级到有效缓存快照；日历显示有房不构成预订承诺，实际占用必须经过下单校验。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="445" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v59" value="明确冲突可换候选房；明确回滚才精确释放 token；提交结果未知先查询，不能因超时直接释放已成功订单的占用。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eaf8f5;strokeColor=none;fontColor=#168775;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="795" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v60" value="优惠券：营销侧管理模板与发券；预订侧管理用户券。锁券、支付核销、取消返券都跟随订单本地事务。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f2effb;strokeColor=none;fontColor=#7554b0;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1855" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v61" value="MySQL 保存正式订单与有效占用；Redis state 承担预占。Redis 丢数据先受控重建，巡检不能凭 token 到期误删有效占用。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eaf8f5;strokeColor=none;fontColor=#168775;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="2194" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v62" value="主数据变更 → Outbox&#10;同步房间目录与 ES 搜索投影" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=17;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="2360" width="500" height="74" />
+        </mxCell>
+        <mxCell id="v63" value="订单 / 房态变更 → 视图版本推进&#10;清理日历快照，再读取最新结果" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=17;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="590" y="2360" width="500" height="74" />
+        </mxCell>
+        <mxCell id="v64" value="终态 + 资金处理终结 + 补偿清空&#10;超出保留期后事务归档，仍可回查" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=17;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1120" y="2360" width="500" height="74" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="02-booking" name="下单与并发一致性">
+    <mxGraphModel dx="1680" dy="1910" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1910" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Stayora · 下单与并发一致性" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#142c47;strokeColor=none;fontColor=#ffffff;fontSize=34;fontStyle=1;fontFamily=Microsoft YaHei;align=left;spacingLeft=36;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="28" width="1624" height="144" />
+        </mxCell>
+        <mxCell id="v2" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="200" width="1624" height="1610" />
+        </mxCell>
+        <mxCell id="v3" value="01  预订提交路径与失败分支" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="216" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="e4" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-validate" target="b-request">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="424" />
+            <mxPoint as="targetPoint" x="840" y="495" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-request" target="b-candidate">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="637" />
+            <mxPoint as="targetPoint" x="840" y="708" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-candidate" target="b-lua">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="850" />
+            <mxPoint as="targetPoint" x="840" y="921" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-lua" target="b-db">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1063" />
+            <mxPoint as="targetPoint" x="840" y="1134" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-db" target="b-commit">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1303" />
+            <mxPoint as="targetPoint" x="840" y="1374" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-commit" target="b-created">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1543" />
+            <mxPoint as="targetPoint" x="840" y="1628" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="已存在" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-request" target="b-existing">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="610" y="566" />
+            <mxPoint as="targetPoint" x="490" y="566" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="明确冲突" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-lua" target="b-conflict">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="992" />
+            <mxPoint as="targetPoint" x="1190" y="992" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="还有候选" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=0.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-conflict" target="b-candidate">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1405" y="921" />
+            <mxPoint as="targetPoint" x="1070" y="779" />
+            <Array as="points">
+              <mxPoint x="1405" y="779" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="发现重叠" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.497041;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.497041;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-db" target="b-dbconflict">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="1218" />
+            <mxPoint as="targetPoint" x="1190" y="1218" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="先释放原 token，再尝试" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.497041;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-dbconflict" target="b-candidate">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1620" y="1218" />
+            <mxPoint as="targetPoint" x="840" y="708" />
+            <Array as="points">
+              <mxPoint x="1637" y="1218" />
+              <mxPoint x="1637" y="678" />
+              <mxPoint x="840" y="678" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="明确失败" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.000000;exitY=0.497041;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.000000;entryY=0.497041;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-commit" target="b-rollback">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="610" y="1458" />
+            <mxPoint as="targetPoint" x="490" y="1458" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="结果未明" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#bb5c4e;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.497041;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.497041;entryDx=0;entryDy=0;entryPerimeter=0;" source="b-commit" target="b-unknown">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="1458" />
+            <mxPoint as="targetPoint" x="1190" y="1458" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b-validate" value="VALIDATION&lt;br&gt;&lt;b&gt;校验身份、参数与预订边界&lt;/b&gt;&lt;br&gt;用户来自 JWT；价格由服务端计算&lt;br&gt;日期转酒店时区精确区间" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="282" width="460" height="142" />
+        </mxCell>
+        <mxCell id="b-request" value="REQUEST REGISTRY&lt;br&gt;&lt;b&gt;先登记幂等请求&lt;/b&gt;&lt;br&gt;唯一键：user_id + request_id&lt;br&gt;保存摘要、状态与尝试期限" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="495" width="460" height="142" />
+        </mxCell>
+        <mxCell id="b-existing" value="IDEMPOTENCY&lt;br&gt;&lt;b&gt;已有相同请求号&lt;/b&gt;&lt;br&gt;同参返回原结果或 202 处理中&lt;br&gt;异参返回 409，不再次抢房" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="495" width="430" height="142" />
+        </mxCell>
+        <mxCell id="b-candidate" value="CANDIDATE SELECTION&lt;br&gt;&lt;b&gt;选择下一间候选物理房&lt;/b&gt;&lt;br&gt;一笔订单整个区间固定一间房&lt;br&gt;先持久化 roomId 与 attempt token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="708" width="460" height="142" />
+        </mxCell>
+        <mxCell id="b-lua" value="ATOMIC RESERVATION&lt;br&gt;&lt;b&gt;Redis Lua：全片段校验后预占&lt;/b&gt;&lt;br&gt;对每个酒店日期分片检查重叠&lt;br&gt;全部无冲突才写入，按 token 幂等" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="921" width="460" height="142" />
+        </mxCell>
+        <mxCell id="b-conflict" value="RETRY NEXT ROOM&lt;br&gt;&lt;b&gt;明确冲突 → 更换候选&lt;/b&gt;&lt;br&gt;Lua 未写入：直接试下一间&lt;br&gt;全部候选明确不可用才判无房" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1190" y="921" width="430" height="142" />
+        </mxCell>
+        <mxCell id="b-db" value="DATABASE GUARD&lt;br&gt;&lt;b&gt;MySQL RC 短事务复查&lt;/b&gt;&lt;br&gt;锁请求记录，再锁房间保护行&lt;br&gt;校验房间启用、token 与时间&lt;br&gt;当前读检查正式占用是否重叠" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1134" width="460" height="169" />
+        </mxCell>
+        <mxCell id="b-dbconflict" value="PERSISTED OVERLAP&lt;br&gt;&lt;b&gt;DB 检测到已有占用&lt;/b&gt;&lt;br&gt;精确释放当前候选 token&lt;br&gt;继续尝试同房型的其他房间&lt;br&gt;不得把一个房型的一间冲突当无房" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1190" y="1134" width="430" height="169" />
+        </mxCell>
+        <mxCell id="b-commit" value="ATOMIC COMMIT&lt;br&gt;&lt;b&gt;同事务持久化正式预订&lt;/b&gt;&lt;br&gt;待支付订单 + 有效占用 + 锁券&lt;br&gt;幂等请求结果 + Outbox 事件&lt;br&gt;整个事务成功后才形成正式订单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1374" width="460" height="169" />
+        </mxCell>
+        <mxCell id="b-rollback" value="DEFINITE FAILURE&lt;br&gt;&lt;b&gt;明确回滚&lt;/b&gt;&lt;br&gt;将请求登记为失败&lt;br&gt;按 token 精确释放预占&lt;br&gt;不得误删其他尝试或订单占用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1374" width="430" height="169" />
+        </mxCell>
+        <mxCell id="b-unknown" value="UNCERTAIN RESULT&lt;br&gt;&lt;b&gt;提交或预占结果未知&lt;/b&gt;&lt;br&gt;查原请求、订单或 token&lt;br&gt;保持可查询的处理中状态&lt;br&gt;由所有者巡检确认后补写或释放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0ee;strokeColor=#d6e2ec;fontColor=#bb5c4e;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1190" y="1374" width="430" height="169" />
+        </mxCell>
+        <mxCell id="b-created" value="CREATED&lt;br&gt;&lt;b&gt;返回唯一订单与支付期限&lt;/b&gt;&lt;br&gt;新建 201；成功重放 200&lt;br&gt;支付期限自正式建单起另算 30 分钟" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1628" width="460" height="142" />
+        </mxCell>
+        <mxCell id="v29" value="区间采用 [checkIn, checkOut)&#10;重叠：oldStart &lt; newEnd 且&#10;oldEnd &gt; newStart&#10;相邻退房与入住时刻不冲突。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="282" width="430" height="128" />
+        </mxCell>
+        <mxCell id="v30" value="写 HTTP 禁用自动重试。&#10;网络超时先查原幂等键；&#10;用户可用原键恢复同一动作。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff5e7;strokeColor=none;fontColor=#b97520;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1190" y="282" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v31" value="付款前锁券发生在房态预占之后。&#10;券的归属、有效期、适用范围&#10;及状态均在下单事务中校验。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f2effb;strokeColor=none;fontColor=#7554b0;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="735" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v32" value="尝试期限与支付期限相互独立。&#10;尝试超时不代表正式订单失效；&#10;巡检先确认数据库状态再释放。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff0ee;strokeColor=none;fontColor=#bb5c4e;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="972" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v33" value="存在未明尝试或候选未检查完：&#10;返回处理中或依赖异常，&#10;不得包装为正常无房。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff0ee;strokeColor=none;fontColor=#bb5c4e;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1190" y="1640" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v34" value="核心不变量：同一用户幂等键最多一单；同一物理房间无有效重叠占用；同一用户券最多被一笔订单锁定。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eaf8f5;strokeColor=none;fontColor=#168775;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1828" width="1560" height="47" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="03-lifecycle" name="订单状态与资金">
+    <mxGraphModel dx="1680" dy="1690" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1690" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Stayora · 订单状态与资金流转" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#142c47;strokeColor=none;fontColor=#ffffff;fontSize=34;fontStyle=1;fontFamily=Microsoft YaHei;align=left;spacingLeft=36;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="28" width="1624" height="144" />
+        </mxCell>
+        <mxCell id="v2" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="200" width="1624" height="1330" />
+        </mxCell>
+        <mxCell id="v3" value="01  状态迁移、有效条件与逆向处理" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="216" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="e4" value="未到期收到有效支付事实" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#3b68b1;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-pending" target="s-paid">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="437" />
+            <mxPoint as="targetPoint" x="840" y="650" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="到期" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-pending" target="s-timeout">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="366" />
+            <mxPoint as="targetPoint" x="1180" y="366" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="未支付，用户取消" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-pending" target="s-cancel">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="610" y="366" />
+            <mxPoint as="targetPoint" x="275" y="650" />
+            <Array as="points">
+              <mxPoint x="275" y="366" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="入住前取消" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.000000;exitY=0.502959;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.000000;entryY=0.502959;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-paid" target="s-cancel">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="610" y="735" />
+            <mxPoint as="targetPoint" x="490" y="735" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="若已发生有效扣款" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-cancel" target="s-refund">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="275" y="819" />
+            <mxPoint as="targetPoint" x="275" y="1020" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="到退房时间 + 运营确认" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-paid" target="s-complete">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="819" />
+            <mxPoint as="targetPoint" x="840" y="1020" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="ORDER_COMPLETED" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-complete" target="s-settle">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="840" y="1189" />
+            <mxPoint as="targetPoint" x="840" y="1330" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="关闭后确认真实扣款" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#bb5c4e;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-timeout" target="s-late">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1395" y="437" />
+            <mxPoint as="targetPoint" x="1395" y="650" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="按扣款流水补偿" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#bb5c4e;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s-late" target="s-compensate">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1395" y="819" />
+            <mxPoint as="targetPoint" x="1395" y="1020" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s-pending" value="ORDER STATE&lt;br&gt;&lt;b&gt;PENDING_PAYMENT · 待支付&lt;/b&gt;&lt;br&gt;正式建单后 30 分钟到期&lt;br&gt;取消、支付与关单按订单状态串行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="295" width="460" height="142" />
+        </mxCell>
+        <mxCell id="s-timeout" value="TERMINAL STATE&lt;br&gt;&lt;b&gt;CLOSED_TIMEOUT · 超时关闭&lt;/b&gt;&lt;br&gt;到期扫描 / 延迟消息触发&lt;br&gt;释放 DB 占用、券及后续 Redis 占用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1180" y="295" width="430" height="142" />
+        </mxCell>
+        <mxCell id="s-cancel" value="TERMINAL STATE&lt;br&gt;&lt;b&gt;CANCELLED · 已取消&lt;/b&gt;&lt;br&gt;未支付时用户可取消&lt;br&gt;已支付仅计划入住前可自助取消&lt;br&gt;返券或过期、关闭支付单与释放房态" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="650" width="430" height="169" />
+        </mxCell>
+        <mxCell id="s-paid" value="ORDER STATE&lt;br&gt;&lt;b&gt;PAID · 已支付&lt;/b&gt;&lt;br&gt;仅接纳一条未到期有效扣款&lt;br&gt;同事务保存凭据并核销优惠券&lt;br&gt;付款后不立即结算" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="650" width="460" height="169" />
+        </mxCell>
+        <mxCell id="s-late" value="LATE / EXTRA CHARGE&lt;br&gt;&lt;b&gt;终态收到真实扣款&lt;/b&gt;&lt;br&gt;取消 / 超时后确认迟到扣款&lt;br&gt;保持订单终态，登记退款指令&lt;br&gt;额外异常扣款按原流水处理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0ee;strokeColor=#d6e2ec;fontColor=#bb5c4e;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1180" y="650" width="430" height="169" />
+        </mxCell>
+        <mxCell id="s-refund" value="REFUND&lt;br&gt;&lt;b&gt;退款处理&lt;/b&gt;&lt;br&gt;已有有效扣款才全额退款&lt;br&gt;稳定退款号关联原扣款流水&lt;br&gt;回调丢失时主动查询，保证一次退款" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1020" width="430" height="169" />
+        </mxCell>
+        <mxCell id="s-complete" value="TERMINAL STATE&lt;br&gt;&lt;b&gt;COMPLETED · 已完成&lt;/b&gt;&lt;br&gt;到 check_out_at 后运营确认离店&lt;br&gt;撤销有效占用、记录完成事件&lt;br&gt;没有独立的“入住登记”状态" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1020" width="460" height="169" />
+        </mxCell>
+        <mxCell id="s-compensate" value="COMPENSATION&lt;br&gt;&lt;b&gt;补偿退款&lt;/b&gt;&lt;br&gt;每条真实扣款独立核实&lt;br&gt;相同流水重放不会重复退款&lt;br&gt;已完成订单额外扣款由对账处理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff0ee;strokeColor=#d6e2ec;fontColor=#bb5c4e;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1180" y="1020" width="430" height="169" />
+        </mxCell>
+        <mxCell id="s-settle" value="SIMULATED SETTLEMENT&lt;br&gt;&lt;b&gt;唯一模拟结算&lt;/b&gt;&lt;br&gt;校验完成、有效收款与退款状态&lt;br&gt;按订单号唯一创建结算记录" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="1330" width="460" height="142" />
+        </mxCell>
+        <mxCell id="v22" value="没有扣款时无需退款。&#10;取消响应可先返回退款待处理，&#10;资金终态由退款结果确认。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff5e7;strokeColor=none;fontColor=#b97520;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1308" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v23" value="回调先验签与金额 / 币种。&#10;重复消息返回原结果；&#10;已接纳扣款不因旧消息被覆盖。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fff0ee;strokeColor=none;fontColor=#bb5c4e;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1180" y="1308" width="430" height="101" />
+        </mxCell>
+        <mxCell id="v24" value="优惠券：AVAILABLE → LOCKED（建单）→ USED（支付）；取消时按原有效期返为 AVAILABLE 或转 EXPIRED，均校验所属订单。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f2effb;strokeColor=none;fontColor=#7554b0;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1547" width="1560" height="47" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="04-marketing-recovery" name="营销与后台补偿">
+    <mxGraphModel dx="1680" dy="1940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1940" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Stayora · 营销联动与后台补偿" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#142c47;strokeColor=none;fontColor=#ffffff;fontSize=34;fontStyle=1;fontFamily=Microsoft YaHei;align=left;spacingLeft=36;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="28" width="1624" height="144" />
+        </mxCell>
+        <mxCell id="v2" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="200" width="1624" height="830" />
+        </mxCell>
+        <mxCell id="v3" value="01  付款后可抽奖，完成后权益生效" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="216" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="v4" value="" style="rounded=1;fillColor=#ffffff;strokeColor=#dce5ee;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="28" y="1070" width="1624" height="760" />
+        </mxCell>
+        <mxCell id="v5" value="02  可靠投递、巡检与数据维护" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=25;fontStyle=1;fontColor=#172e4a;fontFamily=Microsoft YaHei;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="50" y="1086" width="1540" height="44" />
+        </mxCell>
+        <mxCell id="e6" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-eligible" target="m-attempt">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="520" y="366" />
+            <mxPoint as="targetPoint" x="610" y="366" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-attempt" target="m-stock">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1070" y="366" />
+            <mxPoint as="targetPoint" x="1160" y="366" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-stock" target="m-result">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1390" y="437" />
+            <mxPoint as="targetPoint" x="1390" y="540" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="中奖" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#7554b0;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-result" target="m-pending">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1160" y="611" />
+            <mxPoint as="targetPoint" x="1070" y="611" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="未中奖" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;exitX=0.195652;exitY=0.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-result" target="m-no-win">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1250" y="540" />
+            <mxPoint as="targetPoint" x="290" y="540" />
+            <Array as="points">
+              <mxPoint x="1250" y="488" />
+              <mxPoint x="290" y="488" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="ORDER_COMPLETED" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.293478;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-pending" target="m-active">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="745" y="682" />
+            <mxPoint as="targetPoint" x="580" y="790" />
+            <Array as="points">
+              <mxPoint x="745" y="730" />
+              <mxPoint x="580" y="730" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="ORDER_CANCELLED" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#b97520;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.706522;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="m-pending" target="m-revoke">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="935" y="682" />
+            <mxPoint as="targetPoint" x="1130" y="790" />
+            <Array as="points">
+              <mxPoint x="935" y="730" />
+              <mxPoint x="1130" y="730" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="r-outbox" target="r-mq">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="420" y="1226" />
+            <mxPoint as="targetPoint" x="460" y="1226" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="r-mq" target="r-inbox">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="820" y="1226" />
+            <mxPoint as="targetPoint" x="860" y="1226" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#168775;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=1.000000;exitY=0.500000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.000000;entryY=0.500000;entryDx=0;entryDy=0;entryPerimeter=0;" source="r-inbox" target="r-task">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1220" y="1226" />
+            <mxPoint as="targetPoint" x="1260" y="1226" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;exitX=0.500000;exitY=1.000000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" source="r-task" target="r-rooms">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1440" y="1297" />
+            <mxPoint as="targetPoint" x="240" y="1440" />
+            <Array as="points">
+              <mxPoint x="1440" y="1375" />
+              <mxPoint x="240" y="1375" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" target="r-funds">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="640" y="1375" />
+            <mxPoint as="targetPoint" x="640" y="1440" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" target="r-marketing">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1040" y="1375" />
+            <mxPoint as="targetPoint" x="1040" y="1440" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" value="" edge="1" parent="1" style="endArrow=block;endFill=1;strokeColor=#71869c;strokeWidth=2;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#ffffff;dashed=1;entryX=0.500000;entryY=0.000000;entryDx=0;entryDy=0;entryPerimeter=0;" target="r-archive">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="sourcePoint" x="1440" y="1375" />
+            <mxPoint as="targetPoint" x="1440" y="1440" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m-eligible" value="ORDER_PAID&lt;br&gt;&lt;b&gt;有效支付事件建立抽奖资格&lt;/b&gt;&lt;br&gt;消费者检查订单版本与终态&lt;br&gt;已取消的订单不会因旧支付恢复资格" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="295" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-attempt" value="DRAW REQUEST&lt;br&gt;&lt;b&gt;先登记唯一抽奖尝试&lt;/b&gt;&lt;br&gt;唯一键：order_no + activity_id&lt;br&gt;固化候选奖品与预扣 token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="295" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-stock" value="PRIZE INVENTORY&lt;br&gt;&lt;b&gt;预扣与库存落库&lt;/b&gt;&lt;br&gt;Redis Lua 预扣 + DB 条件扣减&lt;br&gt;同事务提交库存和抽奖结果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="295" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-result" value="DURABLE RESULT&lt;br&gt;&lt;b&gt;保存唯一抽奖结果&lt;/b&gt;&lt;br&gt;中奖与未中奖均持久化为终态&lt;br&gt;重复提交返回同一次结果" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1160" y="540" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-pending" value="PENDING REWARD&lt;br&gt;&lt;b&gt;中奖：权益待生效&lt;/b&gt;&lt;br&gt;与所属订单的状态联动&lt;br&gt;取消与完成处理按营销订单串行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f2effb;strokeColor=#d6e2ec;fontColor=#7554b0;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="610" y="540" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-no-win" value="NO WIN&lt;br&gt;&lt;b&gt;未中奖：保存最终结果&lt;/b&gt;&lt;br&gt;相同订单和活动不会再次抽取&lt;br&gt;依赖恢复也不会更换候选奖品" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6e2ec;fontColor=#71869c;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="540" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-active" value="ACTIVATE&lt;br&gt;&lt;b&gt;完成订单 → 权益生效&lt;/b&gt;&lt;br&gt;ORDER_COMPLETED 幂等推进&lt;br&gt;相同事件不会重复发奖" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="350" y="790" width="460" height="142" />
+        </mxCell>
+        <mxCell id="m-revoke" value="REVOKE&lt;br&gt;&lt;b&gt;取消订单 → 撤销待生效权益&lt;/b&gt;&lt;br&gt;记录库存回补事件&lt;br&gt;权益最终不可用，库存收敛一致" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff5e7;strokeColor=#d6e2ec;fontColor=#b97520;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="900" y="790" width="460" height="142" />
+        </mxCell>
+        <mxCell id="r-outbox" value="PRODUCER&lt;br&gt;&lt;b&gt;本地事务写 Outbox&lt;/b&gt;&lt;br&gt;事件与业务一起提交&lt;br&gt;租约领取，原事件 ID 退避重发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1155" width="360" height="142" />
+        </mxCell>
+        <mxCell id="r-mq" value="BROKER&lt;br&gt;&lt;b&gt;RocketMQ 投递&lt;/b&gt;&lt;br&gt;允许重复、乱序、延迟&lt;br&gt;发送成功不等于业务已生效" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="1155" width="360" height="142" />
+        </mxCell>
+        <mxCell id="r-inbox" value="CONSUMER&lt;br&gt;&lt;b&gt;消费者幂等处理&lt;/b&gt;&lt;br&gt;消费记录 + 本地变更同事务&lt;br&gt;外部退款另交幂等执行器" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="1155" width="360" height="142" />
+        </mxCell>
+        <mxCell id="r-task" value="TASK-SERVICE&lt;br&gt;&lt;b&gt;核验预期业务结果&lt;/b&gt;&lt;br&gt;巡检缺失或不一致结果&lt;br&gt;补偿、告警、原事件人工重放" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf8f5;strokeColor=#d6e2ec;fontColor=#168775;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="1155" width="360" height="142" />
+        </mxCell>
+        <mxCell id="r-rooms" value="ROOMS&lt;br&gt;&lt;b&gt;房态与请求对账&lt;/b&gt;&lt;br&gt;失败残片：确认后释放&lt;br&gt;有效占用缺失：补写或受控重建&lt;br&gt;不凭尝试超时删除有效订单" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1440" width="360" height="175" />
+        </mxCell>
+        <mxCell id="r-funds" value="FUNDS&lt;br&gt;&lt;b&gt;订单与资金对账&lt;/b&gt;&lt;br&gt;核对订单、支付、机构流水&lt;br&gt;迟到 / 额外扣款：补偿退款&lt;br&gt;已完成未结算：核实后补齐" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="460" y="1440" width="360" height="175" />
+        </mxCell>
+        <mxCell id="r-marketing" value="MARKETING&lt;br&gt;&lt;b&gt;营销与库存对账&lt;/b&gt;&lt;br&gt;核对资格、结果与库存账本&lt;br&gt;补发缺失效果、回补取消奖品&lt;br&gt;锁定券跟随订单处理" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="860" y="1440" width="360" height="175" />
+        </mxCell>
+        <mxCell id="r-archive" value="ARCHIVE&lt;br&gt;&lt;b&gt;历史归档与回查&lt;/b&gt;&lt;br&gt;终态且退款 / 结算处理终结&lt;br&gt;无待补偿、区间已结束&lt;br&gt;归档后仍处理迟到扣款" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff5ff;strokeColor=#d6e2ec;fontColor=#3b68b1;fontSize=20;fontFamily=Microsoft YaHei;align=left;verticalAlign=middle;spacing=18;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1260" y="1440" width="360" height="175" />
+        </mxCell>
+        <mxCell id="v36" value="明确回滚才释放预扣 token；提交结果未知先查抽奖记录。恢复沿用原候选奖品；库存重建期间暂停抽奖写入。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f2effb;strokeColor=none;fontColor=#7554b0;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="956" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v37" value="跨服务通过 HTTP / MQ 交互，任务中心不直接修改其他服务的业务表。达到重试上限后保留异常、告警并支持按业务键定位。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eaf8f5;strokeColor=none;fontColor=#168775;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1655" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v38" value="运营主数据 → Outbox → 房间目录 / ES 搜索投影；订单房态变更 → 日历版本推进与缓存失效。上述旁路均不替代下单最终校验。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff5ff;strokeColor=none;fontColor=#3b68b1;fontSize=18;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1732" width="1560" height="47" />
+        </mxCell>
+        <mxCell id="v39" value="设计范围：自营酒店、模拟支付 / 退款 / 结算、单房型自动选一间物理房；首期日期预订，无实际入住登记和入住后自助退款。" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=none;fontColor=#71869c;fontSize=17;fontFamily=Microsoft YaHei;align=left;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1855" width="1560" height="47" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

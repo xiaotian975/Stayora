@@ -6,5 +6,9 @@ public interface EventHandler {
     default String topic() {
         return RocketEvents.TOPIC;
     }
+    /** Opt in only for commutative effects; null preserves delivery order. Transport ack order is unchanged. */
+    default java.util.Comparator<EventEnvelope> batchOrder() {
+        return null;
+    }
     void handle(EventEnvelope event);
 }

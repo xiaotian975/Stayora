@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stayora 项目流程图</title>
+<style>
+:root{color-scheme:light;--ink:#172e4a;--muted:#53677e;--border:#dce5ee;--teal:#168775}
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #38a898;outline-offset:3px}button{border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink);padding:7px 14px}button:hover{background:#edf7f5}button[aria-selected=true]{background:var(--ink);color:white;border-color:var(--ink)}[hidden]{display:none!important}.shell{max-width:1960px;margin:auto;padding:28px 32px}header{display:flex;justify-content:space-between;gap:24px;align-items:center}h1{font-size:28px;margin:0;letter-spacing:.01em}header p{color:var(--muted);margin:5px 0 0}.tag{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--teal);margin-bottom:5px}.source{font-size:13px;text-align:right;color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:23px 0 13px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:#fff;border:1px solid var(--border);border-radius:12px 12px 0 0}.toolgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar button{padding:4px 11px;font-size:13px}.legend{color:var(--muted);font-size:13px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 292px;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;background:#f1f5f9;overflow:hidden}.canvas{overflow:auto;height:calc(100dvh - 285px);min-height:480px;padding:16px;scrollbar-gutter:stable}.figure-panel{width:max-content;margin:0 auto}.figure-panel svg{display:block;width:var(--diagram-width,1000px);height:auto;max-width:none}.detail{padding:24px 22px;border-left:1px solid var(--border);background:white;overflow:auto;max-height:calc(100dvh - 285px)}.detail .kicker{font-size:12px;letter-spacing:.1em;color:var(--teal);font-weight:700}.detail h2{font-size:19px;line-height:1.5;margin:13px 0}.detail p{color:var(--muted);margin:8px 0 20px}.rule{border-top:1px solid var(--border);padding-top:17px}.rule strong{font-size:13px}.rule p{font-size:13px}.downloads{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:20px}.downloads a{color:#2769a6;text-underline-offset:4px}.footer{color:var(--muted);font-size:12px;margin-top:13px}.focused .workspace{grid-template-columns:1fr}.focused .detail{display:none}.focused .canvas{height:calc(100dvh - 285px)}#zoom-value{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:980px){.shell{padding:20px 14px}header{align-items:flex-start}.source{display:none}.workspace{grid-template-columns:1fr}.detail{border-left:none;border-top:1px solid var(--border);max-height:none}.canvas{height:65dvh;min-height:380px}.toolbar{align-items:flex-start;flex-wrap:wrap}.legend{display:none}.detail h2{font-size:18px}.tabs button{padding:8px 10px;font-size:13px}h1{font-size:23px}}
+@media print{.shell{padding:0}header,.tabs,.toolbar,.detail,.downloads,.footer{display:none}.workspace{display:block;border:0}.canvas{overflow:visible;height:auto;padding:0}.figure-panel[hidden]{display:block!important}.figure-panel{width:100%;break-after:page}.figure-panel svg{width:100%;height:auto}@page{size:A3 portrait;margin:10mm}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><div class="tag">STAYORA / BUSINESS FLOW</div><h1>客房分时区间资源调度平台</h1><p>从查房、预订到支付离店，以及异常路径的恢复与补偿。</p></div><div class="source">依据项目方案与执行方案<br>规则整理日期：2026-11-28<br>点击流程节点查看细节</div></header>
+<nav class="tabs" role="tablist" aria-label="流程图视图"><button type="button" id="tab-01-overview" role="tab" aria-selected="true" aria-controls="01-overview" data-tab="01-overview">01 业务总流程</button><button type="button" id="tab-02-booking" role="tab" aria-selected="false" aria-controls="02-booking" data-tab="02-booking">02 下单与并发</button><button type="button" id="tab-03-lifecycle" role="tab" aria-selected="false" aria-controls="03-lifecycle" data-tab="03-lifecycle">03 订单与资金</button><button type="button" id="tab-04-marketing-recovery" role="tab" aria-selected="false" aria-controls="04-marketing-recovery" data-tab="04-marketing-recovery">04 营销与补偿</button></nav>
+<div class="toolbar"><div class="toolgroup"><button id="zoom-out" type="button" aria-label="缩小图纸">−</button><output id="zoom-value" aria-live="polite">100%</output><button id="zoom-in" type="button" aria-label="放大图纸">＋</button><button id="fit" type="button">适合宽度</button><button id="focus" type="button" aria-pressed="false">展开图纸</button></div><div class="toolgroup"><span class="legend">实线：业务流转　虚线：事件 / 巡检</span><button id="save-svg" type="button">保存当前 SVG</button></div></div>
+<div class="workspace"><div class="canvas" id="canvas" aria-label="可滚动缩放的流程图"><section class="figure-panel" id="01-overview" role="tabpanel" aria-labelledby="tab-01-overview"><svg xmlns="http://www.w3.org/2000/svg" width="1680" height="2530" viewBox="0 0 1680 2530" role="img" aria-labelledby="01-overview-title 01-overview-desc">
+<title id="01-overview-title">Stayora · 项目业务总流程</title>
+<desc id="01-overview-desc">以预订闭环为主线，展示支付、退款、营销和异常补偿的关系。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="2530" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 项目业务总流程</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">以预订闭环为主线，展示支付、退款、营销和异常补偿的关系</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="310" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">角色、酒店检索与可用日历</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">user-service · hotel-service</text>
+<rect x="28" y="550" width="1624" height="310" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="570" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="593" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">02</text>
+<text x="112" y="597" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">预占物理房间与正式建单</text>
+<text x="1616" y="594" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service · Redis state · MySQL</text>
+<rect x="28" y="900" width="1624" height="670" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="920" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="943" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">03</text>
+<text x="112" y="947" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">支付、取消、超时与离店结算</text>
+<text x="1616" y="944" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service · pay-service</text>
+<rect x="28" y="1610" width="1624" height="300" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="1630" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="1653" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">04</text>
+<text x="112" y="1657" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">支付触发抽奖，离店后奖励生效</text>
+<text x="1616" y="1654" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">marketing-service</text>
+<rect x="28" y="1950" width="1624" height="295" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="1970" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="1993" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">05</text>
+<text x="112" y="1997" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">可靠消息与巡检补偿</text>
+<text x="1616" y="1994" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">各数据所有者执行修复 · task-service 调度</text>
+<rect x="28" y="2285" width="1624" height="170" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="2305" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="2328" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">06</text>
+<text x="112" y="2332" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">运营与数据维护支撑</text>
+<text x="1616" y="2329" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">并行支撑流程</text>
+<path d="M 420,352 L 460,352" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="460.00,352.00 449.00,347.00 449.00,357.00" fill="#71869c"/>
+<path d="M 820,352 L 860,352" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="860.00,352.00 849.00,347.00 849.00,357.00" fill="#71869c"/>
+<path d="M 1220,352 L 1260,352" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="1260.00,352.00 1249.00,347.00 1249.00,357.00" fill="#71869c"/>
+<path d="M 420,702 L 460,702" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="460.00,702.00 449.00,697.00 449.00,707.00" fill="#168775"/>
+<path d="M 820,702 L 860,702" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="860.00,702.00 849.00,697.00 849.00,707.00" fill="#168775"/>
+<path d="M 1220,702 L 1260,702" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="1260.00,702.00 1249.00,697.00 1249.00,707.00" fill="#168775"/>
+<path d="M 1620,352 L 1640,352 L 1640,530 L 44,530 L 44,702 L 60,702" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="60.00,702.00 49.00,697.00 49.00,707.00" fill="#71869c"/>
+<path d="M 1620,702 L 1640,702 L 1640,880 L 840,880 L 840,980" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,980.00 845.00,969.00 835.00,969.00" fill="#168775"/>
+<path d="M 840,1122 L 840,1148 L 300,1148 L 300,1185" fill="none" stroke="#3b68b1" stroke-width="2" stroke-linejoin="round"/><polygon points="300.00,1185.00 305.00,1174.00 295.00,1174.00" fill="#3b68b1"/>
+<path d="M 840,1122 L 840,1185" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1185.00 845.00,1174.00 835.00,1174.00" fill="#b97520"/>
+<path d="M 840,1122 L 840,1148 L 1380,1148 L 1380,1185" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1380.00,1185.00 1385.00,1174.00 1375.00,1174.00" fill="#b97520"/>
+<path d="M 300,1327 L 300,1400" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="300.00,1400.00 305.00,1389.00 295.00,1389.00" fill="#b97520"/>
+<path d="M 530,1256 L 560,1256 L 560,1365 L 840,1365 L 840,1400" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1400.00 845.00,1389.00 835.00,1389.00" fill="#168775"/>
+<path d="M 1380,1327 L 1380,1400" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1380.00,1400.00 1385.00,1389.00 1375.00,1389.00" fill="#bb5c4e"/>
+<path d="M 420,1762 L 460,1762" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="460.00,1762.00 449.00,1757.00 449.00,1767.00" fill="#7554b0"/>
+<path d="M 820,1762 L 860,1762" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="860.00,1762.00 849.00,1757.00 849.00,1767.00" fill="#7554b0"/>
+<path d="M 1220,1762 L 1260,1762" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="1260.00,1762.00 1249.00,1757.00 1249.00,1767.00" fill="#7554b0"/>
+<path d="M 70,1256 L 44,1256 L 44,1684 L 240,1684 L 240,1692" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="240.00,1692.00 245.00,1681.00 235.00,1681.00" fill="#7554b0"/>
+<path d="M 420,2102 L 460,2102" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="460.00,2102.00 449.00,2097.00 449.00,2107.00" fill="#168775"/>
+<path d="M 820,2102 L 860,2102" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="860.00,2102.00 849.00,2097.00 849.00,2107.00" fill="#168775"/>
+<path d="M 1220,2102 L 1260,2102" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1260.00,2102.00 1249.00,2097.00 1249.00,2107.00" fill="#168775"/>
+<g class="node" data-key="o-auth" role="button" tabindex="0" aria-label="登录与角色校验"><title>普通用户：查房、预订、取消；运营：维护主数据、确认离店</title>
+<rect class="node-box" x="60" y="282" width="360" height="140" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="78" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="92" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">USER / OPERATOR</text>
+<text x="80" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">登录与角色校验</text>
+<text x="80" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">普通用户：查房、预订、取消</text>
+<text x="80" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">运营：维护主数据、确认离店</text>
+</g>
+<g class="node" data-key="o-search" role="button" tabindex="0" aria-label="搜索附近酒店"><title>ES：名称、标签与地理距离；MySQL 主数据维护搜索投影</title>
+<rect class="node-box" x="460" y="282" width="360" height="140" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="478" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="492" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">HOTEL-SERVICE</text>
+<text x="480" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">搜索附近酒店</text>
+<text x="480" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">ES：名称、标签与地理距离</text>
+<text x="480" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">MySQL 主数据维护搜索投影</text>
+</g>
+<g class="node" data-key="o-calendar" role="button" tabindex="0" aria-label="查询日历快照"><title>Caffeine → Redis 缓存 → 回源；只展示可用数及快照时间</title>
+<rect class="node-box" x="860" y="282" width="360" height="140" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="878" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="892" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">HOTEL-SERVICE</text>
+<text x="880" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">查询日历快照</text>
+<text x="880" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Caffeine → Redis 缓存 → 回源</text>
+<text x="880" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">只展示可用数及快照时间</text>
+</g>
+<g class="node" data-key="o-input" role="button" tabindex="0" aria-label="选房型、日期并提交"><title>用户选房型，系统分配房间；携带幂等键，可选一张券</title>
+<rect class="node-box" x="1260" y="282" width="360" height="140" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="1278" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="1292" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">USER → RESERVE</text>
+<text x="1280" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">选房型、日期并提交</text>
+<text x="1280" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">用户选房型，系统分配房间</text>
+<text x="1280" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">携带幂等键，可选一张券</text>
+</g>
+<g class="node" data-key="o-admit" role="button" tabindex="0" aria-label="限流与幂等登记"><title>Sentinel 拦截突刺流量；同用户 + 请求号只执行一次</title>
+<rect class="node-box" x="60" y="632" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="78" y="650" width="4" height="19" rx="2" fill="#168775"/>
+<text x="92" y="658" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ADMISSION</text>
+<text x="80" y="694" font-size="23" font-weight="600" text-anchor="start" fill="#168775">限流与幂等登记</text>
+<text x="80" y="726" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Sentinel 拦截突刺流量</text>
+<text x="80" y="753" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同用户 + 请求号只执行一次</text>
+</g>
+<g class="node" data-key="o-room" role="button" tabindex="0" aria-label="选择候选物理房间"><title>整个入住区间使用同一间房；每次尝试先登记独立 token</title>
+<rect class="node-box" x="460" y="632" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="478" y="650" width="4" height="19" rx="2" fill="#168775"/>
+<text x="492" y="658" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ROOM ALLOCATION</text>
+<text x="480" y="694" font-size="23" font-weight="600" text-anchor="start" fill="#168775">选择候选物理房间</text>
+<text x="480" y="726" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">整个入住区间使用同一间房</text>
+<text x="480" y="753" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">每次尝试先登记独立 token</text>
+</g>
+<g class="node" data-key="o-lua" role="button" tabindex="0" aria-label="Lua 原子预占"><title>校验所有日期片段的区间冲突；全部无冲突才写入房态 Redis</title>
+<rect class="node-box" x="860" y="632" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="878" y="650" width="4" height="19" rx="2" fill="#168775"/>
+<text x="892" y="658" font-size="13" font-weight="600" text-anchor="start" fill="#168775">REDIS STATE</text>
+<text x="880" y="694" font-size="23" font-weight="600" text-anchor="start" fill="#168775">Lua 原子预占</text>
+<text x="880" y="726" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">校验所有日期片段的区间冲突</text>
+<text x="880" y="753" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">全部无冲突才写入房态 Redis</text>
+</g>
+<g class="node" data-key="o-commit" role="button" tabindex="0" aria-label="MySQL 正式提交"><title>锁房间保护行，复查重叠；同事务建单、占用、锁券、事件</title>
+<rect class="node-box" x="1260" y="632" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="1278" y="650" width="4" height="19" rx="2" fill="#168775"/>
+<text x="1292" y="658" font-size="13" font-weight="600" text-anchor="start" fill="#168775">RESERVE TRANSACTION</text>
+<text x="1280" y="694" font-size="23" font-weight="600" text-anchor="start" fill="#168775">MySQL 正式提交</text>
+<text x="1280" y="726" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">锁房间保护行，复查重叠</text>
+<text x="1280" y="753" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同事务建单、占用、锁券、事件</text>
+</g>
+<g class="node" data-key="o-pending" role="button" tabindex="0" aria-label="待支付：创建模拟支付单"><title>正式建单后进入 PENDING_PAYMENT，支付期限另算 30 分钟。用户发起模拟支付，支付单按订单号唯一。回调验签并校验订单、实付金额与币种，支付事实持久化；支付、取消和超时关单竞争同一订单状态。</title>
+<rect class="node-box" x="620" y="980" width="440" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="638" y="998" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="652" y="1006" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ORDER LIFECYCLE</text>
+<text x="640" y="1042" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">待支付：创建模拟支付单</text>
+<text x="640" y="1074" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">支付单按订单唯一；30 分钟支付期</text>
+<text x="640" y="1101" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">回调验签、金额校验、流水幂等</text>
+</g>
+<g class="node" data-key="o-paid" role="button" tabindex="0" aria-label="有效支付 → PAID"><title>有效支付须在订单锁内确认仍未到期。支付与超时竞争以数据库时间和订单状态为准，支付事实与订单状态分开持久化。</title>
+<rect class="node-box" x="70" y="1185" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="88" y="1203" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="102" y="1211" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">PAYMENT ACCEPTED</text>
+<text x="90" y="1247" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">有效支付 → PAID</text>
+<text x="90" y="1279" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">记录唯一有效扣款引用</text>
+<text x="90" y="1306" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同事务核销锁定优惠券</text>
+</g>
+<g class="node" data-key="o-cancel" role="button" tabindex="0" aria-label="未支付取消 → CANCELLED"><title>撤销数据库占用，返券或过期；事件释放 Redis、关闭支付单</title>
+<rect class="node-box" x="610" y="1185" width="460" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="628" y="1203" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="642" y="1211" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">USER CANCEL</text>
+<text x="630" y="1247" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">未支付取消 → CANCELLED</text>
+<text x="630" y="1279" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">撤销数据库占用，返券或过期</text>
+<text x="630" y="1306" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">事件释放 Redis、关闭支付单</text>
+</g>
+<g class="node" data-key="o-timeout" role="button" tabindex="0" aria-label="到期未付 → CLOSED_TIMEOUT"><title>延迟消息 + 定时扫描兜底；撤销占用、返券或过期、关支付单</title>
+<rect class="node-box" x="1150" y="1185" width="460" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1168" y="1203" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1182" y="1211" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">30 MINUTES</text>
+<text x="1170" y="1247" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">到期未付 → CLOSED_TIMEOUT</text>
+<text x="1170" y="1279" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">延迟消息 + 定时扫描兜底</text>
+<text x="1170" y="1306" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">撤销占用、返券或过期、关支付单</text>
+</g>
+<g class="node" data-key="o-paid-cancel" role="button" tabindex="0" aria-label="已支付，入住前自助取消"><title>转 CANCELLED；全额退款；返券或过期，并撤销待生效奖品</title>
+<rect class="node-box" x="70" y="1400" width="460" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="88" y="1418" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="102" y="1426" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">REVERSE FLOW</text>
+<text x="90" y="1462" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">已支付，入住前自助取消</text>
+<text x="90" y="1494" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">转 CANCELLED；全额退款</text>
+<text x="90" y="1521" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">返券或过期，并撤销待生效奖品</text>
+</g>
+<g class="node" data-key="o-complete" role="button" tabindex="0" aria-label="到退房时间，运营确认离店"><title>转 COMPLETED，结束有效占用；支付侧校验后唯一创建模拟结算</title>
+<rect class="node-box" x="610" y="1400" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1418" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1426" font-size="13" font-weight="600" text-anchor="start" fill="#168775">COMPLETION</text>
+<text x="630" y="1462" font-size="23" font-weight="600" text-anchor="start" fill="#168775">到退房时间，运营确认离店</text>
+<text x="630" y="1494" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">转 COMPLETED，结束有效占用</text>
+<text x="630" y="1521" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">支付侧校验后唯一创建模拟结算</text>
+</g>
+<g class="node" data-key="o-late" role="button" tabindex="0" aria-label="迟到或额外扣款 → 退款"><title>取消、超时终态继续保持；按实际扣款流水补偿退款一次</title>
+<rect class="node-box" x="1150" y="1400" width="460" height="142" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1168" y="1418" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1182" y="1426" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">PAYMENT COMPENSATION</text>
+<text x="1170" y="1462" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">迟到或额外扣款 → 退款</text>
+<text x="1170" y="1494" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消、超时终态继续保持</text>
+<text x="1170" y="1521" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">按实际扣款流水补偿退款一次</text>
+</g>
+<g class="node" data-key="o-eligible" role="button" tabindex="0" aria-label="有效支付事件建立资格"><title>ORDER_PAID 幂等消费；用户主动发起抽奖</title>
+<rect class="node-box" x="60" y="1692" width="360" height="140" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="78" y="1710" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="92" y="1718" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">ELIGIBILITY</text>
+<text x="80" y="1754" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">有效支付事件建立资格</text>
+<text x="80" y="1786" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">ORDER_PAID 幂等消费</text>
+<text x="80" y="1813" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">用户主动发起抽奖</text>
+</g>
+<g class="node" data-key="o-draw" role="button" tabindex="0" aria-label="唯一抽奖尝试"><title>订单号 + 活动号唯一；固化候选奖品和预扣 token</title>
+<rect class="node-box" x="460" y="1692" width="360" height="140" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="478" y="1710" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="492" y="1718" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">DRAW ATTEMPT</text>
+<text x="480" y="1754" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">唯一抽奖尝试</text>
+<text x="480" y="1786" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">订单号 + 活动号唯一</text>
+<text x="480" y="1813" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">固化候选奖品和预扣 token</text>
+</g>
+<g class="node" data-key="o-prize" role="button" tabindex="0" aria-label="奖品库存与结果落库"><title>Lua 预扣 + DB 条件扣减；中奖、未中奖均只保存一个结果</title>
+<rect class="node-box" x="860" y="1692" width="360" height="140" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="878" y="1710" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="892" y="1718" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">PRIZE INVENTORY</text>
+<text x="880" y="1754" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">奖品库存与结果落库</text>
+<text x="880" y="1786" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Lua 预扣 + DB 条件扣减</text>
+<text x="880" y="1813" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">中奖、未中奖均只保存一个结果</text>
+</g>
+<g class="node" data-key="o-reward" role="button" tabindex="0" aria-label="中奖权益先待生效"><title>订单完成后生效；订单取消则撤销并回补库存</title>
+<rect class="node-box" x="1260" y="1692" width="360" height="140" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="1278" y="1710" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="1292" y="1718" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">REWARD LIFECYCLE</text>
+<text x="1280" y="1754" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">中奖权益先待生效</text>
+<text x="1280" y="1786" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">订单完成后生效</text>
+<text x="1280" y="1813" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">订单取消则撤销并回补库存</text>
+</g>
+<g class="node" data-key="o-outbox" role="button" tabindex="0" aria-label="业务事务 + Outbox"><title>订单、支付等变更与事件同提交；投递失败保留事件，退避补发</title>
+<rect class="node-box" x="60" y="2032" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="78" y="2050" width="4" height="19" rx="2" fill="#168775"/>
+<text x="92" y="2058" font-size="13" font-weight="600" text-anchor="start" fill="#168775">RELIABLE EVENTS</text>
+<text x="80" y="2094" font-size="23" font-weight="600" text-anchor="start" fill="#168775">业务事务 + Outbox</text>
+<text x="80" y="2126" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">订单、支付等变更与事件同提交</text>
+<text x="80" y="2153" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">投递失败保留事件，退避补发</text>
+</g>
+<g class="node" data-key="o-mq" role="button" tabindex="0" aria-label="RocketMQ 至少一次投递"><title>建单 / 支付 / 取消 / 完成事件；重复与乱序均为正常边界</title>
+<rect class="node-box" x="460" y="2032" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="478" y="2050" width="4" height="19" rx="2" fill="#168775"/>
+<text x="492" y="2058" font-size="13" font-weight="600" text-anchor="start" fill="#168775">EVENT DELIVERY</text>
+<text x="480" y="2094" font-size="23" font-weight="600" text-anchor="start" fill="#168775">RocketMQ 至少一次投递</text>
+<text x="480" y="2126" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">建单 / 支付 / 取消 / 完成事件</text>
+<text x="480" y="2153" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">重复与乱序均为正常边界</text>
+</g>
+<g class="node" data-key="o-consume" role="button" tabindex="0" aria-label="消费幂等与业务唯一键"><title>消费记录与本地变更同事务；提交成功后确认消息</title>
+<rect class="node-box" x="860" y="2032" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="878" y="2050" width="4" height="19" rx="2" fill="#168775"/>
+<text x="892" y="2058" font-size="13" font-weight="600" text-anchor="start" fill="#168775">IDEMPOTENT CONSUMER</text>
+<text x="880" y="2094" font-size="23" font-weight="600" text-anchor="start" fill="#168775">消费幂等与业务唯一键</text>
+<text x="880" y="2126" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">消费记录与本地变更同事务</text>
+<text x="880" y="2153" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">提交成功后确认消息</text>
+</g>
+<g class="node" data-key="o-reconcile" role="button" tabindex="0" aria-label="定时核对业务结果"><title>房态、资金、奖品库存对账；可修复则补偿；失败告警可重放</title>
+<rect class="node-box" x="1260" y="2032" width="360" height="140" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="1278" y="2050" width="4" height="19" rx="2" fill="#168775"/>
+<text x="1292" y="2058" font-size="13" font-weight="600" text-anchor="start" fill="#168775">TASK-SERVICE</text>
+<text x="1280" y="2094" font-size="23" font-weight="600" text-anchor="start" fill="#168775">定时核对业务结果</text>
+<text x="1280" y="2126" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">房态、资金、奖品库存对账</text>
+<text x="1280" y="2153" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">可修复则补偿；失败告警可重放</text>
+</g>
+<text x="840" y="527" font-size="17" font-weight="400" text-anchor="middle" fill="#71869c" class="edge-label">提交预订</text>
+<text x="480" y="1141" font-size="17" font-weight="400" text-anchor="middle" fill="#3b68b1" class="edge-label">未到期有效支付</text>
+<text x="915" y="1155" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">用户取消</text>
+<text x="1220" y="1141" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">到达支付截止时间</text>
+<text x="387" y="1367" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">入住前取消</text>
+<text x="700" y="1356" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">正常离店</text>
+<text x="1457" y="1367" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">到期后确认真实扣款</text>
+<text x="240" y="1679" font-size="17" font-weight="400" text-anchor="middle" fill="#7554b0" class="edge-label">ORDER_PAID</text>
+<rect x="60" y="445" width="1560" height="47" rx="9" fill="#eff5ff"/>
+<text x="76" y="472" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">查询可短暂降级到有效缓存快照；日历显示有房不构成预订承诺，实际占用必须经过下单校验。</text>
+<rect x="60" y="795" width="1560" height="47" rx="9" fill="#eaf8f5"/>
+<text x="76" y="822" font-size="18" font-weight="400" text-anchor="start" fill="#168775">明确冲突可换候选房；明确回滚才精确释放 token；提交结果未知先查询，不能因超时直接释放已成功订单的占用。</text>
+<rect x="60" y="1855" width="1560" height="47" rx="9" fill="#f2effb"/>
+<text x="76" y="1882" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">优惠券：营销侧管理模板与发券；预订侧管理用户券。锁券、支付核销、取消返券都跟随订单本地事务。</text>
+<rect x="60" y="2194" width="1560" height="47" rx="9" fill="#eaf8f5"/>
+<text x="76" y="2221" font-size="18" font-weight="400" text-anchor="start" fill="#168775">MySQL 保存正式订单与有效占用；Redis state 承担预占。Redis 丢数据先受控重建，巡检不能凭 token 到期误删有效占用。</text>
+<rect x="60" y="2360" width="500" height="74" rx="9" fill="#eff5ff"/>
+<text x="76" y="2386" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">主数据变更 → Outbox</text>
+<text x="76" y="2413" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">同步房间目录与 ES 搜索投影</text>
+<rect x="590" y="2360" width="500" height="74" rx="9" fill="#eff5ff"/>
+<text x="606" y="2386" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">订单 / 房态变更 → 视图版本推进</text>
+<text x="606" y="2413" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">清理日历快照，再读取最新结果</text>
+<rect x="1120" y="2360" width="500" height="74" rx="9" fill="#eff5ff"/>
+<text x="1136" y="2386" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">终态 + 资金处理终结 + 补偿清空</text>
+<text x="1136" y="2413" font-size="17" font-weight="400" text-anchor="start" fill="#3b68b1">超出保留期后事务归档，仍可回查</text>
+<text x="42" y="2510" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="2510" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg></section>
+<section class="figure-panel" id="02-booking" role="tabpanel" aria-labelledby="tab-02-booking" hidden><svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1910" viewBox="0 0 1680 1910" role="img" aria-labelledby="02-booking-title 02-booking-desc">
+<title id="02-booking-title">Stayora · 下单与并发一致性</title>
+<desc id="02-booking-desc">请求幂等在前，Lua 快速预占；MySQL 持久化占用构成最终确认。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="1910" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 下单与并发一致性</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">请求幂等在前，Lua 快速预占；MySQL 持久化占用构成最终确认</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="1610" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">预订提交路径与失败分支</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service</text>
+<path d="M 840,424 L 840,495" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,495.00 845.00,484.00 835.00,484.00" fill="#168775"/>
+<path d="M 840,637 L 840,708" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,708.00 845.00,697.00 835.00,697.00" fill="#168775"/>
+<path d="M 840,850 L 840,921" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,921.00 845.00,910.00 835.00,910.00" fill="#168775"/>
+<path d="M 840,1063 L 840,1134" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1134.00 845.00,1123.00 835.00,1123.00" fill="#168775"/>
+<path d="M 840,1303 L 840,1374" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1374.00 845.00,1363.00 835.00,1363.00" fill="#168775"/>
+<path d="M 840,1543 L 840,1628" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1628.00 845.00,1617.00 835.00,1617.00" fill="#168775"/>
+<path d="M 610,566 L 490,566" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,566.00 501.00,571.00 501.00,561.00" fill="#71869c"/>
+<path d="M 1070,992 L 1190,992" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,992.00 1179.00,987.00 1179.00,997.00" fill="#b97520"/>
+<path d="M 1405,921 L 1405,779 L 1070,779" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1070.00,779.00 1081.00,784.00 1081.00,774.00" fill="#b97520"/>
+<path d="M 1070,1218 L 1190,1218" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,1218.00 1179.00,1213.00 1179.00,1223.00" fill="#b97520"/>
+<path d="M 1620,1218 L 1637,1218 L 1637,678 L 840,678 L 840,708" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,708.00 845.00,697.00 835.00,697.00" fill="#b97520"/>
+<path d="M 610,1458 L 490,1458" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,1458.00 501.00,1463.00 501.00,1453.00" fill="#b97520"/>
+<path d="M 1070,1458 L 1190,1458" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,1458.00 1179.00,1453.00 1179.00,1463.00" fill="#bb5c4e"/>
+<g class="node" data-key="b-validate" role="button" tabindex="0" aria-label="校验身份、参数与预订边界"><title>身份取自 JWT。按酒店时区把入住、退房日期转为精确时间，校验最少提前 30 分钟、入住日最晚 D+90 和最长 14 晚。金额使用整数分，由服务端计算并保存价格、优惠、实付及币种快照。</title>
+<rect class="node-box" x="610" y="282" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">VALIDATION</text>
+<text x="630" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">校验身份、参数与预订边界</text>
+<text x="630" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">用户来自 JWT；价格由服务端计算</text>
+<text x="630" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">日期转酒店时区精确区间</text>
+</g>
+<g class="node" data-key="b-request" role="button" tabindex="0" aria-label="先登记幂等请求"><title>唯一键：user_id + request_id；保存摘要、状态与尝试期限</title>
+<rect class="node-box" x="610" y="495" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="513" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="521" font-size="13" font-weight="600" text-anchor="start" fill="#168775">REQUEST REGISTRY</text>
+<text x="630" y="557" font-size="23" font-weight="600" text-anchor="start" fill="#168775">先登记幂等请求</text>
+<text x="630" y="589" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">唯一键：user_id + request_id</text>
+<text x="630" y="616" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保存摘要、状态与尝试期限</text>
+</g>
+<g class="node" data-key="b-existing" role="button" tabindex="0" aria-label="已有相同请求号"><title>同参返回原结果或 202 处理中；异参返回 409，不再次抢房</title>
+<rect class="node-box" x="60" y="495" width="430" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="78" y="513" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="92" y="521" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">IDEMPOTENCY</text>
+<text x="80" y="557" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">已有相同请求号</text>
+<text x="80" y="589" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同参返回原结果或 202 处理中</text>
+<text x="80" y="616" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">异参返回 409，不再次抢房</text>
+</g>
+<g class="node" data-key="b-candidate" role="button" tabindex="0" aria-label="选择下一间候选物理房"><title>一笔订单整个区间固定一间房；先持久化 roomId 与 attempt token</title>
+<rect class="node-box" x="610" y="708" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="726" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="734" font-size="13" font-weight="600" text-anchor="start" fill="#168775">CANDIDATE SELECTION</text>
+<text x="630" y="770" font-size="23" font-weight="600" text-anchor="start" fill="#168775">选择下一间候选物理房</text>
+<text x="630" y="802" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">一笔订单整个区间固定一间房</text>
+<text x="630" y="829" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">先持久化 roomId 与 attempt token</text>
+</g>
+<g class="node" data-key="b-lua" role="button" tabindex="0" aria-label="Redis Lua：全片段校验后预占"><title>对每个酒店日期分片检查重叠；全部无冲突才写入，按 token 幂等</title>
+<rect class="node-box" x="610" y="921" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="939" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="947" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ATOMIC RESERVATION</text>
+<text x="630" y="983" font-size="23" font-weight="600" text-anchor="start" fill="#168775">Redis Lua：全片段校验后预占</text>
+<text x="630" y="1015" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">对每个酒店日期分片检查重叠</text>
+<text x="630" y="1042" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">全部无冲突才写入，按 token 幂等</text>
+</g>
+<g class="node" data-key="b-conflict" role="button" tabindex="0" aria-label="明确冲突 → 更换候选"><title>Lua 未写入：直接试下一间；全部候选明确不可用才判无房</title>
+<rect class="node-box" x="1190" y="921" width="430" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1208" y="939" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1222" y="947" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">RETRY NEXT ROOM</text>
+<text x="1210" y="983" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">明确冲突 → 更换候选</text>
+<text x="1210" y="1015" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Lua 未写入：直接试下一间</text>
+<text x="1210" y="1042" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">全部候选明确不可用才判无房</text>
+</g>
+<g class="node" data-key="b-db" role="button" tabindex="0" aria-label="MySQL RC 短事务复查"><title>锁请求记录，再锁房间保护行；校验房间启用、token 与时间；当前读检查正式占用是否重叠</title>
+<rect class="node-box" x="610" y="1134" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1152" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1160" font-size="13" font-weight="600" text-anchor="start" fill="#168775">DATABASE GUARD</text>
+<text x="630" y="1196" font-size="23" font-weight="600" text-anchor="start" fill="#168775">MySQL RC 短事务复查</text>
+<text x="630" y="1228" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">锁请求记录，再锁房间保护行</text>
+<text x="630" y="1255" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">校验房间启用、token 与时间</text>
+<text x="630" y="1282" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">当前读检查正式占用是否重叠</text>
+</g>
+<g class="node" data-key="b-dbconflict" role="button" tabindex="0" aria-label="DB 检测到已有占用"><title>精确释放当前候选 token；继续尝试同房型的其他房间；不得把一个房型的一间冲突当无房</title>
+<rect class="node-box" x="1190" y="1134" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1208" y="1152" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1222" y="1160" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">PERSISTED OVERLAP</text>
+<text x="1210" y="1196" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">DB 检测到已有占用</text>
+<text x="1210" y="1228" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">精确释放当前候选 token</text>
+<text x="1210" y="1255" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">继续尝试同房型的其他房间</text>
+<text x="1210" y="1282" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">不得把一个房型的一间冲突当无房</text>
+</g>
+<g class="node" data-key="b-commit" role="button" tabindex="0" aria-label="同事务持久化正式预订"><title>待支付订单 + 有效占用 + 锁券；幂等请求结果 + Outbox 事件；整个事务成功后才形成正式订单</title>
+<rect class="node-box" x="610" y="1374" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1392" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ATOMIC COMMIT</text>
+<text x="630" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#168775">同事务持久化正式预订</text>
+<text x="630" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">待支付订单 + 有效占用 + 锁券</text>
+<text x="630" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">幂等请求结果 + Outbox 事件</text>
+<text x="630" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">整个事务成功后才形成正式订单</text>
+</g>
+<g class="node" data-key="b-rollback" role="button" tabindex="0" aria-label="明确回滚"><title>将请求登记为失败；按 token 精确释放预占；不得误删其他尝试或订单占用</title>
+<rect class="node-box" x="60" y="1374" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="1392" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">DEFINITE FAILURE</text>
+<text x="80" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">明确回滚</text>
+<text x="80" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">将请求登记为失败</text>
+<text x="80" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">按 token 精确释放预占</text>
+<text x="80" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">不得误删其他尝试或订单占用</text>
+</g>
+<g class="node" data-key="b-unknown" role="button" tabindex="0" aria-label="提交或预占结果未知"><title>查原请求、订单或 token；保持可查询的处理中状态；由所有者巡检确认后补写或释放</title>
+<rect class="node-box" x="1190" y="1374" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1208" y="1392" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1222" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">UNCERTAIN RESULT</text>
+<text x="1210" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">提交或预占结果未知</text>
+<text x="1210" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">查原请求、订单或 token</text>
+<text x="1210" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保持可查询的处理中状态</text>
+<text x="1210" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">由所有者巡检确认后补写或释放</text>
+</g>
+<g class="node" data-key="b-created" role="button" tabindex="0" aria-label="返回唯一订单与支付期限"><title>新建 201；成功重放 200；支付期限自正式建单起另算 30 分钟</title>
+<rect class="node-box" x="610" y="1628" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="1646" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="1654" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">CREATED</text>
+<text x="630" y="1690" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">返回唯一订单与支付期限</text>
+<text x="630" y="1722" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">新建 201；成功重放 200</text>
+<text x="630" y="1749" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">支付期限自正式建单起另算 30 分钟</text>
+</g>
+<text x="550" y="552" font-size="17" font-weight="400" text-anchor="middle" fill="#71869c" class="edge-label">已存在</text>
+<text x="1130" y="976" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">明确冲突</text>
+<text x="1230" y="765" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">还有候选</text>
+<text x="1130" y="1202" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">发现重叠</text>
+<text x="1380" y="665" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">先释放原 token，再尝试</text>
+<text x="550" y="1443" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">明确失败</text>
+<text x="1130" y="1443" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">结果未明</text>
+<rect x="60" y="282" width="430" height="128" rx="9" fill="#eff5ff"/>
+<text x="76" y="309" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">区间采用 [checkIn, checkOut)</text>
+<text x="76" y="336" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">重叠：oldStart &lt; newEnd 且</text>
+<text x="76" y="363" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">oldEnd &gt; newStart</text>
+<text x="76" y="390" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">相邻退房与入住时刻不冲突。</text>
+<rect x="1190" y="282" width="430" height="101" rx="9" fill="#fff5e7"/>
+<text x="1206" y="309" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">写 HTTP 禁用自动重试。</text>
+<text x="1206" y="336" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">网络超时先查原幂等键；</text>
+<text x="1206" y="363" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">用户可用原键恢复同一动作。</text>
+<rect x="60" y="735" width="430" height="101" rx="9" fill="#f2effb"/>
+<text x="76" y="762" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">付款前锁券发生在房态预占之后。</text>
+<text x="76" y="789" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">券的归属、有效期、适用范围</text>
+<text x="76" y="816" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">及状态均在下单事务中校验。</text>
+<rect x="60" y="972" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="76" y="999" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">尝试期限与支付期限相互独立。</text>
+<text x="76" y="1026" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">尝试超时不代表正式订单失效；</text>
+<text x="76" y="1053" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">巡检先确认数据库状态再释放。</text>
+<rect x="1190" y="1640" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="1206" y="1667" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">存在未明尝试或候选未检查完：</text>
+<text x="1206" y="1694" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">返回处理中或依赖异常，</text>
+<text x="1206" y="1721" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">不得包装为正常无房。</text>
+<rect x="60" y="1828" width="1560" height="47" rx="9" fill="#eaf8f5"/>
+<text x="76" y="1855" font-size="18" font-weight="400" text-anchor="start" fill="#168775">核心不变量：同一用户幂等键最多一单；同一物理房间无有效重叠占用；同一用户券最多被一笔订单锁定。</text>
+<text x="42" y="1890" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="1890" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg></section>
+<section class="figure-panel" id="03-lifecycle" role="tabpanel" aria-labelledby="tab-03-lifecycle" hidden><svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1690" viewBox="0 0 1680 1690" role="img" aria-labelledby="03-lifecycle-title 03-lifecycle-desc">
+<title id="03-lifecycle-title">Stayora · 订单状态与资金流转</title>
+<desc id="03-lifecycle-desc">订单、扣款、退款与结算分别持久化；订单终态不会被迟到支付重新打开。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="1690" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 订单状态与资金流转</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">订单、扣款、退款与结算分别持久化；订单终态不会被迟到支付重新打开</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="1330" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">状态迁移、有效条件与逆向处理</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service · pay-service</text>
+<path d="M 840,437 L 840,650" fill="none" stroke="#3b68b1" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,650.00 845.00,639.00 835.00,639.00" fill="#3b68b1"/>
+<path d="M 1070,366 L 1180,366" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1180.00,366.00 1169.00,361.00 1169.00,371.00" fill="#b97520"/>
+<path d="M 610,366 L 275,366 L 275,650" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="275.00,650.00 280.00,639.00 270.00,639.00" fill="#b97520"/>
+<path d="M 610,735 L 490,735" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,735.00 501.00,740.00 501.00,730.00" fill="#b97520"/>
+<path d="M 275,819 L 275,1020" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="275.00,1020.00 280.00,1009.00 270.00,1009.00" fill="#b97520"/>
+<path d="M 840,819 L 840,1020" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1020.00 845.00,1009.00 835.00,1009.00" fill="#168775"/>
+<path d="M 840,1189 L 840,1330" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="840.00,1330.00 845.00,1319.00 835.00,1319.00" fill="#168775"/>
+<path d="M 1395,437 L 1395,650" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1395.00,650.00 1400.00,639.00 1390.00,639.00" fill="#bb5c4e"/>
+<path d="M 1395,819 L 1395,1020" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1395.00,1020.00 1400.00,1009.00 1390.00,1009.00" fill="#bb5c4e"/>
+<g class="node" data-key="s-pending" role="button" tabindex="0" aria-label="PENDING_PAYMENT · 待支付"><title>正式建单后 30 分钟到期；取消、支付与关单按订单状态串行</title>
+<rect class="node-box" x="610" y="295" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="313" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ORDER STATE</text>
+<text x="630" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">PENDING_PAYMENT · 待支付</text>
+<text x="630" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">正式建单后 30 分钟到期</text>
+<text x="630" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消、支付与关单按订单状态串行</text>
+</g>
+<g class="node" data-key="s-timeout" role="button" tabindex="0" aria-label="CLOSED_TIMEOUT · 超时关闭"><title>到期扫描 / 延迟消息触发；释放 DB 占用、券及后续 Redis 占用</title>
+<rect class="node-box" x="1180" y="295" width="430" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1198" y="313" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1212" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">TERMINAL STATE</text>
+<text x="1200" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">CLOSED_TIMEOUT · 超时关闭</text>
+<text x="1200" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">到期扫描 / 延迟消息触发</text>
+<text x="1200" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">释放 DB 占用、券及后续 Redis 占用</text>
+</g>
+<g class="node" data-key="s-cancel" role="button" tabindex="0" aria-label="CANCELLED · 已取消"><title>未支付时用户可取消；已支付仅计划入住前可自助取消；返券或过期、关闭支付单与释放房态</title>
+<rect class="node-box" x="60" y="650" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="668" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">TERMINAL STATE</text>
+<text x="80" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">CANCELLED · 已取消</text>
+<text x="80" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">未支付时用户可取消</text>
+<text x="80" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已支付仅计划入住前可自助取消</text>
+<text x="80" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">返券或过期、关闭支付单与释放房态</text>
+</g>
+<g class="node" data-key="s-paid" role="button" tabindex="0" aria-label="PAID · 已支付"><title>仅接纳一条未到期有效扣款；同事务保存凭据并核销优惠券；付款后不立即结算</title>
+<rect class="node-box" x="610" y="650" width="460" height="169" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="668" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ORDER STATE</text>
+<text x="630" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">PAID · 已支付</text>
+<text x="630" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">仅接纳一条未到期有效扣款</text>
+<text x="630" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同事务保存凭据并核销优惠券</text>
+<text x="630" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">付款后不立即结算</text>
+</g>
+<g class="node" data-key="s-late" role="button" tabindex="0" aria-label="终态收到真实扣款"><title>取消 / 超时后确认迟到扣款；保持订单终态，登记退款指令；额外异常扣款按原流水处理</title>
+<rect class="node-box" x="1180" y="650" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1198" y="668" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1212" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">LATE / EXTRA CHARGE</text>
+<text x="1200" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">终态收到真实扣款</text>
+<text x="1200" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消 / 超时后确认迟到扣款</text>
+<text x="1200" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保持订单终态，登记退款指令</text>
+<text x="1200" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">额外异常扣款按原流水处理</text>
+</g>
+<g class="node" data-key="s-refund" role="button" tabindex="0" aria-label="退款处理"><title>已有有效扣款才全额退款；稳定退款号关联原扣款流水；回调丢失时主动查询，保证一次退款</title>
+<rect class="node-box" x="60" y="1020" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="1038" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">REFUND</text>
+<text x="80" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">退款处理</text>
+<text x="80" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已有有效扣款才全额退款</text>
+<text x="80" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">稳定退款号关联原扣款流水</text>
+<text x="80" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">回调丢失时主动查询，保证一次退款</text>
+</g>
+<g class="node" data-key="s-complete" role="button" tabindex="0" aria-label="COMPLETED · 已完成"><title>到 check_out_at 后运营确认离店；撤销有效占用、记录完成事件；没有独立的“入住登记”状态</title>
+<rect class="node-box" x="610" y="1020" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1038" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#168775">TERMINAL STATE</text>
+<text x="630" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#168775">COMPLETED · 已完成</text>
+<text x="630" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">到 check_out_at 后运营确认离店</text>
+<text x="630" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">撤销有效占用、记录完成事件</text>
+<text x="630" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">没有独立的“入住登记”状态</text>
+</g>
+<g class="node" data-key="s-compensate" role="button" tabindex="0" aria-label="补偿退款"><title>每条真实扣款独立核实；相同流水重放不会重复退款；已完成订单额外扣款由对账处理</title>
+<rect class="node-box" x="1180" y="1020" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1198" y="1038" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1212" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">COMPENSATION</text>
+<text x="1200" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">补偿退款</text>
+<text x="1200" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">每条真实扣款独立核实</text>
+<text x="1200" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">相同流水重放不会重复退款</text>
+<text x="1200" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已完成订单额外扣款由对账处理</text>
+</g>
+<g class="node" data-key="s-settle" role="button" tabindex="0" aria-label="唯一模拟结算"><title>校验完成、有效收款与退款状态；按订单号唯一创建结算记录</title>
+<rect class="node-box" x="610" y="1330" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1348" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1356" font-size="13" font-weight="600" text-anchor="start" fill="#168775">SIMULATED SETTLEMENT</text>
+<text x="630" y="1392" font-size="23" font-weight="600" text-anchor="start" fill="#168775">唯一模拟结算</text>
+<text x="630" y="1424" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">校验完成、有效收款与退款状态</text>
+<text x="630" y="1451" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">按订单号唯一创建结算记录</text>
+</g>
+<text x="840" y="545" font-size="17" font-weight="400" text-anchor="middle" fill="#3b68b1" class="edge-label">未到期收到有效支付事实</text>
+<text x="1125" y="348" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">到期</text>
+<text x="432" y="353" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">未支付，用户取消</text>
+<text x="550" y="720" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">入住前取消</text>
+<text x="275" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">若已发生有效扣款</text>
+<text x="840" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">到退房时间 + 运营确认</text>
+<text x="840" y="1259" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">ORDER_COMPLETED</text>
+<text x="1395" y="545" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">关闭后确认真实扣款</text>
+<text x="1395" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">按扣款流水补偿</text>
+<rect x="60" y="1308" width="430" height="101" rx="9" fill="#fff5e7"/>
+<text x="76" y="1335" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">没有扣款时无需退款。</text>
+<text x="76" y="1362" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">取消响应可先返回退款待处理，</text>
+<text x="76" y="1389" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">资金终态由退款结果确认。</text>
+<rect x="1180" y="1308" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="1196" y="1335" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">回调先验签与金额 / 币种。</text>
+<text x="1196" y="1362" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">重复消息返回原结果；</text>
+<text x="1196" y="1389" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">已接纳扣款不因旧消息被覆盖。</text>
+<rect x="60" y="1547" width="1560" height="47" rx="9" fill="#f2effb"/>
+<text x="76" y="1574" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">优惠券：AVAILABLE → LOCKED（建单）→ USED（支付）；取消时按原有效期返为 AVAILABLE 或转 EXPIRED，均校验所属订单。</text>
+<text x="42" y="1670" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="1670" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg></section>
+<section class="figure-panel" id="04-marketing-recovery" role="tabpanel" aria-labelledby="tab-04-marketing-recovery" hidden><svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1940" viewBox="0 0 1680 1940" role="img" aria-labelledby="04-marketing-recovery-title 04-marketing-recovery-desc">
+<title id="04-marketing-recovery-title">Stayora · 营销联动与后台补偿</title>
+<desc id="04-marketing-recovery-desc">唯一业务结果贯穿抽奖、消息消费、资金对账、房态恢复与历史归档。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="1940" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 营销联动与后台补偿</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">唯一业务结果贯穿抽奖、消息消费、资金对账、房态恢复与历史归档</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="830" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">付款后可抽奖，完成后权益生效</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">marketing-service</text>
+<rect x="28" y="1070" width="1624" height="760" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="1090" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="1113" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">02</text>
+<text x="112" y="1117" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">可靠投递、巡检与数据维护</text>
+<text x="1616" y="1114" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">task-service 调度，数据所有者执行事务和修复</text>
+<path d="M 520,366 L 610,366" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="610.00,366.00 599.00,361.00 599.00,371.00" fill="#7554b0"/>
+<path d="M 1070,366 L 1160,366" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="1160.00,366.00 1149.00,361.00 1149.00,371.00" fill="#7554b0"/>
+<path d="M 1390,437 L 1390,540" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="1390.00,540.00 1395.00,529.00 1385.00,529.00" fill="#7554b0"/>
+<path d="M 1160,611 L 1070,611" fill="none" stroke="#7554b0" stroke-width="2" stroke-linejoin="round"/><polygon points="1070.00,611.00 1081.00,616.00 1081.00,606.00" fill="#7554b0"/>
+<path d="M 1250,540 L 1250,488 L 290,488 L 290,540" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="290.00,540.00 295.00,529.00 285.00,529.00" fill="#71869c"/>
+<path d="M 745,682 L 745,730 L 580,730 L 580,790" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="580.00,790.00 585.00,779.00 575.00,779.00" fill="#168775"/>
+<path d="M 935,682 L 935,730 L 1130,730 L 1130,790" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1130.00,790.00 1135.00,779.00 1125.00,779.00" fill="#b97520"/>
+<path d="M 420,1226 L 460,1226" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="460.00,1226.00 449.00,1221.00 449.00,1231.00" fill="#168775"/>
+<path d="M 820,1226 L 860,1226" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="860.00,1226.00 849.00,1221.00 849.00,1231.00" fill="#168775"/>
+<path d="M 1220,1226 L 1260,1226" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1260.00,1226.00 1249.00,1221.00 1249.00,1231.00" fill="#168775"/>
+<path d="M 1440,1297 L 1440,1375 L 240,1375 L 240,1440" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="240.00,1440.00 245.00,1429.00 235.00,1429.00" fill="#71869c"/>
+<path d="M 640,1375 L 640,1440" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="640.00,1440.00 645.00,1429.00 635.00,1429.00" fill="#71869c"/>
+<path d="M 1040,1375 L 1040,1440" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1040.00,1440.00 1045.00,1429.00 1035.00,1429.00" fill="#71869c"/>
+<path d="M 1440,1375 L 1440,1440" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1440.00,1440.00 1445.00,1429.00 1435.00,1429.00" fill="#71869c"/>
+<g class="node" data-key="m-eligible" role="button" tabindex="0" aria-label="有效支付事件建立抽奖资格"><title>消费者检查订单版本与终态；已取消的订单不会因旧支付恢复资格</title>
+<rect class="node-box" x="60" y="295" width="460" height="142" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="78" y="313" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="92" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">ORDER_PAID</text>
+<text x="80" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">有效支付事件建立抽奖资格</text>
+<text x="80" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">消费者检查订单版本与终态</text>
+<text x="80" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已取消的订单不会因旧支付恢复资格</text>
+</g>
+<g class="node" data-key="m-attempt" role="button" tabindex="0" aria-label="先登记唯一抽奖尝试"><title>唯一键：order_no + activity_id；固化候选奖品与预扣 token</title>
+<rect class="node-box" x="610" y="295" width="460" height="142" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="628" y="313" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="642" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">DRAW REQUEST</text>
+<text x="630" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">先登记唯一抽奖尝试</text>
+<text x="630" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">唯一键：order_no + activity_id</text>
+<text x="630" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">固化候选奖品与预扣 token</text>
+</g>
+<g class="node" data-key="m-stock" role="button" tabindex="0" aria-label="预扣与库存落库"><title>Redis Lua 预扣 + DB 条件扣减；同事务提交库存和抽奖结果</title>
+<rect class="node-box" x="1160" y="295" width="460" height="142" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="1178" y="313" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="1192" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">PRIZE INVENTORY</text>
+<text x="1180" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">预扣与库存落库</text>
+<text x="1180" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Redis Lua 预扣 + DB 条件扣减</text>
+<text x="1180" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同事务提交库存和抽奖结果</text>
+</g>
+<g class="node" data-key="m-result" role="button" tabindex="0" aria-label="保存唯一抽奖结果"><title>中奖与未中奖均持久化为终态；重复提交返回同一次结果</title>
+<rect class="node-box" x="1160" y="540" width="460" height="142" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="1178" y="558" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="1192" y="566" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">DURABLE RESULT</text>
+<text x="1180" y="602" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">保存唯一抽奖结果</text>
+<text x="1180" y="634" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">中奖与未中奖均持久化为终态</text>
+<text x="1180" y="661" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">重复提交返回同一次结果</text>
+</g>
+<g class="node" data-key="m-pending" role="button" tabindex="0" aria-label="中奖：权益待生效"><title>与所属订单的状态联动；取消与完成处理按营销订单串行</title>
+<rect class="node-box" x="610" y="540" width="460" height="142" rx="13" fill="#f2effb" stroke="#d6e2ec"/>
+<rect x="628" y="558" width="4" height="19" rx="2" fill="#7554b0"/>
+<text x="642" y="566" font-size="13" font-weight="600" text-anchor="start" fill="#7554b0">PENDING REWARD</text>
+<text x="630" y="602" font-size="23" font-weight="600" text-anchor="start" fill="#7554b0">中奖：权益待生效</text>
+<text x="630" y="634" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">与所属订单的状态联动</text>
+<text x="630" y="661" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消与完成处理按营销订单串行</text>
+</g>
+<g class="node" data-key="m-no-win" role="button" tabindex="0" aria-label="未中奖：保存最终结果"><title>相同订单和活动不会再次抽取；依赖恢复也不会更换候选奖品</title>
+<rect class="node-box" x="60" y="540" width="460" height="142" rx="13" fill="#ffffff" stroke="#d6e2ec"/>
+<rect x="78" y="558" width="4" height="19" rx="2" fill="#71869c"/>
+<text x="92" y="566" font-size="13" font-weight="600" text-anchor="start" fill="#71869c">NO WIN</text>
+<text x="80" y="602" font-size="23" font-weight="600" text-anchor="start" fill="#71869c">未中奖：保存最终结果</text>
+<text x="80" y="634" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">相同订单和活动不会再次抽取</text>
+<text x="80" y="661" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">依赖恢复也不会更换候选奖品</text>
+</g>
+<g class="node" data-key="m-active" role="button" tabindex="0" aria-label="完成订单 → 权益生效"><title>ORDER_COMPLETED 幂等推进；相同事件不会重复发奖</title>
+<rect class="node-box" x="350" y="790" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="368" y="808" width="4" height="19" rx="2" fill="#168775"/>
+<text x="382" y="816" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ACTIVATE</text>
+<text x="370" y="852" font-size="23" font-weight="600" text-anchor="start" fill="#168775">完成订单 → 权益生效</text>
+<text x="370" y="884" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">ORDER_COMPLETED 幂等推进</text>
+<text x="370" y="911" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">相同事件不会重复发奖</text>
+</g>
+<g class="node" data-key="m-revoke" role="button" tabindex="0" aria-label="取消订单 → 撤销待生效权益"><title>记录库存回补事件；权益最终不可用，库存收敛一致</title>
+<rect class="node-box" x="900" y="790" width="460" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="918" y="808" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="932" y="816" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">REVOKE</text>
+<text x="920" y="852" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">取消订单 → 撤销待生效权益</text>
+<text x="920" y="884" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">记录库存回补事件</text>
+<text x="920" y="911" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">权益最终不可用，库存收敛一致</text>
+</g>
+<g class="node" data-key="r-outbox" role="button" tabindex="0" aria-label="本地事务写 Outbox"><title>事件与业务一起提交；租约领取，原事件 ID 退避重发</title>
+<rect class="node-box" x="60" y="1155" width="360" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="78" y="1173" width="4" height="19" rx="2" fill="#168775"/>
+<text x="92" y="1181" font-size="13" font-weight="600" text-anchor="start" fill="#168775">PRODUCER</text>
+<text x="80" y="1217" font-size="23" font-weight="600" text-anchor="start" fill="#168775">本地事务写 Outbox</text>
+<text x="80" y="1249" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">事件与业务一起提交</text>
+<text x="80" y="1276" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">租约领取，原事件 ID 退避重发</text>
+</g>
+<g class="node" data-key="r-mq" role="button" tabindex="0" aria-label="RocketMQ 投递"><title>允许重复、乱序、延迟；发送成功不等于业务已生效</title>
+<rect class="node-box" x="460" y="1155" width="360" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="478" y="1173" width="4" height="19" rx="2" fill="#168775"/>
+<text x="492" y="1181" font-size="13" font-weight="600" text-anchor="start" fill="#168775">BROKER</text>
+<text x="480" y="1217" font-size="23" font-weight="600" text-anchor="start" fill="#168775">RocketMQ 投递</text>
+<text x="480" y="1249" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">允许重复、乱序、延迟</text>
+<text x="480" y="1276" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">发送成功不等于业务已生效</text>
+</g>
+<g class="node" data-key="r-inbox" role="button" tabindex="0" aria-label="消费者幂等处理"><title>消费记录 + 本地变更同事务；外部退款另交幂等执行器</title>
+<rect class="node-box" x="860" y="1155" width="360" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="878" y="1173" width="4" height="19" rx="2" fill="#168775"/>
+<text x="892" y="1181" font-size="13" font-weight="600" text-anchor="start" fill="#168775">CONSUMER</text>
+<text x="880" y="1217" font-size="23" font-weight="600" text-anchor="start" fill="#168775">消费者幂等处理</text>
+<text x="880" y="1249" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">消费记录 + 本地变更同事务</text>
+<text x="880" y="1276" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">外部退款另交幂等执行器</text>
+</g>
+<g class="node" data-key="r-task" role="button" tabindex="0" aria-label="核验预期业务结果"><title>巡检缺失或不一致结果；补偿、告警、原事件人工重放</title>
+<rect class="node-box" x="1260" y="1155" width="360" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="1278" y="1173" width="4" height="19" rx="2" fill="#168775"/>
+<text x="1292" y="1181" font-size="13" font-weight="600" text-anchor="start" fill="#168775">TASK-SERVICE</text>
+<text x="1280" y="1217" font-size="23" font-weight="600" text-anchor="start" fill="#168775">核验预期业务结果</text>
+<text x="1280" y="1249" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">巡检缺失或不一致结果</text>
+<text x="1280" y="1276" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">补偿、告警、原事件人工重放</text>
+</g>
+<g class="node" data-key="r-rooms" role="button" tabindex="0" aria-label="房态与请求对账"><title>失败残片：确认后释放；有效占用缺失：补写或受控重建；不凭尝试超时删除有效订单</title>
+<rect class="node-box" x="60" y="1440" width="360" height="175" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="78" y="1458" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="92" y="1466" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ROOMS</text>
+<text x="80" y="1502" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">房态与请求对账</text>
+<text x="80" y="1534" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">失败残片：确认后释放</text>
+<text x="80" y="1561" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">有效占用缺失：补写或受控重建</text>
+<text x="80" y="1588" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">不凭尝试超时删除有效订单</text>
+</g>
+<g class="node" data-key="r-funds" role="button" tabindex="0" aria-label="订单与资金对账"><title>核对订单、支付、机构流水；迟到 / 额外扣款：补偿退款；已完成未结算：核实后补齐</title>
+<rect class="node-box" x="460" y="1440" width="360" height="175" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="478" y="1458" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="492" y="1466" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">FUNDS</text>
+<text x="480" y="1502" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">订单与资金对账</text>
+<text x="480" y="1534" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">核对订单、支付、机构流水</text>
+<text x="480" y="1561" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">迟到 / 额外扣款：补偿退款</text>
+<text x="480" y="1588" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已完成未结算：核实后补齐</text>
+</g>
+<g class="node" data-key="r-marketing" role="button" tabindex="0" aria-label="营销与库存对账"><title>核对资格、结果与库存账本；补发缺失效果、回补取消奖品；锁定券跟随订单处理</title>
+<rect class="node-box" x="860" y="1440" width="360" height="175" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="878" y="1458" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="892" y="1466" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">MARKETING</text>
+<text x="880" y="1502" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">营销与库存对账</text>
+<text x="880" y="1534" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">核对资格、结果与库存账本</text>
+<text x="880" y="1561" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">补发缺失效果、回补取消奖品</text>
+<text x="880" y="1588" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">锁定券跟随订单处理</text>
+</g>
+<g class="node" data-key="r-archive" role="button" tabindex="0" aria-label="历史归档与回查"><title>终态且退款 / 结算处理终结；无待补偿、区间已结束；归档后仍处理迟到扣款</title>
+<rect class="node-box" x="1260" y="1440" width="360" height="175" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="1278" y="1458" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="1292" y="1466" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ARCHIVE</text>
+<text x="1280" y="1502" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">历史归档与回查</text>
+<text x="1280" y="1534" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">终态且退款 / 结算处理终结</text>
+<text x="1280" y="1561" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">无待补偿、区间已结束</text>
+<text x="1280" y="1588" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">归档后仍处理迟到扣款</text>
+</g>
+<text x="1115" y="595" font-size="17" font-weight="400" text-anchor="middle" fill="#7554b0" class="edge-label">中奖</text>
+<text x="770" y="477" font-size="17" font-weight="400" text-anchor="middle" fill="#71869c" class="edge-label">未中奖</text>
+<text x="560" y="718" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">ORDER_COMPLETED</text>
+<text x="1130" y="718" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">ORDER_CANCELLED</text>
+<rect x="60" y="956" width="1560" height="47" rx="9" fill="#f2effb"/>
+<text x="76" y="983" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">明确回滚才释放预扣 token；提交结果未知先查抽奖记录。恢复沿用原候选奖品；库存重建期间暂停抽奖写入。</text>
+<rect x="60" y="1655" width="1560" height="47" rx="9" fill="#eaf8f5"/>
+<text x="76" y="1682" font-size="18" font-weight="400" text-anchor="start" fill="#168775">跨服务通过 HTTP / MQ 交互，任务中心不直接修改其他服务的业务表。达到重试上限后保留异常、告警并支持按业务键定位。</text>
+<rect x="60" y="1732" width="1560" height="47" rx="9" fill="#eff5ff"/>
+<text x="76" y="1759" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">运营主数据 → Outbox → 房间目录 / ES 搜索投影；订单房态变更 → 日历版本推进与缓存失效。上述旁路均不替代下单最终校验。</text>
+<rect x="60" y="1855" width="1560" height="47" rx="9" fill="#ffffff"/>
+<text x="76" y="1881" font-size="17" font-weight="400" text-anchor="start" fill="#71869c">设计范围：自营酒店、模拟支付 / 退款 / 结算、单房型自动选一间物理房；首期日期预订，无实际入住登记和入住后自助退款。</text>
+<text x="42" y="1920" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="1920" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg></section></div><aside class="detail" aria-live="polite"><div class="kicker" id="detail-service">HOW TO READ</div><h2 id="detail-title">先看总流程，再查看细节</h2><p id="detail-body">点击任一流程节点，可查看其业务规则。图纸支持缩放；也可打开独立图片或可编辑源文件。</p><div class="rule"><strong>首期业务范围</strong><p>用户选择房型，平台自动分配同一间物理房覆盖整个入住区间。日期按酒店时区转换为 14:00 入住、12:00 退房。</p><strong>一致性边界</strong><p>日历为展示快照；Lua 负责预占，MySQL 持久化校验构成最终确认。写请求超时先查原请求结果。</p><strong>规则来源</strong><p>以《项目方案.txt》为主，涉及事务归属、支付边界、奖励生效等细节时采用《Stayora-execution-plan.md》的明确口径。</p></div></aside></div>
+<div class="downloads"><a href="01-overview.png" download>总流程高清 PNG</a><a href="stayora-flowcharts.drawio" download>可编辑流程图（4 页）</a><a href="README.md">规则说明与文件索引</a><a href="02-booking.png" download>下单细图 PNG</a><a href="03-lifecycle.png" download>订单资金图 PNG</a><a href="04-marketing-recovery.png" download>营销补偿图 PNG</a></div>
+<p class="footer">本页可离线打开。图中描述方案设计，不代表所有功能或性能指标已完成验收；性能诊断不混入业务流程。</p>
+</main>
+<script>
+'use strict';
+const figures = {"01-overview": {"title": "Stayora · 项目业务总流程", "nodes": {"o-auth": {"key": "o-auth", "x": 60, "y": 282, "w": 360, "h": 140, "title": "登录与角色校验", "body": "普通用户：查房、预订、取消\n运营：维护主数据、确认离店", "service": "USER / OPERATOR", "color": "blue", "detail": "普通用户：查房、预订、取消；运营：维护主数据、确认离店"}, "o-search": {"key": "o-search", "x": 460, "y": 282, "w": 360, "h": 140, "title": "搜索附近酒店", "body": "ES：名称、标签与地理距离\nMySQL 主数据维护搜索投影", "service": "HOTEL-SERVICE", "color": "blue", "detail": "ES：名称、标签与地理距离；MySQL 主数据维护搜索投影"}, "o-calendar": {"key": "o-calendar", "x": 860, "y": 282, "w": 360, "h": 140, "title": "查询日历快照", "body": "Caffeine → Redis 缓存 → 回源\n只展示可用数及快照时间", "service": "HOTEL-SERVICE", "color": "blue", "detail": "Caffeine → Redis 缓存 → 回源；只展示可用数及快照时间"}, "o-input": {"key": "o-input", "x": 1260, "y": 282, "w": 360, "h": 140, "title": "选房型、日期并提交", "body": "用户选房型，系统分配房间\n携带幂等键，可选一张券", "service": "USER → RESERVE", "color": "blue", "detail": "用户选房型，系统分配房间；携带幂等键，可选一张券"}, "o-admit": {"key": "o-admit", "x": 60, "y": 632, "w": 360, "h": 140, "title": "限流与幂等登记", "body": "Sentinel 拦截突刺流量\n同用户 + 请求号只执行一次", "service": "ADMISSION", "color": "teal", "detail": "Sentinel 拦截突刺流量；同用户 + 请求号只执行一次"}, "o-room": {"key": "o-room", "x": 460, "y": 632, "w": 360, "h": 140, "title": "选择候选物理房间", "body": "整个入住区间使用同一间房\n每次尝试先登记独立 token", "service": "ROOM ALLOCATION", "color": "teal", "detail": "整个入住区间使用同一间房；每次尝试先登记独立 token"}, "o-lua": {"key": "o-lua", "x": 860, "y": 632, "w": 360, "h": 140, "title": "Lua 原子预占", "body": "校验所有日期片段的区间冲突\n全部无冲突才写入房态 Redis", "service": "REDIS STATE", "color": "teal", "detail": "校验所有日期片段的区间冲突；全部无冲突才写入房态 Redis"}, "o-commit": {"key": "o-commit", "x": 1260, "y": 632, "w": 360, "h": 140, "title": "MySQL 正式提交", "body": "锁房间保护行，复查重叠\n同事务建单、占用、锁券、事件", "service": "RESERVE TRANSACTION", "color": "teal", "detail": "锁房间保护行，复查重叠；同事务建单、占用、锁券、事件"}, "o-pending": {"key": "o-pending", "x": 620, "y": 980, "w": 440, "h": 142, "title": "待支付：创建模拟支付单", "body": "支付单按订单唯一；30 分钟支付期\n回调验签、金额校验、流水幂等", "service": "ORDER LIFECYCLE", "color": "blue", "detail": "正式建单后进入 PENDING_PAYMENT，支付期限另算 30 分钟。用户发起模拟支付，支付单按订单号唯一。回调验签并校验订单、实付金额与币种，支付事实持久化；支付、取消和超时关单竞争同一订单状态。"}, "o-paid": {"key": "o-paid", "x": 70, "y": 1185, "w": 460, "h": 142, "title": "有效支付 → PAID", "body": "记录唯一有效扣款引用\n同事务核销锁定优惠券", "service": "PAYMENT ACCEPTED", "color": "blue", "detail": "有效支付须在订单锁内确认仍未到期。支付与超时竞争以数据库时间和订单状态为准，支付事实与订单状态分开持久化。"}, "o-cancel": {"key": "o-cancel", "x": 610, "y": 1185, "w": 460, "h": 142, "title": "未支付取消 → CANCELLED", "body": "撤销数据库占用，返券或过期\n事件释放 Redis、关闭支付单", "service": "USER CANCEL", "color": "orange", "detail": "撤销数据库占用，返券或过期；事件释放 Redis、关闭支付单"}, "o-timeout": {"key": "o-timeout", "x": 1150, "y": 1185, "w": 460, "h": 142, "title": "到期未付 → CLOSED_TIMEOUT", "body": "延迟消息 + 定时扫描兜底\n撤销占用、返券或过期、关支付单", "service": "30 MINUTES", "color": "orange", "detail": "延迟消息 + 定时扫描兜底；撤销占用、返券或过期、关支付单"}, "o-paid-cancel": {"key": "o-paid-cancel", "x": 70, "y": 1400, "w": 460, "h": 142, "title": "已支付，入住前自助取消", "body": "转 CANCELLED；全额退款\n返券或过期，并撤销待生效奖品", "service": "REVERSE FLOW", "color": "orange", "detail": "转 CANCELLED；全额退款；返券或过期，并撤销待生效奖品"}, "o-complete": {"key": "o-complete", "x": 610, "y": 1400, "w": 460, "h": 142, "title": "到退房时间，运营确认离店", "body": "转 COMPLETED，结束有效占用\n支付侧校验后唯一创建模拟结算", "service": "COMPLETION", "color": "teal", "detail": "转 COMPLETED，结束有效占用；支付侧校验后唯一创建模拟结算"}, "o-late": {"key": "o-late", "x": 1150, "y": 1400, "w": 460, "h": 142, "title": "迟到或额外扣款 → 退款", "body": "取消、超时终态继续保持\n按实际扣款流水补偿退款一次", "service": "PAYMENT COMPENSATION", "color": "red", "detail": "取消、超时终态继续保持；按实际扣款流水补偿退款一次"}, "o-eligible": {"key": "o-eligible", "x": 60, "y": 1692, "w": 360, "h": 140, "title": "有效支付事件建立资格", "body": "ORDER_PAID 幂等消费\n用户主动发起抽奖", "service": "ELIGIBILITY", "color": "purple", "detail": "ORDER_PAID 幂等消费；用户主动发起抽奖"}, "o-draw": {"key": "o-draw", "x": 460, "y": 1692, "w": 360, "h": 140, "title": "唯一抽奖尝试", "body": "订单号 + 活动号唯一\n固化候选奖品和预扣 token", "service": "DRAW ATTEMPT", "color": "purple", "detail": "订单号 + 活动号唯一；固化候选奖品和预扣 token"}, "o-prize": {"key": "o-prize", "x": 860, "y": 1692, "w": 360, "h": 140, "title": "奖品库存与结果落库", "body": "Lua 预扣 + DB 条件扣减\n中奖、未中奖均只保存一个结果", "service": "PRIZE INVENTORY", "color": "purple", "detail": "Lua 预扣 + DB 条件扣减；中奖、未中奖均只保存一个结果"}, "o-reward": {"key": "o-reward", "x": 1260, "y": 1692, "w": 360, "h": 140, "title": "中奖权益先待生效", "body": "订单完成后生效\n订单取消则撤销并回补库存", "service": "REWARD LIFECYCLE", "color": "purple", "detail": "订单完成后生效；订单取消则撤销并回补库存"}, "o-outbox": {"key": "o-outbox", "x": 60, "y": 2032, "w": 360, "h": 140, "title": "业务事务 + Outbox", "body": "订单、支付等变更与事件同提交\n投递失败保留事件，退避补发", "service": "RELIABLE EVENTS", "color": "teal", "detail": "订单、支付等变更与事件同提交；投递失败保留事件，退避补发"}, "o-mq": {"key": "o-mq", "x": 460, "y": 2032, "w": 360, "h": 140, "title": "RocketMQ 至少一次投递", "body": "建单 / 支付 / 取消 / 完成事件\n重复与乱序均为正常边界", "service": "EVENT DELIVERY", "color": "teal", "detail": "建单 / 支付 / 取消 / 完成事件；重复与乱序均为正常边界"}, "o-consume": {"key": "o-consume", "x": 860, "y": 2032, "w": 360, "h": 140, "title": "消费幂等与业务唯一键", "body": "消费记录与本地变更同事务\n提交成功后确认消息", "service": "IDEMPOTENT CONSUMER", "color": "teal", "detail": "消费记录与本地变更同事务；提交成功后确认消息"}, "o-reconcile": {"key": "o-reconcile", "x": 1260, "y": 2032, "w": 360, "h": 140, "title": "定时核对业务结果", "body": "房态、资金、奖品库存对账\n可修复则补偿；失败告警可重放", "service": "TASK-SERVICE", "color": "teal", "detail": "房态、资金、奖品库存对账；可修复则补偿；失败告警可重放"}}}, "02-booking": {"title": "Stayora · 下单与并发一致性", "nodes": {"b-validate": {"key": "b-validate", "x": 610, "y": 282, "w": 460, "h": 142, "title": "校验身份、参数与预订边界", "body": "用户来自 JWT；价格由服务端计算\n日期转酒店时区精确区间", "service": "VALIDATION", "color": "blue", "detail": "身份取自 JWT。按酒店时区把入住、退房日期转为精确时间，校验最少提前 30 分钟、入住日最晚 D+90 和最长 14 晚。金额使用整数分，由服务端计算并保存价格、优惠、实付及币种快照。"}, "b-request": {"key": "b-request", "x": 610, "y": 495, "w": 460, "h": 142, "title": "先登记幂等请求", "body": "唯一键：user_id + request_id\n保存摘要、状态与尝试期限", "service": "REQUEST REGISTRY", "color": "teal", "detail": "唯一键：user_id + request_id；保存摘要、状态与尝试期限"}, "b-existing": {"key": "b-existing", "x": 60, "y": 495, "w": 430, "h": 142, "title": "已有相同请求号", "body": "同参返回原结果或 202 处理中\n异参返回 409，不再次抢房", "service": "IDEMPOTENCY", "color": "blue", "detail": "同参返回原结果或 202 处理中；异参返回 409，不再次抢房"}, "b-candidate": {"key": "b-candidate", "x": 610, "y": 708, "w": 460, "h": 142, "title": "选择下一间候选物理房", "body": "一笔订单整个区间固定一间房\n先持久化 roomId 与 attempt token", "service": "CANDIDATE SELECTION", "color": "teal", "detail": "一笔订单整个区间固定一间房；先持久化 roomId 与 attempt token"}, "b-lua": {"key": "b-lua", "x": 610, "y": 921, "w": 460, "h": 142, "title": "Redis Lua：全片段校验后预占", "body": "对每个酒店日期分片检查重叠\n全部无冲突才写入，按 token 幂等", "service": "ATOMIC RESERVATION", "color": "teal", "detail": "对每个酒店日期分片检查重叠；全部无冲突才写入，按 token 幂等"}, "b-conflict": {"key": "b-conflict", "x": 1190, "y": 921, "w": 430, "h": 142, "title": "明确冲突 → 更换候选", "body": "Lua 未写入：直接试下一间\n全部候选明确不可用才判无房", "service": "RETRY NEXT ROOM", "color": "orange", "detail": "Lua 未写入：直接试下一间；全部候选明确不可用才判无房"}, "b-db": {"key": "b-db", "x": 610, "y": 1134, "w": 460, "h": 169, "title": "MySQL RC 短事务复查", "body": "锁请求记录，再锁房间保护行\n校验房间启用、token 与时间\n当前读检查正式占用是否重叠", "service": "DATABASE GUARD", "color": "teal", "detail": "锁请求记录，再锁房间保护行；校验房间启用、token 与时间；当前读检查正式占用是否重叠"}, "b-dbconflict": {"key": "b-dbconflict", "x": 1190, "y": 1134, "w": 430, "h": 169, "title": "DB 检测到已有占用", "body": "精确释放当前候选 token\n继续尝试同房型的其他房间\n不得把一个房型的一间冲突当无房", "service": "PERSISTED OVERLAP", "color": "orange", "detail": "精确释放当前候选 token；继续尝试同房型的其他房间；不得把一个房型的一间冲突当无房"}, "b-commit": {"key": "b-commit", "x": 610, "y": 1374, "w": 460, "h": 169, "title": "同事务持久化正式预订", "body": "待支付订单 + 有效占用 + 锁券\n幂等请求结果 + Outbox 事件\n整个事务成功后才形成正式订单", "service": "ATOMIC COMMIT", "color": "teal", "detail": "待支付订单 + 有效占用 + 锁券；幂等请求结果 + Outbox 事件；整个事务成功后才形成正式订单"}, "b-rollback": {"key": "b-rollback", "x": 60, "y": 1374, "w": 430, "h": 169, "title": "明确回滚", "body": "将请求登记为失败\n按 token 精确释放预占\n不得误删其他尝试或订单占用", "service": "DEFINITE FAILURE", "color": "orange", "detail": "将请求登记为失败；按 token 精确释放预占；不得误删其他尝试或订单占用"}, "b-unknown": {"key": "b-unknown", "x": 1190, "y": 1374, "w": 430, "h": 169, "title": "提交或预占结果未知", "body": "查原请求、订单或 token\n保持可查询的处理中状态\n由所有者巡检确认后补写或释放", "service": "UNCERTAIN RESULT", "color": "red", "detail": "查原请求、订单或 token；保持可查询的处理中状态；由所有者巡检确认后补写或释放"}, "b-created": {"key": "b-created", "x": 610, "y": 1628, "w": 460, "h": 142, "title": "返回唯一订单与支付期限", "body": "新建 201；成功重放 200\n支付期限自正式建单起另算 30 分钟", "service": "CREATED", "color": "blue", "detail": "新建 201；成功重放 200；支付期限自正式建单起另算 30 分钟"}}}, "03-lifecycle": {"title": "Stayora · 订单状态与资金流转", "nodes": {"s-pending": {"key": "s-pending", "x": 610, "y": 295, "w": 460, "h": 142, "title": "PENDING_PAYMENT · 待支付", "body": "正式建单后 30 分钟到期\n取消、支付与关单按订单状态串行", "service": "ORDER STATE", "color": "blue", "detail": "正式建单后 30 分钟到期；取消、支付与关单按订单状态串行"}, "s-timeout": {"key": "s-timeout", "x": 1180, "y": 295, "w": 430, "h": 142, "title": "CLOSED_TIMEOUT · 超时关闭", "body": "到期扫描 / 延迟消息触发\n释放 DB 占用、券及后续 Redis 占用", "service": "TERMINAL STATE", "color": "orange", "detail": "到期扫描 / 延迟消息触发；释放 DB 占用、券及后续 Redis 占用"}, "s-cancel": {"key": "s-cancel", "x": 60, "y": 650, "w": 430, "h": 169, "title": "CANCELLED · 已取消", "body": "未支付时用户可取消\n已支付仅计划入住前可自助取消\n返券或过期、关闭支付单与释放房态", "service": "TERMINAL STATE", "color": "orange", "detail": "未支付时用户可取消；已支付仅计划入住前可自助取消；返券或过期、关闭支付单与释放房态"}, "s-paid": {"key": "s-paid", "x": 610, "y": 650, "w": 460, "h": 169, "title": "PAID · 已支付", "body": "仅接纳一条未到期有效扣款\n同事务保存凭据并核销优惠券\n付款后不立即结算", "service": "ORDER STATE", "color": "blue", "detail": "仅接纳一条未到期有效扣款；同事务保存凭据并核销优惠券；付款后不立即结算"}, "s-late": {"key": "s-late", "x": 1180, "y": 650, "w": 430, "h": 169, "title": "终态收到真实扣款", "body": "取消 / 超时后确认迟到扣款\n保持订单终态，登记退款指令\n额外异常扣款按原流水处理", "service": "LATE / EXTRA CHARGE", "color": "red", "detail": "取消 / 超时后确认迟到扣款；保持订单终态，登记退款指令；额外异常扣款按原流水处理"}, "s-refund": {"key": "s-refund", "x": 60, "y": 1020, "w": 430, "h": 169, "title": "退款处理", "body": "已有有效扣款才全额退款\n稳定退款号关联原扣款流水\n回调丢失时主动查询，保证一次退款", "service": "REFUND", "color": "orange", "detail": "已有有效扣款才全额退款；稳定退款号关联原扣款流水；回调丢失时主动查询，保证一次退款"}, "s-complete": {"key": "s-complete", "x": 610, "y": 1020, "w": 460, "h": 169, "title": "COMPLETED · 已完成", "body": "到 check_out_at 后运营确认离店\n撤销有效占用、记录完成事件\n没有独立的“入住登记”状态", "service": "TERMINAL STATE", "color": "teal", "detail": "到 check_out_at 后运营确认离店；撤销有效占用、记录完成事件；没有独立的“入住登记”状态"}, "s-compensate": {"key": "s-compensate", "x": 1180, "y": 1020, "w": 430, "h": 169, "title": "补偿退款", "body": "每条真实扣款独立核实\n相同流水重放不会重复退款\n已完成订单额外扣款由对账处理", "service": "COMPENSATION", "color": "red", "detail": "每条真实扣款独立核实；相同流水重放不会重复退款；已完成订单额外扣款由对账处理"}, "s-settle": {"key": "s-settle", "x": 610, "y": 1330, "w": 460, "h": 142, "title": "唯一模拟结算", "body": "校验完成、有效收款与退款状态\n按订单号唯一创建结算记录", "service": "SIMULATED SETTLEMENT", "color": "teal", "detail": "校验完成、有效收款与退款状态；按订单号唯一创建结算记录"}}}, "04-marketing-recovery": {"title": "Stayora · 营销联动与后台补偿", "nodes": {"m-eligible": {"key": "m-eligible", "x": 60, "y": 295, "w": 460, "h": 142, "title": "有效支付事件建立抽奖资格", "body": "消费者检查订单版本与终态\n已取消的订单不会因旧支付恢复资格", "service": "ORDER_PAID", "color": "purple", "detail": "消费者检查订单版本与终态；已取消的订单不会因旧支付恢复资格"}, "m-attempt": {"key": "m-attempt", "x": 610, "y": 295, "w": 460, "h": 142, "title": "先登记唯一抽奖尝试", "body": "唯一键：order_no + activity_id\n固化候选奖品与预扣 token", "service": "DRAW REQUEST", "color": "purple", "detail": "唯一键：order_no + activity_id；固化候选奖品与预扣 token"}, "m-stock": {"key": "m-stock", "x": 1160, "y": 295, "w": 460, "h": 142, "title": "预扣与库存落库", "body": "Redis Lua 预扣 + DB 条件扣减\n同事务提交库存和抽奖结果", "service": "PRIZE INVENTORY", "color": "purple", "detail": "Redis Lua 预扣 + DB 条件扣减；同事务提交库存和抽奖结果"}, "m-result": {"key": "m-result", "x": 1160, "y": 540, "w": 460, "h": 142, "title": "保存唯一抽奖结果", "body": "中奖与未中奖均持久化为终态\n重复提交返回同一次结果", "service": "DURABLE RESULT", "color": "purple", "detail": "中奖与未中奖均持久化为终态；重复提交返回同一次结果"}, "m-pending": {"key": "m-pending", "x": 610, "y": 540, "w": 460, "h": 142, "title": "中奖：权益待生效", "body": "与所属订单的状态联动\n取消与完成处理按营销订单串行", "service": "PENDING REWARD", "color": "purple", "detail": "与所属订单的状态联动；取消与完成处理按营销订单串行"}, "m-no-win": {"key": "m-no-win", "x": 60, "y": 540, "w": 460, "h": 142, "title": "未中奖：保存最终结果", "body": "相同订单和活动不会再次抽取\n依赖恢复也不会更换候选奖品", "service": "NO WIN", "color": "plain", "detail": "相同订单和活动不会再次抽取；依赖恢复也不会更换候选奖品"}, "m-active": {"key": "m-active", "x": 350, "y": 790, "w": 460, "h": 142, "title": "完成订单 → 权益生效", "body": "ORDER_COMPLETED 幂等推进\n相同事件不会重复发奖", "service": "ACTIVATE", "color": "teal", "detail": "ORDER_COMPLETED 幂等推进；相同事件不会重复发奖"}, "m-revoke": {"key": "m-revoke", "x": 900, "y": 790, "w": 460, "h": 142, "title": "取消订单 → 撤销待生效权益", "body": "记录库存回补事件\n权益最终不可用，库存收敛一致", "service": "REVOKE", "color": "orange", "detail": "记录库存回补事件；权益最终不可用，库存收敛一致"}, "r-outbox": {"key": "r-outbox", "x": 60, "y": 1155, "w": 360, "h": 142, "title": "本地事务写 Outbox", "body": "事件与业务一起提交\n租约领取，原事件 ID 退避重发", "service": "PRODUCER", "color": "teal", "detail": "事件与业务一起提交；租约领取，原事件 ID 退避重发"}, "r-mq": {"key": "r-mq", "x": 460, "y": 1155, "w": 360, "h": 142, "title": "RocketMQ 投递", "body": "允许重复、乱序、延迟\n发送成功不等于业务已生效", "service": "BROKER", "color": "teal", "detail": "允许重复、乱序、延迟；发送成功不等于业务已生效"}, "r-inbox": {"key": "r-inbox", "x": 860, "y": 1155, "w": 360, "h": 142, "title": "消费者幂等处理", "body": "消费记录 + 本地变更同事务\n外部退款另交幂等执行器", "service": "CONSUMER", "color": "teal", "detail": "消费记录 + 本地变更同事务；外部退款另交幂等执行器"}, "r-task": {"key": "r-task", "x": 1260, "y": 1155, "w": 360, "h": 142, "title": "核验预期业务结果", "body": "巡检缺失或不一致结果\n补偿、告警、原事件人工重放", "service": "TASK-SERVICE", "color": "teal", "detail": "巡检缺失或不一致结果；补偿、告警、原事件人工重放"}, "r-rooms": {"key": "r-rooms", "x": 60, "y": 1440, "w": 360, "h": 175, "title": "房态与请求对账", "body": "失败残片：确认后释放\n有效占用缺失：补写或受控重建\n不凭尝试超时删除有效订单", "service": "ROOMS", "color": "blue", "detail": "失败残片：确认后释放；有效占用缺失：补写或受控重建；不凭尝试超时删除有效订单"}, "r-funds": {"key": "r-funds", "x": 460, "y": 1440, "w": 360, "h": 175, "title": "订单与资金对账", "body": "核对订单、支付、机构流水\n迟到 / 额外扣款：补偿退款\n已完成未结算：核实后补齐", "service": "FUNDS", "color": "blue", "detail": "核对订单、支付、机构流水；迟到 / 额外扣款：补偿退款；已完成未结算：核实后补齐"}, "r-marketing": {"key": "r-marketing", "x": 860, "y": 1440, "w": 360, "h": 175, "title": "营销与库存对账", "body": "核对资格、结果与库存账本\n补发缺失效果、回补取消奖品\n锁定券跟随订单处理", "service": "MARKETING", "color": "blue", "detail": "核对资格、结果与库存账本；补发缺失效果、回补取消奖品；锁定券跟随订单处理"}, "r-archive": {"key": "r-archive", "x": 1260, "y": 1440, "w": 360, "h": 175, "title": "历史归档与回查", "body": "终态且退款 / 结算处理终结\n无待补偿、区间已结束\n归档后仍处理迟到扣款", "service": "ARCHIVE", "color": "blue", "detail": "终态且退款 / 结算处理终结；无待补偿、区间已结束；归档后仍处理迟到扣款"}}}};
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const canvas = document.getElementById('canvas');
+const shell = document.querySelector('.shell');
+let active = tabs[0].dataset.tab;
+let zoom = 1;
+function currentPanel(){ return document.getElementById(active); }
+function applyZoom(value){
+  zoom = Math.max(0.25, Math.min(2, value));
+  currentPanel().style.setProperty('--diagram-width', (1680 * zoom) + 'px');
+  document.getElementById('zoom-value').textContent = Math.round(zoom*100) + '%';
+}
+function fit(){ applyZoom((canvas.clientWidth - 48)/1680); }
+function clearDetails(){
+  document.querySelectorAll('.node.selected').forEach(n=>n.classList.remove('selected'));
+  document.getElementById('detail-service').textContent='CURRENT VIEW';
+  document.getElementById('detail-title').textContent=figures[active].title;
+  document.getElementById('detail-body').textContent='点击节点查看相应业务规则，使用顶部按钮放大或展开图纸。';
+}
+function selectTab(key){
+  active=key;
+  tabs.forEach(tab=>{
+    const selected=tab.dataset.tab===key;
+    tab.setAttribute('aria-selected', String(selected));
+    document.getElementById(tab.dataset.tab).hidden=!selected;
+  });
+  canvas.scrollTop=0; canvas.scrollLeft=0;
+  clearDetails(); fit();
+}
+tabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectTab(tab.dataset.tab));
+  tab.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();
+      const next=(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      tabs[next].focus();selectTab(tabs[next].dataset.tab);
+    }
+  });
+});
+function showNode(target){
+  const node=target.closest('.node'); if(!node)return;
+  const info=figures[active].nodes[node.dataset.key]; if(!info)return;
+  document.querySelectorAll('.node.selected').forEach(n=>n.classList.remove('selected'));
+  node.classList.add('selected');
+  document.getElementById('detail-service').textContent=info.service||'BUSINESS RULE';
+  document.getElementById('detail-title').textContent=info.title;
+  document.getElementById('detail-body').textContent=info.detail;
+}
+canvas.addEventListener('click',event=>showNode(event.target));
+canvas.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){
+    if(event.target.closest('.node')){event.preventDefault();showNode(event.target);}
+  }
+});
+document.getElementById('zoom-out').addEventListener('click',()=>applyZoom(zoom-0.15));
+document.getElementById('zoom-in').addEventListener('click',()=>applyZoom(zoom+0.15));
+document.getElementById('fit').addEventListener('click',fit);
+document.getElementById('focus').addEventListener('click',()=>{
+  const expanded=shell.classList.toggle('focused');
+  document.getElementById('focus').setAttribute('aria-pressed',String(expanded));
+  document.getElementById('focus').textContent=expanded?'显示规则说明':'展开图纸';
+  requestAnimationFrame(fit);
+});
+document.getElementById('save-svg').addEventListener('click',()=>{
+  const copy=currentPanel().querySelector('svg').cloneNode(true);
+  copy.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));
+  const data='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(copy);
+  const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=active+'.svg';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+window.addEventListener('resize',fit);
+selectTab(active);
+</script>
+</body>
+</html>

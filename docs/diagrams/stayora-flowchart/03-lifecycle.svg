@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1690" viewBox="0 0 1680 1690" role="img" aria-labelledby="03-lifecycle-title 03-lifecycle-desc">
+<title id="03-lifecycle-title">Stayora · 订单状态与资金流转</title>
+<desc id="03-lifecycle-desc">订单、扣款、退款与结算分别持久化；订单终态不会被迟到支付重新打开。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="1690" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 订单状态与资金流转</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">订单、扣款、退款与结算分别持久化；订单终态不会被迟到支付重新打开</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="1330" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">状态迁移、有效条件与逆向处理</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service · pay-service</text>
+<path d="M 840,437 L 840,650" fill="none" stroke="#3b68b1" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,650.00 845.00,639.00 835.00,639.00" fill="#3b68b1"/>
+<path d="M 1070,366 L 1180,366" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1180.00,366.00 1169.00,361.00 1169.00,371.00" fill="#b97520"/>
+<path d="M 610,366 L 275,366 L 275,650" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="275.00,650.00 280.00,639.00 270.00,639.00" fill="#b97520"/>
+<path d="M 610,735 L 490,735" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,735.00 501.00,740.00 501.00,730.00" fill="#b97520"/>
+<path d="M 275,819 L 275,1020" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="275.00,1020.00 280.00,1009.00 270.00,1009.00" fill="#b97520"/>
+<path d="M 840,819 L 840,1020" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1020.00 845.00,1009.00 835.00,1009.00" fill="#168775"/>
+<path d="M 840,1189 L 840,1330" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="840.00,1330.00 845.00,1319.00 835.00,1319.00" fill="#168775"/>
+<path d="M 1395,437 L 1395,650" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1395.00,650.00 1400.00,639.00 1390.00,639.00" fill="#bb5c4e"/>
+<path d="M 1395,819 L 1395,1020" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/><polygon points="1395.00,1020.00 1400.00,1009.00 1390.00,1009.00" fill="#bb5c4e"/>
+<g class="node" data-key="s-pending" role="button" tabindex="0" aria-label="PENDING_PAYMENT · 待支付"><title>正式建单后 30 分钟到期；取消、支付与关单按订单状态串行</title>
+<rect class="node-box" x="610" y="295" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="313" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ORDER STATE</text>
+<text x="630" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">PENDING_PAYMENT · 待支付</text>
+<text x="630" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">正式建单后 30 分钟到期</text>
+<text x="630" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消、支付与关单按订单状态串行</text>
+</g>
+<g class="node" data-key="s-timeout" role="button" tabindex="0" aria-label="CLOSED_TIMEOUT · 超时关闭"><title>到期扫描 / 延迟消息触发；释放 DB 占用、券及后续 Redis 占用</title>
+<rect class="node-box" x="1180" y="295" width="430" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1198" y="313" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1212" y="321" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">TERMINAL STATE</text>
+<text x="1200" y="357" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">CLOSED_TIMEOUT · 超时关闭</text>
+<text x="1200" y="389" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">到期扫描 / 延迟消息触发</text>
+<text x="1200" y="416" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">释放 DB 占用、券及后续 Redis 占用</text>
+</g>
+<g class="node" data-key="s-cancel" role="button" tabindex="0" aria-label="CANCELLED · 已取消"><title>未支付时用户可取消；已支付仅计划入住前可自助取消；返券或过期、关闭支付单与释放房态</title>
+<rect class="node-box" x="60" y="650" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="668" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">TERMINAL STATE</text>
+<text x="80" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">CANCELLED · 已取消</text>
+<text x="80" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">未支付时用户可取消</text>
+<text x="80" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已支付仅计划入住前可自助取消</text>
+<text x="80" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">返券或过期、关闭支付单与释放房态</text>
+</g>
+<g class="node" data-key="s-paid" role="button" tabindex="0" aria-label="PAID · 已支付"><title>仅接纳一条未到期有效扣款；同事务保存凭据并核销优惠券；付款后不立即结算</title>
+<rect class="node-box" x="610" y="650" width="460" height="169" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="668" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">ORDER STATE</text>
+<text x="630" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">PAID · 已支付</text>
+<text x="630" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">仅接纳一条未到期有效扣款</text>
+<text x="630" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同事务保存凭据并核销优惠券</text>
+<text x="630" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">付款后不立即结算</text>
+</g>
+<g class="node" data-key="s-late" role="button" tabindex="0" aria-label="终态收到真实扣款"><title>取消 / 超时后确认迟到扣款；保持订单终态，登记退款指令；额外异常扣款按原流水处理</title>
+<rect class="node-box" x="1180" y="650" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1198" y="668" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1212" y="676" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">LATE / EXTRA CHARGE</text>
+<text x="1200" y="712" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">终态收到真实扣款</text>
+<text x="1200" y="744" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">取消 / 超时后确认迟到扣款</text>
+<text x="1200" y="771" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保持订单终态，登记退款指令</text>
+<text x="1200" y="798" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">额外异常扣款按原流水处理</text>
+</g>
+<g class="node" data-key="s-refund" role="button" tabindex="0" aria-label="退款处理"><title>已有有效扣款才全额退款；稳定退款号关联原扣款流水；回调丢失时主动查询，保证一次退款</title>
+<rect class="node-box" x="60" y="1020" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="1038" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">REFUND</text>
+<text x="80" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">退款处理</text>
+<text x="80" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已有有效扣款才全额退款</text>
+<text x="80" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">稳定退款号关联原扣款流水</text>
+<text x="80" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">回调丢失时主动查询，保证一次退款</text>
+</g>
+<g class="node" data-key="s-complete" role="button" tabindex="0" aria-label="COMPLETED · 已完成"><title>到 check_out_at 后运营确认离店；撤销有效占用、记录完成事件；没有独立的“入住登记”状态</title>
+<rect class="node-box" x="610" y="1020" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1038" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#168775">TERMINAL STATE</text>
+<text x="630" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#168775">COMPLETED · 已完成</text>
+<text x="630" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">到 check_out_at 后运营确认离店</text>
+<text x="630" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">撤销有效占用、记录完成事件</text>
+<text x="630" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">没有独立的“入住登记”状态</text>
+</g>
+<g class="node" data-key="s-compensate" role="button" tabindex="0" aria-label="补偿退款"><title>每条真实扣款独立核实；相同流水重放不会重复退款；已完成订单额外扣款由对账处理</title>
+<rect class="node-box" x="1180" y="1020" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1198" y="1038" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1212" y="1046" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">COMPENSATION</text>
+<text x="1200" y="1082" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">补偿退款</text>
+<text x="1200" y="1114" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">每条真实扣款独立核实</text>
+<text x="1200" y="1141" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">相同流水重放不会重复退款</text>
+<text x="1200" y="1168" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">已完成订单额外扣款由对账处理</text>
+</g>
+<g class="node" data-key="s-settle" role="button" tabindex="0" aria-label="唯一模拟结算"><title>校验完成、有效收款与退款状态；按订单号唯一创建结算记录</title>
+<rect class="node-box" x="610" y="1330" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1348" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1356" font-size="13" font-weight="600" text-anchor="start" fill="#168775">SIMULATED SETTLEMENT</text>
+<text x="630" y="1392" font-size="23" font-weight="600" text-anchor="start" fill="#168775">唯一模拟结算</text>
+<text x="630" y="1424" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">校验完成、有效收款与退款状态</text>
+<text x="630" y="1451" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">按订单号唯一创建结算记录</text>
+</g>
+<text x="840" y="545" font-size="17" font-weight="400" text-anchor="middle" fill="#3b68b1" class="edge-label">未到期收到有效支付事实</text>
+<text x="1125" y="348" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">到期</text>
+<text x="432" y="353" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">未支付，用户取消</text>
+<text x="550" y="720" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">入住前取消</text>
+<text x="275" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">若已发生有效扣款</text>
+<text x="840" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">到退房时间 + 运营确认</text>
+<text x="840" y="1259" font-size="17" font-weight="400" text-anchor="middle" fill="#168775" class="edge-label">ORDER_COMPLETED</text>
+<text x="1395" y="545" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">关闭后确认真实扣款</text>
+<text x="1395" y="922" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">按扣款流水补偿</text>
+<rect x="60" y="1308" width="430" height="101" rx="9" fill="#fff5e7"/>
+<text x="76" y="1335" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">没有扣款时无需退款。</text>
+<text x="76" y="1362" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">取消响应可先返回退款待处理，</text>
+<text x="76" y="1389" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">资金终态由退款结果确认。</text>
+<rect x="1180" y="1308" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="1196" y="1335" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">回调先验签与金额 / 币种。</text>
+<text x="1196" y="1362" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">重复消息返回原结果；</text>
+<text x="1196" y="1389" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">已接纳扣款不因旧消息被覆盖。</text>
+<rect x="60" y="1547" width="1560" height="47" rx="9" fill="#f2effb"/>
+<text x="76" y="1574" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">优惠券：AVAILABLE → LOCKED（建单）→ USED（支付）；取消时按原有效期返为 AVAILABLE 或转 EXPIRED，均校验所属订单。</text>
+<text x="42" y="1670" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="1670" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg>

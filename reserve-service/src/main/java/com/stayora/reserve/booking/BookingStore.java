@@ -5,17 +5,23 @@ import com.stayora.common.messaging.OrderEvent;
 import com.stayora.common.messaging.Outbox;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.SqlParameterValue;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class BookingStore {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(BookingStore.class);
     private static final long PROCESSING_MS = 30000;
     private static final long ATTEMPT_MS = 5000;
     private final JdbcTemplate jdbc;
@@ -32,6 +38,53 @@ public class BookingStore {
         this.gate = gate;
         this.paymentWindowMs = paymentWindowMs;
         this.closeDelayLevel = closeDelayLevel;
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Prepared prepare(long userId, String key, String owner, BookingInput input) {
+        // Existing requests remain queryable during maintenance, without taking its gate lock.
+        BookingState existing = find(userId, key);
+        if (existing != null) {
+            return new Prepared(existing, java.util.Collections.emptyList(), false);
+        }
+        // Keep the same gate-before-request lock order as beginAttempt/place and maintenance.
+        // READ_COMMITTED also lets a concurrent insert winner be seen after the unique-key wait.
+        gate.lockRunningNamespace();
+        BookingState state = register(userId, key, owner, input);
+        if (!owner.equals(state.ownerToken) || !state.digest.equals(input.digest()) || !state.processing()) {
+            return new Prepared(state, java.util.Collections.emptyList(), false);
+        }
+        try {
+            long timestamp = now();
+            if (!StayDates.validRange(input.startDate, input.endDate, true,
+                    Clock.fixed(Instant.ofEpochMilli(timestamp), ZoneOffset.UTC))) {
+                throw new BookingFailure(400, "INVALID_ARGUMENT");
+            }
+            if (state.startMs - timestamp < 1800000) {
+                throw new BookingFailure(400, "CHECK_IN_TOO_SOON");
+            }
+            List<Long> rooms = candidates(state);
+            if (rooms.isEmpty()) {
+                throw new BookingFailure(409, "NO_AVAILABILITY");
+            }
+            BookingState attempt = beginAttempt(state, rooms.get(0));
+            // Persist registration and the first attempt with one commit, before any Redis I/O.
+            return new Prepared(attempt == null ? state : attempt, rooms, attempt == null);
+        } catch (BookingFailure knownFailure) {
+            return new Prepared(fail(state, knownFailure), java.util.Collections.emptyList(), false);
+        }
+    }
+
+    static final class Prepared {
+        final BookingState state;
+        final List<Long> rooms;
+        final boolean uncertain;
+
+        Prepared(BookingState state, List<Long> rooms, boolean uncertain) {
+            this.state = state;
+            this.rooms = rooms;
+            this.uncertain = uncertain;
+        }
     }
 
     @Transactional
@@ -55,11 +108,22 @@ public class BookingStore {
                 Long.class, state.typeId, state.hotelId).isEmpty()) {
             throw new BookingFailure(404, "ROOM_TYPE_NOT_FOUND");
         }
-        List<Long> rooms = jdbc.queryForList(
-                "SELECT id FROM room_directory WHERE room_type_id=? AND hotel_id=? AND enabled=TRUE ORDER BY id LIMIT 101",
-                Long.class, state.typeId, state.hotelId);
-        if (rooms.size() > 100) {
+        // Snapshot filtering avoids registering Redis attempts for rooms already occupied in MySQL.
+        // A concurrent booking can still win after this read; place() retains the guard lock and current read.
+        List<long[]> rows = jdbc.query("SELECT r.id,EXISTS(SELECT 1 FROM room_occupancy o "
+                        + "WHERE o.room_id=r.id AND o.active=TRUE AND o.start_ms<? AND o.end_ms>?) "
+                        + "FROM room_directory r WHERE r.room_type_id=? AND r.hotel_id=? AND r.enabled=TRUE "
+                        + "ORDER BY r.id LIMIT 101",
+                (row, index) -> new long[]{row.getLong(1), row.getBoolean(2) ? 1 : 0},
+                state.endMs, state.startMs, state.typeId, state.hotelId);
+        if (rows.size() > 100) {
             throw new BookingFailure(503, "DEPENDENCY_UNAVAILABLE");
+        }
+        List<Long> rooms = new ArrayList<>();
+        for (long[] row : rows) {
+            if (row[1] == 0) {
+                rooms.add(row[0]);
+            }
         }
         return rooms;
     }
@@ -74,6 +138,10 @@ public class BookingStore {
         long timestamp = now();
         if (!sameActiveAttempt(expected, current) || timestamp >= current.processingDeadline
                 || (current.attemptToken != null && timestamp >= current.attemptDeadline)) {
+            LOG.warn("Booking attempt not started requestRow={} status={} ownerMatches={} attemptMatches={} processingRemainingMs={} attemptRemainingMs={}",
+                    current.id, current.status, current.ownerToken.equals(expected.ownerToken),
+                    java.util.Objects.equals(current.attemptToken, expected.attemptToken),
+                    current.processingDeadline - timestamp, current.attemptToken == null ? null : current.attemptDeadline - timestamp);
             return null;
         }
         jdbc.update("UPDATE booking_request SET room_id=?,attempt_token=?,attempt_deadline_ms=?,attempt_namespace=? WHERE id=?",
@@ -86,13 +154,16 @@ public class BookingStore {
     public BookingState clearAttempt(BookingState expected) {
         BookingState current = locked(expected.id);
         if (!sameActiveAttempt(expected, current) || now() >= current.attemptDeadline) {
+            LOG.warn("Booking attempt not cleared requestRow={} status={} ownerMatches={} attemptMatches={}",
+                    current.id, current.status, current.ownerToken.equals(expected.ownerToken),
+                    java.util.Objects.equals(current.attemptToken, expected.attemptToken));
             return null;
         }
         jdbc.update("UPDATE booking_request SET room_id=NULL,attempt_token=NULL,attempt_deadline_ms=NULL WHERE id=?", current.id);
         return locked(current.id);
     }
 
-    @Transactional(isolation = Isolation.REPEATABLE_READ)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public boolean place(BookingState expected, BookingInput input) {
         if (!expected.attemptNamespace.equals(gate.lockRunningNamespace())) {
             throw new BookingFailure(503, "ROOM_MAINTENANCE");
@@ -102,6 +173,8 @@ public class BookingStore {
             throw new BookingFailure(409, "ATTEMPT_EXPIRED");
         }
 
+        // All occupancy writers lock this primary-key guard first. It serializes checks/inserts
+        // for one physical room; RC avoids RR next-key locks spilling into an adjacent room.
         jdbc.queryForObject("SELECT room_id FROM room_guard WHERE room_id=? FOR UPDATE", Long.class, current.roomId);
         long timestamp = now();
         if (timestamp >= current.attemptDeadline) {
@@ -150,7 +223,8 @@ public class BookingStore {
                         + "payable_amount_minor,currency,status,coupon_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'CNY','PENDING_PAYMENT',?)",
                 orderNo, current.id, current.userId, current.hotelId, current.typeId, current.roomId,
                 current.startMs, current.endMs, timestamp, timestamp + paymentWindowMs, original, discount,
-                original - discount, coupon == null ? null : coupon.id);
+                // Avoid Connector/J's exception-based parameter metadata fallback for a null coupon.
+                original - discount, new SqlParameterValue(Types.BIGINT, coupon == null ? null : coupon.id));
 
         Long orderId = jdbc.queryForObject("SELECT id FROM orders WHERE order_no=?", Long.class, orderNo);
         jdbc.update("INSERT INTO order_identity(id,order_no) VALUES(?,?)", orderId, orderNo);
@@ -163,9 +237,10 @@ public class BookingStore {
         jdbc.update("UPDATE booking_request SET status='SUCCEEDED',order_no=? WHERE id=?", orderNo, current.id);
         OrderEvent event = new OrderEvent(orderNo, current.userId, 1, current.hotelId, current.typeId,
                 current.startMs, current.endMs, null);
-        outbox.append("ORDER_CREATED", orderNo, event, 0);
-        outbox.append("ORDER_CLOSE_DUE", orderNo, event, closeDelayLevel);
-        outbox.append("ROOM_OCCUPANCY_CHANGED", orderNo, event, 0);
+        outbox.appendBatch(java.util.Arrays.asList(
+                new Outbox.NewEvent("ORDER_CREATED", orderNo, event, 0),
+                new Outbox.NewEvent("ORDER_CLOSE_DUE", orderNo, event, closeDelayLevel),
+                new Outbox.NewEvent("ROOM_OCCUPANCY_CHANGED", orderNo, event, 0)));
         return true;
     }
 

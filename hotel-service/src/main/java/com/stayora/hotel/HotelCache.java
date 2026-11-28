@@ -15,7 +15,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Semaphore;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -50,7 +50,7 @@ class HotelCache {
     private final Cache<String, ObjectNode> lastGood = Caffeine.newBuilder().maximumSize(4096)
             .expireAfterWrite(MAX_AGE_MS, TimeUnit.MILLISECONDS).build();
     private final ReentrantLock[] flights = new ReentrantLock[64];
-    private final Semaphore sourceLimit = new Semaphore(8);
+    private final SourceBulkhead sourceLimit = new SourceBulkhead(8, 16, 250);
     private final Object localChanges = new Object();
     private final Cache<String, Long> scopeVersions = Caffeine.newBuilder().maximumSize(10000).build();
     private long revisionSequence;
@@ -65,6 +65,8 @@ class HotelCache {
     private final Counter source;
     private final Counter empty;
     private final Counter stale;
+    private final Counter sourceRejected;
+    private final Counter unavailable;
     private volatile Jedis subscriber;
     private Thread listener;
 
@@ -91,6 +93,8 @@ class HotelCache {
         source = counter(metrics, "source");
         empty = counter(metrics, "empty");
         stale = counter(metrics, "stale");
+        sourceRejected = metrics.counter("stayora.hotel.cache.source.rejected");
+        unavailable = metrics.counter("stayora.hotel.cache.snapshot.unavailable");
     }
 
     ObjectNode get(String scope, String key, Supplier<?> loader) {
@@ -207,8 +211,17 @@ class HotelCache {
     }
 
     private ObjectNode load(Supplier<?> loader) {
-        if (enabled && !sourceLimit.tryAcquire()) {
-            throw new CacheBusy();
+        if (enabled) {
+            try {
+                sourceLimit.acquire();
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                sourceRejected.increment();
+                throw new CacheBusy(interrupted);
+            } catch (RejectedExecutionException busy) {
+                sourceRejected.increment();
+                throw new CacheBusy(busy);
+            }
         }
         try {
             source.increment();
@@ -269,6 +282,7 @@ class HotelCache {
             stale.increment();
             return body.deepCopy().put("stale", true);
         }
+        unavailable.increment();
         throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Hotel snapshot unavailable", failure);
     }
 
@@ -365,5 +379,7 @@ class HotelCache {
     }
 
     private static final class CacheBusy extends RuntimeException {
+        CacheBusy() { }
+        CacheBusy(Throwable cause) { super(cause); }
     }
 }

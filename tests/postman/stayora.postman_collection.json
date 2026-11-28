@@ -1,0 +1,594 @@
+{
+  "info": {
+    "_postman_id": "d16a1dc1-a99a-43de-81c6-91491020b8f4",
+    "name": "Stayora booking and cancellation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run with demo profile, configured demo password, MQ and search enabled. Set Runner delay to 500 ms. Creates and cancels a paid reservation."
+  },
+  "variable": [
+    {
+      "key": "userUrl",
+      "value": "http://127.0.0.1:18081",
+      "type": "string"
+    },
+    {
+      "key": "hotelUrl",
+      "value": "http://127.0.0.1:18082",
+      "type": "string"
+    },
+    {
+      "key": "reserveUrl",
+      "value": "http://127.0.0.1:18083",
+      "type": "string"
+    },
+    {
+      "key": "payUrl",
+      "value": "http://127.0.0.1:18084",
+      "type": "string"
+    },
+    {
+      "key": "marketingUrl",
+      "value": "http://127.0.0.1:18085",
+      "type": "string"
+    },
+    {
+      "key": "demoPassword",
+      "value": "SET_DEMO_PASSWORD",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operatorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderNo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "checkInDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "checkOutDate",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign in user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{userUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo-user-a\",\n  \"password\": \"{{demoPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in operator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{userUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo-operator\",\n  \"password\": \"{{demoPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.collectionVariables.set('operatorToken', pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Synchronize hotel catalog",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{hotelUrl}}/operator/catalog/sync",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{operatorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Build hotel search projection",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{hotelUrl}}/operator/hotels/search/rebuild",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{operatorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search nearby hotels",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{hotelUrl}}/hotels/search?lat=26.0614&lon=119.3222&radiusKm=10",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Demo hotel is returned', () => pm.expect(pm.response.json().some(h => h.id === 1)).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read room calendar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{hotelUrl}}/room-types/101/calendar?startDate={{checkInDate}}&endDate={{checkOutDate}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const shanghai = new Date(Date.now() + 8 * 3600000);",
+              "const day = new Date(Date.UTC(shanghai.getUTCFullYear(), shanghai.getUTCMonth(), shanghai.getUTCDate() + 60));",
+              "pm.collectionVariables.set('checkInDate', day.toISOString().slice(0,10));",
+              "day.setUTCDate(day.getUTCDate()+1); pm.collectionVariables.set('checkOutDate', day.toISOString().slice(0,10));",
+              "pm.collectionVariables.set('bookingKey', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Source timestamp is present', () => pm.expect(pm.response.json().asOf).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{bookingKey}}"
+          }
+        ],
+        "url": "{{reserveUrl}}/reservations",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hotelId\": 1,\n  \"roomTypeId\": 101,\n  \"checkInDate\": \"{{checkInDate}}\",\n  \"checkOutDate\": \"{{checkOutDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Reservation is created', () => pm.expect(pm.response.code).to.eql(201));",
+              "pm.collectionVariables.set('orderNo',pm.response.json().orderNo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read idempotent request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reserveUrl}}/reservation-requests/{{bookingKey}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Request resolves original order', () => pm.expect(pm.response.json().orderNo).to.eql(pm.collectionVariables.get('orderNo')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{payUrl}}/orders/{{orderNo}}/payment",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulate actual charge",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{payUrl}}/operator/simulated-payments/{{orderNo}}/charge",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{operatorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.collectionVariables.set('tradeNo',pm.response.json().tradeNo);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wait for paid reservation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reserveUrl}}/orders/{{orderNo}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "const order=pm.response.json(); const n=Number(pm.collectionVariables.get('paidPolls')||0)+1;",
+              "if(order.status!=='PAID' && n<30){pm.collectionVariables.set('paidPolls',n); pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset('paidPolls');pm.test('Payment is accepted',()=>pm.expect(order.status).to.eql('PAID'));}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draw once",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{marketingUrl}}/orders/{{orderNo}}/draw",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Draw is accepted or awaits projection', () => pm.expect(pm.response.code).to.be.oneOf([200,202,404]));",
+              "const n=Number(pm.collectionVariables.get('drawPolls')||0)+1;",
+              "if(pm.response.code===404 && n<30){pm.collectionVariables.set('drawPolls',n);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset('drawPolls');pm.test('Draw projection becomes ready',()=>pm.expect(pm.response.code).to.be.oneOf([200,202]));}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancel paid reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reserveUrl}}/orders/{{orderNo}}/cancel",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "pm.test('Reservation is cancelled',()=>pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wait for refund",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{reserveUrl}}/orders/{{orderNo}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
+              "const order=pm.response.json(); const n=Number(pm.collectionVariables.get('refundPolls')||0)+1;",
+              "if(order.refundStatus!=='REFUNDED' && n<60){pm.collectionVariables.set('refundPolls',n);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset('refundPolls');pm.test('Actual charge refunded',()=>pm.expect(order.refundStatus).to.eql('REFUNDED'));}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -15,4 +15,9 @@
 /evidence/phase5/
 /evidence/phase6/
 /evidence/phase7/
+/evidence/phase8/
 *.log
+/tests/perf/__pycache__/
+**/__pycache__/
+*.py[cod]
+/docs/diagrams/*.zip

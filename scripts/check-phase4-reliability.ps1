@@ -90,6 +90,16 @@ Wait-Phase4 { (Phase4Sql "SELECT status FROM reserve_db.orders WHERE order_no='$
 Require ((Phase4Sql "SELECT COUNT(*) FROM reserve_db.event_consumption WHERE aggregate_id='$fallback' AND consumer_name='stayora-reserve-close'") -eq '0') 'scan fallback does not rely on a delayed receipt'
 
 $null = Phase4Sql "UPDATE reserve_db.room_maintenance SET state='REBUILDING', rebuild_batch='interrupted-test' WHERE id=1"
+$replayBody = @{hotelId=1; roomTypeId=101; checkInDate=$today.AddDays(44).ToString('yyyy-MM-dd')
+    checkOutDate=$today.AddDays(45).ToString('yyyy-MM-dd')}
+$replayParams = @{Uri="$reserve/reservations"; Method='POST'; ContentType='application/json'; UseBasicParsing=$true
+    TimeoutSec=10; Headers=@{Authorization="Bearer $a"; 'Idempotency-Key'='p4-broker-offline'}
+    Body=(ConvertTo-Json -InputObject $replayBody -Compress)}
+$replayResponse = Invoke-WebRequest @replayParams
+$replayText = $replayResponse.Content
+if ($replayText -is [byte[]]) { $replayText = [Text.Encoding]::UTF8.GetString($replayText) }
+$replayOrder = $replayText | ConvertFrom-Json
+Require ($replayResponse.StatusCode -eq 200 -and $replayOrder.orderNo -eq $held.orderNo) 'existing reservation replays while new writes are fenced for rebuild'
 $pausedBody = @{hotelId=1; roomTypeId=101; checkInDate=$today.AddDays(50).ToString('yyyy-MM-dd')
     checkOutDate=$today.AddDays(51).ToString('yyyy-MM-dd')}
 $paused = @{Uri="$reserve/reservations"; Method='POST'; ContentType='application/json'; UseBasicParsing=$true

@@ -1,14 +1,12 @@
 package com.stayora.reserve.booking;
 
-import com.stayora.common.catalog.StayDates;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DeadlockLoserDataAccessException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
 import redis.clients.jedis.exceptions.JedisException;
@@ -18,51 +16,64 @@ public class BookingService {
     private static final Logger LOG = LoggerFactory.getLogger(BookingService.class);
     private final BookingStore store;
     private final BookingHold holds;
+    private final BookingPlacement placement;
+    @Value("${STAYORA_BOOKING_TIMINGS_ENABLED:false}")
+    private boolean timingsEnabled;
 
-    public BookingService(BookingStore store, BookingHold holds) {
+    public BookingService(BookingStore store, BookingHold holds, BookingPlacement placement) {
         this.store = store;
         this.holds = holds;
+        this.placement = placement;
     }
 
     Result submit(long userId, String requestId, BookingInput input) {
+        BookingTiming timing = timingsEnabled ? new BookingTiming() : null;
+        try { return submit(userId, requestId, input, timing); }
+        finally { if (timing != null) { timing.log(requestId); } }
+    }
+
+    private Result submit(long userId, String requestId, BookingInput input, BookingTiming timing) {
         input.validate(requestId);
         String owner = UUID.randomUUID().toString();
         BookingState state;
-        try {
-            state = store.register(userId, requestId, owner, input);
+        BookingStore.Prepared prepared;
+        try (BookingTiming.Part part = timing == null ? null : timing.part(0)) {
+            prepared = store.prepare(userId, requestId, owner, input);
+            state = prepared.state;
         } catch (DataAccessException | TransactionException failure) {
-            LOG.warn("Booking registration database unavailable", failure);
+            LOG.warn("Booking preparation database unavailable", failure);
             return readUncertain(userId, requestId, input, false);
         }
         if (!state.digest.equals(input.digest())) {
             throw new BookingFailure(409, "IDEMPOTENCY_KEY_REUSED");
         }
-        if (!owner.equals(state.ownerToken)) {
+        if (!owner.equals(state.ownerToken) || !state.processing()) {
             return resolve(state, false);
         }
 
         try {
-            long now = store.now();
-            if (!StayDates.validRange(input.startDate, input.endDate, true,
-                    Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC))) {
-                throw new BookingFailure(400, "INVALID_ARGUMENT");
+            if (prepared.uncertain) {
+                return readUncertain(userId, requestId, input, true);
             }
-            if (state.startMs - now < 1800000) {
-                throw new BookingFailure(400, "CHECK_IN_TOO_SOON");
-            }
-
-            for (long room : store.candidates(state)) {
-                BookingState attempt = store.beginAttempt(state, room);
+            boolean first = true;
+            for (long room : prepared.rooms) {
+                BookingState attempt = first ? state : store.beginAttempt(state, room);
+                first = false;
                 if (attempt == null) {
                     return readUncertain(userId, requestId, input, true);
                 }
                 state = attempt;
-                String held = holds.hold(state);
+                if (timing != null) { timing.attempts++; }
+                BookingPlacement.Outcome outcome;
+                try (BookingTiming.Part part = timing == null ? null : timing.part(1)) {
+                    outcome = placeWithDeadlockRetry(state, input);
+                }
+                String held = outcome.held;
                 if ("EXPIRED".equals(held)) {
                     throw new BookingFailure(409, "ATTEMPT_EXPIRED");
                 }
                 if ("HELD".equals(held)) {
-                    if (placeWithDeadlockRetry(state, input)) {
+                    if (outcome.placed) {
                         return resolve(store.find(userId, requestId), true);
                     }
                     if (!holds.release(state)) {
@@ -92,6 +103,31 @@ public class BookingService {
         }
     }
 
+    private static final class BookingTiming {
+        private final long started = System.nanoTime();
+        private final long[] nanos = new long[2];
+        private int attempts;
+
+        Part part(int stage) { return new Part(stage); }
+
+        void log(String key) {
+            long total = System.nanoTime() - started;
+            if (total < TimeUnit.MILLISECONDS.toNanos(150)) { return; }
+            LOG.info("booking_timing key={} elapsedMs={} prepareMs={} holdAndPlaceMs={} otherMs={} attempts={} timingVersion=2",
+                    key, TimeUnit.NANOSECONDS.toMillis(total), TimeUnit.NANOSECONDS.toMillis(nanos[0]),
+                    TimeUnit.NANOSECONDS.toMillis(nanos[1]),
+                    TimeUnit.NANOSECONDS.toMillis(Math.max(0, total - nanos[0] - nanos[1])), attempts);
+        }
+
+        // The measured call encloses the transaction proxy/TransactionTemplate, including commit and connection acquisition.
+        final class Part implements AutoCloseable {
+            private final int stage;
+            private final long begin = System.nanoTime();
+            Part(int stage) { this.stage = stage; }
+            @Override public void close() { nanos[stage] += System.nanoTime() - begin; }
+        }
+    }
+
     Result lookup(long userId, String key) {
         BookingState state = store.find(userId, key);
         if (state == null) {
@@ -108,12 +144,14 @@ public class BookingService {
         return order;
     }
 
-    private boolean placeWithDeadlockRetry(BookingState state, BookingInput input) {
+    private BookingPlacement.Outcome placeWithDeadlockRetry(BookingState state, BookingInput input) {
         try {
-            return store.place(state, input);
+            return placement.place(state, input);
         } catch (DeadlockLoserDataAccessException deadlock) {
             LOG.info("Retrying rolled-back booking transaction requestRow={}", state.id);
-            return store.place(state, input);
+            // The placement proxy has rolled back before retry. Redis recognizes the same
+            // durable attempt token; a replay cannot create an additional occupancy.
+            return placement.place(state, input);
         }
     }
 

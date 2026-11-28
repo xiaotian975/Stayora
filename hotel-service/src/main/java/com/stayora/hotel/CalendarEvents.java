@@ -7,7 +7,10 @@ import com.stayora.common.messaging.EventEnvelope;
 import com.stayora.common.messaging.EventHandler;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -28,6 +31,20 @@ class CalendarEvents implements EventHandler {
     @Override
     public String tags() {
         return "ROOM_OCCUPANCY_CHANGED || ROOM_RELEASED || HOTEL_SEARCH_CHANGED || HOTEL_CATALOG_CHANGED";
+    }
+
+    @Override
+    public Comparator<EventEnvelope> batchOrder() {
+        // Revision increments and invalidations commute. Match the composite primary-key order
+        // across consumer transactions, without changing ordering for payment/order handlers.
+        Map<EventEnvelope, JsonNode> bodies = new IdentityHashMap<>();
+        java.util.function.Function<EventEnvelope, JsonNode> body = event -> bodies.computeIfAbsent(event, value -> {
+            try { return json.readTree(value.payload); }
+            catch (JsonProcessingException invalid) { throw new IllegalArgumentException("Invalid calendar event", invalid); }
+        });
+        return Comparator.comparingLong((EventEnvelope event) -> body.apply(event).path("hotelId").asLong())
+                .thenComparingLong(event -> event.type.startsWith("HOTEL_") ? 0 : body.apply(event).path("roomTypeId").asLong())
+                .thenComparing(event -> event.eventId);
     }
 
     @Override

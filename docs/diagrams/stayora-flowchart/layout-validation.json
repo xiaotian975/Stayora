@@ -1,0 +1,32 @@
+{
+  "figures": [
+    {
+      "id": "01-overview",
+      "height": 2530,
+      "nodes": 23,
+      "edges": 21,
+      "text_fits": true
+    },
+    {
+      "id": "02-booking",
+      "height": 1910,
+      "nodes": 12,
+      "edges": 13,
+      "text_fits": true
+    },
+    {
+      "id": "03-lifecycle",
+      "height": 1690,
+      "nodes": 9,
+      "edges": 9,
+      "text_fits": true
+    },
+    {
+      "id": "04-marketing-recovery",
+      "height": 1940,
+      "nodes": 16,
+      "edges": 14,
+      "text_fits": true
+    }
+  ]
+}

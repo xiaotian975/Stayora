@@ -98,7 +98,7 @@
 | 定义重叠与布局 | 同一房间的区间以 `oldStart < newEnd && oldEnd > newStart` 判重。按酒店当地日期切片，跳过零长度片段，每片 Redis ZSet 的 score 为片段起点毫秒，member 含占用 token 与片段终点。使用 `booking:{hotelId:roomTypeId}:room:roomId:YYYYMMDD` 形式的键，花括号内为同一 hash tag。Java 侧准备所有与此命令相关的 KEYS，每次 Lua 检查一个物理房间的所有片段。 | JUnit 参数化覆盖相交、包含、起点相同、贴边、跨午夜、跨月及跨年。随机区间对照 Java 参考函数与 Lua 结果；边界等于允许、重叠 1 毫秒拒绝。 |
 | 落地 Lua 预占与释放 | 先验证参数、键类型和 token，再对每个日期扫描起点严格早于本次片段结束的候选，检查候选终点是否超过本次片段起点。全部通过后再写全部片段。token 重放返回同一次预占结果，释放按 token 做精确 `ZREM`，留截止时间前有效的防重建标记。按 Redis 时间校验尝试截止时刻。ZSet 不整键设置短 TTL，已结束片段按日期清理。约束每次脚本天数、候选房间尝试数和执行耗时，记录 Lua 耗时。 | 有较早起点的长区间不会漏判。重复执行同一 token 只产生一份占用。模拟预占竞争与迟到执行，释放旧 token 不会删除新占用，过截止时间的脚本不会重建；运行时异常由阶段 4 补偿清理残片。 |
 | 先登记幂等请求，再预占 | `booking_request` 加 `UNIQUE(user_id,request_id)`，保存请求摘要、attempt token、候选房间与区间、截止时间、订单号和结果。预占尝试的准入与提交校验使用独立的短期限，初始设为 5 秒，按集成测试与压测数据调整。该期限只限制尝试，已写入的 Redis 占用片段按持久化结果处理。订单支付期限从正式建单起另算 30 分钟。每次尝试具体房间前持久化房间和 token；Redis 明确冲突且未写入时可试下一间。Redis 预占成功但 MySQL 当前读发现已有重叠时，先精确释放该候选 token，再尝试下一间。所有候选均被有效预占或正式订单占用时返回 `NO_AVAILABILITY`；只要仍有结果未明的尝试或未能完成检查的候选，按处理中或依赖异常处理。网络超时查原 token。 | 相同用户和请求号并发提交 50 次，只有一个执行者、最多一个订单；参数不同返回 409。幂等键来自客户端，按 JWT 用户主体隔离，摘要包含酒店、房型、日期和优惠券号。同一请求已成功时返回原订单号，处理中返回 202 并可查；不同用户携带同一个键互不影响。处理中请求在依赖恢复后能查到成功或失败终态；已超时中止的同键重放返回原失败结果，新的一次预订使用新键。 |
-| 提交订单与锁券 | Lua 成功后打开 MySQL RR 短事务。先锁并校验请求记录的 token、状态和截止时间，再按主键锁物理房间保护行，复查该房间仍启用和本次尝试仍有效。用正式建单时的数据库时间再次校验最少提前 30 分钟，避免排队期间越过截止线，再用当前读检查 `room_occupancy` 的重叠占用。随后同事务写订单、占用、用户券条件更新和请求结果，后续阶段把订单创建、房态变化的 Outbox 事件一并写入。锁券检查归属、有效期、适用房型及状态。阶段 2 随用户券迁移追加可用券和过期券种子，阶段 5 再接营销端发券。房间保护行由目录同步预先建立。 | 单房间、同区间发送 100 个不同幂等键，数据库恰好 1 笔成功，其余为正常无房拒绝；双房型同场景恰好 2 笔。两个不重叠区间均能成功。Redis 暂时删除已有有效占用后再下单，最终提交仍拒绝该房间的重叠。若同房型还有空房，释放失败候选的预占后能改订另一间。 |
+| 提交订单与锁券 | Lua 成功后打开 MySQL RC 短事务（阶段 8 实测修订：保留物理房间保护行锁，避免 RR 范围锁跨房间竞争）。先锁并校验请求记录的 token、状态和截止时间，再按主键锁物理房间保护行，复查该房间仍启用和本次尝试仍有效。用正式建单时的数据库时间再次校验最少提前 30 分钟，避免排队期间越过截止线，再用当前读检查 `room_occupancy` 的重叠占用。随后同事务写订单、占用、用户券条件更新和请求结果，后续阶段把订单创建、房态变化的 Outbox 事件一并写入。锁券检查归属、有效期、适用房型及状态。阶段 2 随用户券迁移追加可用券和过期券种子，阶段 5 再接营销端发券。房间保护行由目录同步预先建立。 | 单房间、同区间发送 100 个不同幂等键，数据库恰好 1 笔成功，其余为正常无房拒绝；双房型同场景恰好 2 笔。两个不重叠区间均能成功。Redis 暂时删除已有有效占用后再下单，最终提交仍拒绝该房间的重叠。若同房型还有空房，释放失败候选的预占后能改订另一间。 |
 | 确定失败补偿 | MySQL 明确回滚后把请求登记为失败，再按 token 精确释放。数据库提交结果未知时查询请求和订单，无法确认则交给巡检。Redis 中的片段在 5 秒截止后仍参与冲突判定。巡检与订单事务先争用同一请求行：已成功且订单仍占用的 token 继续保留，必要时补写缺失片段；确认为失败，或以条件更新将超时请求从 PROCESSING 转 ABORTED 后，才释放该 token。已经取消或完结的订单由正常释放与对账处理。 | 验证 Redis 写入后事务回滚、提交后响应丢失、关单重复释放及超时巡检与提交竞态。不存在成功订单的占用被误删或同一券被两笔订单锁定。已建单后超过预占截止时间，房间仍受订单占用保护。 |
 
 建议索引：`orders(order_no)` 唯一、`orders(user_id,created_at,id)`、`orders(hotel_id,room_type_id,checkin_at)`、`orders(status,expires_at,id)`；`room_occupancy(room_id,active,start_at,end_at)`；`user_coupon(coupon_code)` 唯一。取消、关单、完结释放时，同事务将对应数据库占用标为无效。所有改变有效占用的路径都先获取对应房间保护行再修改占用。首次下单依次锁请求、房间、券；订单状态迁移依次锁订单、房间（涉及释放时）、券。事务内避免跨服务调用。明确可恢复的短事务死锁按原请求号和 token 在服务内至多重试一次，提交不明时先查请求结果。对热点查询与对账分页保存 `EXPLAIN`，用测试数据校验扫描行数。
@@ -263,7 +263,7 @@ WHERE a.active = 1 AND b.active = 1;
 | JWT 登录、普通用户和运营权限 | 阶段 1 | Postman 越权及过期鉴权用例 |
 | 多酒店、多房型、14:00/12:00、半开区间、物理房预订 | 第 1.3 节、阶段 1、2 | 种子数量、日历边界和区间测试、P02 |
 | ZSet 日期切片、Lua、请求幂等、避免超订 | 阶段 2、4 | P02、F01–F03、有效占用互联查询 |
-| InnoDB、RR、索引、事务、冷热归档 | 阶段 2、7 | 迁移、EXPLAIN、归档前后验证 |
+| InnoDB、RR/RC、索引、事务、冷热归档 | 阶段 2、7 | 迁移、EXPLAIN、归档前后验证 |
 | 状态机、回调去重、主动取消与自动释放 | 阶段 3、4 | 状态机回归、F04、F06 |
 | 担保时序、支付退款流水、资金对账 | 阶段 3、4 | 结算记录、F06、F07、F10 |
 | 本地消息表、RocketMQ 延时、消费幂等和补偿告警 | 阶段 4 | F04、F05、巡检结果及可重放记录 |
@@ -279,6 +279,6 @@ WHERE a.active = 1 AND b.active = 1;
 ## 5. 实现参考
 
 - Spring Boot 的 Java 要求与 Spring Cloud Alibaba 组件版本表。[Spring Boot 2.6.13](https://docs.spring.io/spring-boot/docs/2.6.13/reference/html/getting-started.html) · [Spring Cloud Alibaba 2021.x](https://sca.aliyun.com/en/docs/2021/overview/version-explain/) · [Maven Wrapper](https://maven.apache.org/tools/mavenwrapper.html)
-- Lua 脚本执行、键路由和 RR 当前读。[Redis Lua](https://redis.io/docs/latest/develop/programmability/eval-intro/) · [Redis Cluster 键约束](https://redis.io/docs/latest/operate/rs/databases/durability-ha/clustering/) · [MySQL 锁定读](https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html)
+- Lua 脚本执行、键路由和 RR/RC 锁定读。[Redis Lua](https://redis.io/docs/latest/develop/programmability/eval-intro/) · [Redis Cluster 键约束](https://redis.io/docs/latest/operate/rs/databases/durability-ha/clustering/) · [MySQL 锁定读](https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html)
 - 中间件配置与鉴权规范。[RocketMQ 延时级别](https://rocketmq.apache.org/docs/4.x/producer/04message3/) · [RocketMQ 消费重试与死信](https://rocketmq.apache.org/docs/4.x/consumer/02push/) · [Sentinel 热点限流](https://sentinelguard.io/zh-cn/docs/parameter-flow-control.html) · [ES Geo Queries](https://www.elastic.co/docs/reference/query-languages/query-dsl/geo-queries) · [Caffeine 淘汰策略](https://github.com/ben-manes/caffeine/wiki/Efficiency) · [JWT 最佳实践](https://www.rfc-editor.org/rfc/rfc8725.html)
 

@@ -87,7 +87,11 @@ class DrawService {
     }
 
     void applyOrderEvent(String number, long user, long version, String orderStatus) {
-        activity();
+        // Order creation/payment only updates the per-order projection. Inventory transitions
+        // retain activity-before-order locking, shared with draw(), finish() and rebuild().
+        if ("CANCELLED".equals(orderStatus) || "COMPLETED".equals(orderStatus)) {
+            activity();
+        }
         jdbc.update("INSERT INTO draw_order(order_no,user_id,order_version,status) VALUES(?,?,0,?) "
                 + "ON DUPLICATE KEY UPDATE order_no=order_no", number, user, orderStatus);
         Order current = lockedOrder(number);

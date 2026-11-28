@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1910" viewBox="0 0 1680 1910" role="img" aria-labelledby="02-booking-title 02-booking-desc">
+<title id="02-booking-title">Stayora · 下单与并发一致性</title>
+<desc id="02-booking-desc">请求幂等在前，Lua 快速预占；MySQL 持久化占用构成最终确认。实线为业务调用或状态流转，虚线为异步事件或巡检。</desc>
+<style>text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif} .node{cursor:pointer} .node:focus .node-box,.node.selected .node-box{stroke:#172e4a;stroke-width:3} .edge-label{paint-order:stroke;stroke:#fff;stroke-width:7;stroke-linejoin:round}</style>
+<rect width="1680" height="1910" fill="#f1f5f9"/>
+<rect x="28" y="28" width="1624" height="144" rx="22" fill="#142c47"/>
+<rect x="56" y="60" width="6" height="78" rx="2" fill="#39c6ae"/>
+<text x="82" y="86" font-size="38" font-weight="600" text-anchor="start" fill="#ffffff">Stayora · 下单与并发一致性</text>
+<text x="82" y="130" font-size="20" font-weight="400" text-anchor="start" fill="#d0e0ef">请求幂等在前，Lua 快速预占；MySQL 持久化占用构成最终确认</text>
+<text x="1618" y="69" font-size="15" font-weight="400" text-anchor="end" fill="#a8c3db">STAYORA / 2026.11</text>
+<rect x="28" y="200" width="1624" height="1610" rx="20" fill="#ffffff" stroke="#dce5ee"/>
+<rect x="50" y="220" width="48" height="34" rx="8" fill="#eaf3fb"/>
+<text x="74" y="243" font-size="18" font-weight="600" text-anchor="middle" fill="#37669a">01</text>
+<text x="112" y="247" font-size="26" font-weight="600" text-anchor="start" fill="#172e4a">预订提交路径与失败分支</text>
+<text x="1616" y="244" font-size="16" font-weight="400" text-anchor="end" fill="#53677e">reserve-service</text>
+<path d="M 840,424 L 840,495" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,495.00 845.00,484.00 835.00,484.00" fill="#168775"/>
+<path d="M 840,637 L 840,708" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,708.00 845.00,697.00 835.00,697.00" fill="#168775"/>
+<path d="M 840,850 L 840,921" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,921.00 845.00,910.00 835.00,910.00" fill="#168775"/>
+<path d="M 840,1063 L 840,1134" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1134.00 845.00,1123.00 835.00,1123.00" fill="#168775"/>
+<path d="M 840,1303 L 840,1374" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1374.00 845.00,1363.00 835.00,1363.00" fill="#168775"/>
+<path d="M 840,1543 L 840,1628" fill="none" stroke="#168775" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,1628.00 845.00,1617.00 835.00,1617.00" fill="#168775"/>
+<path d="M 610,566 L 490,566" fill="none" stroke="#71869c" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,566.00 501.00,571.00 501.00,561.00" fill="#71869c"/>
+<path d="M 1070,992 L 1190,992" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,992.00 1179.00,987.00 1179.00,997.00" fill="#b97520"/>
+<path d="M 1405,921 L 1405,779 L 1070,779" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1070.00,779.00 1081.00,784.00 1081.00,774.00" fill="#b97520"/>
+<path d="M 1070,1218 L 1190,1218" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,1218.00 1179.00,1213.00 1179.00,1223.00" fill="#b97520"/>
+<path d="M 1620,1218 L 1637,1218 L 1637,678 L 840,678 L 840,708" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="840.00,708.00 845.00,697.00 835.00,697.00" fill="#b97520"/>
+<path d="M 610,1458 L 490,1458" fill="none" stroke="#b97520" stroke-width="2" stroke-linejoin="round"/><polygon points="490.00,1458.00 501.00,1463.00 501.00,1453.00" fill="#b97520"/>
+<path d="M 1070,1458 L 1190,1458" fill="none" stroke="#bb5c4e" stroke-width="2" stroke-linejoin="round"/><polygon points="1190.00,1458.00 1179.00,1453.00 1179.00,1463.00" fill="#bb5c4e"/>
+<g class="node" data-key="b-validate" role="button" tabindex="0" aria-label="校验身份、参数与预订边界"><title>身份取自 JWT。按酒店时区把入住、退房日期转为精确时间，校验最少提前 30 分钟、入住日最晚 D+90 和最长 14 晚。金额使用整数分，由服务端计算并保存价格、优惠、实付及币种快照。</title>
+<rect class="node-box" x="610" y="282" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="300" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="308" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">VALIDATION</text>
+<text x="630" y="344" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">校验身份、参数与预订边界</text>
+<text x="630" y="376" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">用户来自 JWT；价格由服务端计算</text>
+<text x="630" y="403" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">日期转酒店时区精确区间</text>
+</g>
+<g class="node" data-key="b-request" role="button" tabindex="0" aria-label="先登记幂等请求"><title>唯一键：user_id + request_id；保存摘要、状态与尝试期限</title>
+<rect class="node-box" x="610" y="495" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="513" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="521" font-size="13" font-weight="600" text-anchor="start" fill="#168775">REQUEST REGISTRY</text>
+<text x="630" y="557" font-size="23" font-weight="600" text-anchor="start" fill="#168775">先登记幂等请求</text>
+<text x="630" y="589" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">唯一键：user_id + request_id</text>
+<text x="630" y="616" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保存摘要、状态与尝试期限</text>
+</g>
+<g class="node" data-key="b-existing" role="button" tabindex="0" aria-label="已有相同请求号"><title>同参返回原结果或 202 处理中；异参返回 409，不再次抢房</title>
+<rect class="node-box" x="60" y="495" width="430" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="78" y="513" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="92" y="521" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">IDEMPOTENCY</text>
+<text x="80" y="557" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">已有相同请求号</text>
+<text x="80" y="589" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">同参返回原结果或 202 处理中</text>
+<text x="80" y="616" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">异参返回 409，不再次抢房</text>
+</g>
+<g class="node" data-key="b-candidate" role="button" tabindex="0" aria-label="选择下一间候选物理房"><title>一笔订单整个区间固定一间房；先持久化 roomId 与 attempt token</title>
+<rect class="node-box" x="610" y="708" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="726" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="734" font-size="13" font-weight="600" text-anchor="start" fill="#168775">CANDIDATE SELECTION</text>
+<text x="630" y="770" font-size="23" font-weight="600" text-anchor="start" fill="#168775">选择下一间候选物理房</text>
+<text x="630" y="802" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">一笔订单整个区间固定一间房</text>
+<text x="630" y="829" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">先持久化 roomId 与 attempt token</text>
+</g>
+<g class="node" data-key="b-lua" role="button" tabindex="0" aria-label="Redis Lua：全片段校验后预占"><title>对每个酒店日期分片检查重叠；全部无冲突才写入，按 token 幂等</title>
+<rect class="node-box" x="610" y="921" width="460" height="142" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="939" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="947" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ATOMIC RESERVATION</text>
+<text x="630" y="983" font-size="23" font-weight="600" text-anchor="start" fill="#168775">Redis Lua：全片段校验后预占</text>
+<text x="630" y="1015" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">对每个酒店日期分片检查重叠</text>
+<text x="630" y="1042" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">全部无冲突才写入，按 token 幂等</text>
+</g>
+<g class="node" data-key="b-conflict" role="button" tabindex="0" aria-label="明确冲突 → 更换候选"><title>Lua 未写入：直接试下一间；全部候选明确不可用才判无房</title>
+<rect class="node-box" x="1190" y="921" width="430" height="142" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1208" y="939" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1222" y="947" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">RETRY NEXT ROOM</text>
+<text x="1210" y="983" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">明确冲突 → 更换候选</text>
+<text x="1210" y="1015" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">Lua 未写入：直接试下一间</text>
+<text x="1210" y="1042" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">全部候选明确不可用才判无房</text>
+</g>
+<g class="node" data-key="b-db" role="button" tabindex="0" aria-label="MySQL RC 短事务复查"><title>锁请求记录，再锁房间保护行；校验房间启用、token 与时间；当前读检查正式占用是否重叠</title>
+<rect class="node-box" x="610" y="1134" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1152" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1160" font-size="13" font-weight="600" text-anchor="start" fill="#168775">DATABASE GUARD</text>
+<text x="630" y="1196" font-size="23" font-weight="600" text-anchor="start" fill="#168775">MySQL RC 短事务复查</text>
+<text x="630" y="1228" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">锁请求记录，再锁房间保护行</text>
+<text x="630" y="1255" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">校验房间启用、token 与时间</text>
+<text x="630" y="1282" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">当前读检查正式占用是否重叠</text>
+</g>
+<g class="node" data-key="b-dbconflict" role="button" tabindex="0" aria-label="DB 检测到已有占用"><title>精确释放当前候选 token；继续尝试同房型的其他房间；不得把一个房型的一间冲突当无房</title>
+<rect class="node-box" x="1190" y="1134" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="1208" y="1152" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="1222" y="1160" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">PERSISTED OVERLAP</text>
+<text x="1210" y="1196" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">DB 检测到已有占用</text>
+<text x="1210" y="1228" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">精确释放当前候选 token</text>
+<text x="1210" y="1255" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">继续尝试同房型的其他房间</text>
+<text x="1210" y="1282" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">不得把一个房型的一间冲突当无房</text>
+</g>
+<g class="node" data-key="b-commit" role="button" tabindex="0" aria-label="同事务持久化正式预订"><title>待支付订单 + 有效占用 + 锁券；幂等请求结果 + Outbox 事件；整个事务成功后才形成正式订单</title>
+<rect class="node-box" x="610" y="1374" width="460" height="169" rx="13" fill="#eaf8f5" stroke="#d6e2ec"/>
+<rect x="628" y="1392" width="4" height="19" rx="2" fill="#168775"/>
+<text x="642" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#168775">ATOMIC COMMIT</text>
+<text x="630" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#168775">同事务持久化正式预订</text>
+<text x="630" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">待支付订单 + 有效占用 + 锁券</text>
+<text x="630" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">幂等请求结果 + Outbox 事件</text>
+<text x="630" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">整个事务成功后才形成正式订单</text>
+</g>
+<g class="node" data-key="b-rollback" role="button" tabindex="0" aria-label="明确回滚"><title>将请求登记为失败；按 token 精确释放预占；不得误删其他尝试或订单占用</title>
+<rect class="node-box" x="60" y="1374" width="430" height="169" rx="13" fill="#fff5e7" stroke="#d6e2ec"/>
+<rect x="78" y="1392" width="4" height="19" rx="2" fill="#b97520"/>
+<text x="92" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#b97520">DEFINITE FAILURE</text>
+<text x="80" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#b97520">明确回滚</text>
+<text x="80" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">将请求登记为失败</text>
+<text x="80" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">按 token 精确释放预占</text>
+<text x="80" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">不得误删其他尝试或订单占用</text>
+</g>
+<g class="node" data-key="b-unknown" role="button" tabindex="0" aria-label="提交或预占结果未知"><title>查原请求、订单或 token；保持可查询的处理中状态；由所有者巡检确认后补写或释放</title>
+<rect class="node-box" x="1190" y="1374" width="430" height="169" rx="13" fill="#fff0ee" stroke="#d6e2ec"/>
+<rect x="1208" y="1392" width="4" height="19" rx="2" fill="#bb5c4e"/>
+<text x="1222" y="1400" font-size="13" font-weight="600" text-anchor="start" fill="#bb5c4e">UNCERTAIN RESULT</text>
+<text x="1210" y="1436" font-size="23" font-weight="600" text-anchor="start" fill="#bb5c4e">提交或预占结果未知</text>
+<text x="1210" y="1468" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">查原请求、订单或 token</text>
+<text x="1210" y="1495" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">保持可查询的处理中状态</text>
+<text x="1210" y="1522" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">由所有者巡检确认后补写或释放</text>
+</g>
+<g class="node" data-key="b-created" role="button" tabindex="0" aria-label="返回唯一订单与支付期限"><title>新建 201；成功重放 200；支付期限自正式建单起另算 30 分钟</title>
+<rect class="node-box" x="610" y="1628" width="460" height="142" rx="13" fill="#eff5ff" stroke="#d6e2ec"/>
+<rect x="628" y="1646" width="4" height="19" rx="2" fill="#3b68b1"/>
+<text x="642" y="1654" font-size="13" font-weight="600" text-anchor="start" fill="#3b68b1">CREATED</text>
+<text x="630" y="1690" font-size="23" font-weight="600" text-anchor="start" fill="#3b68b1">返回唯一订单与支付期限</text>
+<text x="630" y="1722" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">新建 201；成功重放 200</text>
+<text x="630" y="1749" font-size="19" font-weight="400" text-anchor="start" fill="#53677e">支付期限自正式建单起另算 30 分钟</text>
+</g>
+<text x="550" y="552" font-size="17" font-weight="400" text-anchor="middle" fill="#71869c" class="edge-label">已存在</text>
+<text x="1130" y="976" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">明确冲突</text>
+<text x="1230" y="765" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">还有候选</text>
+<text x="1130" y="1202" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">发现重叠</text>
+<text x="1380" y="665" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">先释放原 token，再尝试</text>
+<text x="550" y="1443" font-size="17" font-weight="400" text-anchor="middle" fill="#b97520" class="edge-label">明确失败</text>
+<text x="1130" y="1443" font-size="17" font-weight="400" text-anchor="middle" fill="#bb5c4e" class="edge-label">结果未明</text>
+<rect x="60" y="282" width="430" height="128" rx="9" fill="#eff5ff"/>
+<text x="76" y="309" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">区间采用 [checkIn, checkOut)</text>
+<text x="76" y="336" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">重叠：oldStart &lt; newEnd 且</text>
+<text x="76" y="363" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">oldEnd &gt; newStart</text>
+<text x="76" y="390" font-size="18" font-weight="400" text-anchor="start" fill="#3b68b1">相邻退房与入住时刻不冲突。</text>
+<rect x="1190" y="282" width="430" height="101" rx="9" fill="#fff5e7"/>
+<text x="1206" y="309" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">写 HTTP 禁用自动重试。</text>
+<text x="1206" y="336" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">网络超时先查原幂等键；</text>
+<text x="1206" y="363" font-size="18" font-weight="400" text-anchor="start" fill="#b97520">用户可用原键恢复同一动作。</text>
+<rect x="60" y="735" width="430" height="101" rx="9" fill="#f2effb"/>
+<text x="76" y="762" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">付款前锁券发生在房态预占之后。</text>
+<text x="76" y="789" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">券的归属、有效期、适用范围</text>
+<text x="76" y="816" font-size="18" font-weight="400" text-anchor="start" fill="#7554b0">及状态均在下单事务中校验。</text>
+<rect x="60" y="972" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="76" y="999" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">尝试期限与支付期限相互独立。</text>
+<text x="76" y="1026" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">尝试超时不代表正式订单失效；</text>
+<text x="76" y="1053" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">巡检先确认数据库状态再释放。</text>
+<rect x="1190" y="1640" width="430" height="101" rx="9" fill="#fff0ee"/>
+<text x="1206" y="1667" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">存在未明尝试或候选未检查完：</text>
+<text x="1206" y="1694" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">返回处理中或依赖异常，</text>
+<text x="1206" y="1721" font-size="18" font-weight="400" text-anchor="start" fill="#bb5c4e">不得包装为正常无房。</text>
+<rect x="60" y="1828" width="1560" height="47" rx="9" fill="#eaf8f5"/>
+<text x="76" y="1855" font-size="18" font-weight="400" text-anchor="start" fill="#168775">核心不变量：同一用户幂等键最多一单；同一物理房间无有效重叠占用；同一用户券最多被一笔订单锁定。</text>
+<text x="42" y="1890" font-size="15" font-weight="400" text-anchor="start" fill="#53677e">依据：项目方案.txt + Stayora-execution-plan.md｜规则整理：2026-11-28</text>
+<text x="1638" y="1890" font-size="15" font-weight="400" text-anchor="end" fill="#53677e">实线：业务流转  ·  虚线：事件 / 巡检</text>
+</svg>

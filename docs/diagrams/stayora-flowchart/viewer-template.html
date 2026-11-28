@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stayora 项目流程图</title>
+<style>
+:root{color-scheme:light;--ink:#172e4a;--muted:#53677e;--border:#dce5ee;--teal:#168775}
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #38a898;outline-offset:3px}button{border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink);padding:7px 14px}button:hover{background:#edf7f5}button[aria-selected=true]{background:var(--ink);color:white;border-color:var(--ink)}[hidden]{display:none!important}.shell{max-width:1960px;margin:auto;padding:28px 32px}header{display:flex;justify-content:space-between;gap:24px;align-items:center}h1{font-size:28px;margin:0;letter-spacing:.01em}header p{color:var(--muted);margin:5px 0 0}.tag{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--teal);margin-bottom:5px}.source{font-size:13px;text-align:right;color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:23px 0 13px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:#fff;border:1px solid var(--border);border-radius:12px 12px 0 0}.toolgroup{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar button{padding:4px 11px;font-size:13px}.legend{color:var(--muted);font-size:13px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 292px;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;background:#f1f5f9;overflow:hidden}.canvas{overflow:auto;height:calc(100dvh - 285px);min-height:480px;padding:16px;scrollbar-gutter:stable}.figure-panel{width:max-content;margin:0 auto}.figure-panel svg{display:block;width:var(--diagram-width,1000px);height:auto;max-width:none}.detail{padding:24px 22px;border-left:1px solid var(--border);background:white;overflow:auto;max-height:calc(100dvh - 285px)}.detail .kicker{font-size:12px;letter-spacing:.1em;color:var(--teal);font-weight:700}.detail h2{font-size:19px;line-height:1.5;margin:13px 0}.detail p{color:var(--muted);margin:8px 0 20px}.rule{border-top:1px solid var(--border);padding-top:17px}.rule strong{font-size:13px}.rule p{font-size:13px}.downloads{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:20px}.downloads a{color:#2769a6;text-underline-offset:4px}.footer{color:var(--muted);font-size:12px;margin-top:13px}.focused .workspace{grid-template-columns:1fr}.focused .detail{display:none}.focused .canvas{height:calc(100dvh - 285px)}#zoom-value{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}
+@media(max-width:980px){.shell{padding:20px 14px}header{align-items:flex-start}.source{display:none}.workspace{grid-template-columns:1fr}.detail{border-left:none;border-top:1px solid var(--border);max-height:none}.canvas{height:65dvh;min-height:380px}.toolbar{align-items:flex-start;flex-wrap:wrap}.legend{display:none}.detail h2{font-size:18px}.tabs button{padding:8px 10px;font-size:13px}h1{font-size:23px}}
+@media print{.shell{padding:0}header,.tabs,.toolbar,.detail,.downloads,.footer{display:none}.workspace{display:block;border:0}.canvas{overflow:visible;height:auto;padding:0}.figure-panel[hidden]{display:block!important}.figure-panel{width:100%;break-after:page}.figure-panel svg{width:100%;height:auto}@page{size:A3 portrait;margin:10mm}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div><div class="tag">STAYORA / BUSINESS FLOW</div><h1>客房分时区间资源调度平台</h1><p>从查房、预订到支付离店，以及异常路径的恢复与补偿。</p></div><div class="source">依据项目方案与执行方案<br>规则整理日期：2026-11-28<br>点击流程节点查看细节</div></header>
+<nav class="tabs" role="tablist" aria-label="流程图视图"><!--TABS--></nav>
+<div class="toolbar"><div class="toolgroup"><button id="zoom-out" type="button" aria-label="缩小图纸">−</button><output id="zoom-value" aria-live="polite">100%</output><button id="zoom-in" type="button" aria-label="放大图纸">＋</button><button id="fit" type="button">适合宽度</button><button id="focus" type="button" aria-pressed="false">展开图纸</button></div><div class="toolgroup"><span class="legend">实线：业务流转　虚线：事件 / 巡检</span><button id="save-svg" type="button">保存当前 SVG</button></div></div>
+<div class="workspace"><div class="canvas" id="canvas" aria-label="可滚动缩放的流程图"><!--FIGURES--></div><aside class="detail" aria-live="polite"><div class="kicker" id="detail-service">HOW TO READ</div><h2 id="detail-title">先看总流程，再查看细节</h2><p id="detail-body">点击任一流程节点，可查看其业务规则。图纸支持缩放；也可打开独立图片或可编辑源文件。</p><div class="rule"><strong>首期业务范围</strong><p>用户选择房型，平台自动分配同一间物理房覆盖整个入住区间。日期按酒店时区转换为 14:00 入住、12:00 退房。</p><strong>一致性边界</strong><p>日历为展示快照；Lua 负责预占，MySQL 持久化校验构成最终确认。写请求超时先查原请求结果。</p><strong>规则来源</strong><p>以《项目方案.txt》为主，涉及事务归属、支付边界、奖励生效等细节时采用《Stayora-execution-plan.md》的明确口径。</p></div></aside></div>
+<div class="downloads"><a href="01-overview.png" download>总流程高清 PNG</a><a href="stayora-flowcharts.drawio" download>可编辑流程图（4 页）</a><a href="README.md">规则说明与文件索引</a><a href="02-booking.png" download>下单细图 PNG</a><a href="03-lifecycle.png" download>订单资金图 PNG</a><a href="04-marketing-recovery.png" download>营销补偿图 PNG</a></div>
+<p class="footer">本页可离线打开。图中描述方案设计，不代表所有功能或性能指标已完成验收；性能诊断不混入业务流程。</p>
+</main>
+<script>
+'use strict';
+const figures = /*FIGURE_DATA*/;
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const canvas = document.getElementById('canvas');
+const shell = document.querySelector('.shell');
+let active = tabs[0].dataset.tab;
+let zoom = 1;
+function currentPanel(){ return document.getElementById(active); }
+function applyZoom(value){
+  zoom = Math.max(0.25, Math.min(2, value));
+  currentPanel().style.setProperty('--diagram-width', (1680 * zoom) + 'px');
+  document.getElementById('zoom-value').textContent = Math.round(zoom*100) + '%';
+}
+function fit(){ applyZoom((canvas.clientWidth - 48)/1680); }
+function clearDetails(){
+  document.querySelectorAll('.node.selected').forEach(n=>n.classList.remove('selected'));
+  document.getElementById('detail-service').textContent='CURRENT VIEW';
+  document.getElementById('detail-title').textContent=figures[active].title;
+  document.getElementById('detail-body').textContent='点击节点查看相应业务规则，使用顶部按钮放大或展开图纸。';
+}
+function selectTab(key){
+  active=key;
+  tabs.forEach(tab=>{
+    const selected=tab.dataset.tab===key;
+    tab.setAttribute('aria-selected', String(selected));
+    document.getElementById(tab.dataset.tab).hidden=!selected;
+  });
+  canvas.scrollTop=0; canvas.scrollLeft=0;
+  clearDetails(); fit();
+}
+tabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectTab(tab.dataset.tab));
+  tab.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();
+      const next=(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      tabs[next].focus();selectTab(tabs[next].dataset.tab);
+    }
+  });
+});
+function showNode(target){
+  const node=target.closest('.node'); if(!node)return;
+  const info=figures[active].nodes[node.dataset.key]; if(!info)return;
+  document.querySelectorAll('.node.selected').forEach(n=>n.classList.remove('selected'));
+  node.classList.add('selected');
+  document.getElementById('detail-service').textContent=info.service||'BUSINESS RULE';
+  document.getElementById('detail-title').textContent=info.title;
+  document.getElementById('detail-body').textContent=info.detail;
+}
+canvas.addEventListener('click',event=>showNode(event.target));
+canvas.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){
+    if(event.target.closest('.node')){event.preventDefault();showNode(event.target);}
+  }
+});
+document.getElementById('zoom-out').addEventListener('click',()=>applyZoom(zoom-0.15));
+document.getElementById('zoom-in').addEventListener('click',()=>applyZoom(zoom+0.15));
+document.getElementById('fit').addEventListener('click',fit);
+document.getElementById('focus').addEventListener('click',()=>{
+  const expanded=shell.classList.toggle('focused');
+  document.getElementById('focus').setAttribute('aria-pressed',String(expanded));
+  document.getElementById('focus').textContent=expanded?'显示规则说明':'展开图纸';
+  requestAnimationFrame(fit);
+});
+document.getElementById('save-svg').addEventListener('click',()=>{
+  const copy=currentPanel().querySelector('svg').cloneNode(true);
+  copy.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));
+  const data='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(copy);
+  const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=active+'.svg';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+window.addEventListener('resize',fit);
+selectTab(active);
+</script>
+</body>
+</html>

@@ -54,7 +54,8 @@ public class StayoraSecurity {
     public SecurityFilterChain stayoraFilterChain(HttpSecurity http,
             @Value("${stayora.internal-catalog.enabled:false}") boolean internalCatalog,
             @Value("${stayora.payments.internal:false}") boolean internalPayments,
-            @Value("${stayora.payments.provider:false}") boolean provider) throws Exception {
+            @Value("${stayora.payments.provider:false}") boolean provider,
+            @Value("${stayora.security.public-catalog:false}") boolean publicCatalog) throws Exception {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
@@ -72,6 +73,10 @@ public class StayoraSecurity {
         }
         if (provider) {
             stateless.authorizeRequests().antMatchers(HttpMethod.POST, "/provider/callback").permitAll();
+        }
+        if (publicCatalog) {
+            stateless.authorizeRequests()
+                    .antMatchers(HttpMethod.GET, "/hotels/**", "/room-types/**").permitAll();
         }
         stateless.authorizeRequests()
                 .antMatchers("/error").permitAll()

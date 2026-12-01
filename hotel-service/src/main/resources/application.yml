@@ -7,3 +7,5 @@ server:
   port: ${STAYORA_HTTP_PORT:18082}
 stayora:
   schema: hotel_db
+  security:
+    public-catalog: true

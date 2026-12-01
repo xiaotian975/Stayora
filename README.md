@@ -10,9 +10,17 @@
 
 ## 前端界面
 
-![Stayora 酒店列表截图，展示实际酒店图片和距离](docs/screenshots/stayora-hotel-ui.png)
+以下截图按页面浏览顺序展示搜索区、酒店列表中段、列表底部和房型详情弹窗。酒店目录共 5 家，向下滚动可查看完整列表。
 
-截图来自运行中的酒店页面，展示实际加载的酒店照片及距离；截图显示列表前三家，完整演示目录共五家。
+![Stayora 酒店首页与搜索区](docs/screenshots/stayora-hotel-ui.png)
+
+![Stayora 酒店列表中段](docs/screenshots/stayora-hotel-list-middle.png)
+
+![Stayora 酒店列表底部与页脚](docs/screenshots/stayora-hotel-list-bottom.png)
+
+![Stayora 酒店详情与房型选择弹窗](docs/screenshots/stayora-hotel-detail.png)
+
+
 
 前端位于 [`frontend/`](frontend/)，采用轻量响应式页面呈现酒店搜索和预订流程。游客无需登录即可查看 5 家演示酒店、房型数量和每晚起价，并可按推荐、价格或名称排序。页面默认以福州中心参考位置计算附近酒店的直线距离；点击“定位我的位置”并允许浏览器定位后，会按当前位置更新距离及推荐顺序。距离为直线估算，不代表驾车路线。
 

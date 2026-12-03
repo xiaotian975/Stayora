@@ -1,0 +1,13 @@
+[
+  {
+    "sequence": 5,
+    "timeMs": 1796307185395,
+    "rule": "F13-11",
+    "action": "EXHAUST_REQUEST",
+    "point": "org.apache.rocketmq.client.impl.MQClientAPIImpl.consumerSendMessageBack@enter",
+    "consumerGroup": "stayora-reserve-capture",
+    "originalMaxReconsumeTimes": 5,
+    "requestedMaxReconsumeTimes": 0,
+    "eventId": "ede0935f-6d74-42ed-9f7c-03d8ee046168"
+  }
+]

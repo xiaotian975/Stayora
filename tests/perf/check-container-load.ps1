@@ -15,7 +15,12 @@ foreach($name in @('RunLoad','Get-PerfLoadSpec','Get-PerfOutcome')) {
     . ([scriptblock]::Create($node.Extent.Text))
 }
 function Assert($Condition,[string]$Message){if(!$Condition){throw $Message}}
-function Checked([string]$Executable,[string[]]$Arguments){ }
+$script:reportCalls=New-Object 'System.Collections.Generic.List[object]'
+function Checked([string]$Executable,[string[]]$Arguments){
+    if($Arguments.Count -ge 2 -and $Arguments[0] -eq 'tests/perf/workload.py' -and $Arguments[1] -eq 'report'){
+        $script:reportCalls.Add($Arguments)
+    }
+}
 function Start-JMeterProcess([string]$Java,[string[]]$JvmArguments,[string]$Directory,[string]$OutputFile,[string]$ErrorFile) {
     if ($ContainerLoad) {
         Assert ([IO.Path]::GetExtension($Java) -eq '.exe' -and (Test-Path -LiteralPath $Java -PathType Leaf)) 'Container driver must use one existing executable, not joined command matches'
@@ -47,15 +52,40 @@ foreach($container in @($false,$true)) {
         Assert ($properties -contains 'host=reserve-service' -and $properties -contains 'port=18083') 'Wrong container target'
         Assert ($properties -contains 'csv=/evidence/container-1/load.csv') 'Wrong container CSV'
         Assert ($properties -contains 'prepareScript=/perf/prepare-request.groovy') 'Wrong Groovy mount'
+        Assert ($properties -contains 'pacingScript=/perf/shared-pacing.groovy') 'Wrong pacing script mount'
     } else {
         Assert ($script:launch.executable -eq $jmeterJava) 'Native executable changed'
         Assert ($script:launch.arguments -contains $jmeterJar) 'Native jar path changed'
         Assert ($properties -contains 'host=127.0.0.1' -and $properties -contains 'port=58083') 'Native target changed'
     }
     Assert ($properties -contains 'qpm=12000' -and $properties -contains 'threads=200') 'Load shape changed'
+    Assert ($properties -contains 'pacingMode=native-shared') 'Historical diagnostic pacing changed'
     Assert ($script:launch.arguments -contains '-Xmx512m') 'Load JVM budget changed'
 }
 Write-Host 'PASS native/container launch, paths, target, phase barrier artifacts and identical JVM/load budgets (mock process)'
+$Diagnostic=$false;$Smoke=$false;$ContainerLoad=$false
+$loadSpec=Get-PerfLoadSpec 'P01' $false $false 5
+$roundDir=Join-Path $evidence 'acceptance-150'
+New-Item -ItemType Directory -Path $roundDir -Force | Out-Null
+$script:reportCalls.Clear()
+RunLoad 150 60 180 9000 27000 'fixture-token'
+$properties=Get-Content (Join-Path $roundDir 'load.properties')
+Assert ($properties -contains 'qpm=9000' -and $properties -contains 'pacingMode=fractional-shared') 'Acceptance did not select the precise 150 QPS pacer'
+Assert ($properties -contains ('pacingScript='+((Join-Path $root 'tests/perf/shared-pacing.groovy').Replace('\','/')))) 'Native pacing script path missing'
+Assert ($properties -contains 'warmupCount=9000' -and $properties -contains 'measurementCount=27000') 'Acceptance phase counts changed'
+Assert ($script:reportCalls.Count -eq 2) 'Expected two phase reports'
+foreach($call in $script:reportCalls){
+    Assert ($call -contains '--profile' -and $call -contains 'acceptance' -and $call -contains '150' -and $call -notcontains '--smoke') 'Acceptance report parameters were not preserved'
+}
+Write-Host 'PASS actual RunLoad selects fractional 150-QPS pacing, both phase sizes and formal report arguments (mock process)'
+$loadSpec=Get-PerfLoadSpec 'P01' $false $false 5 $false 400
+$roundDir=Join-Path $evidence 'acceptance-150-driver400'
+New-Item -ItemType Directory -Path $roundDir -Force | Out-Null
+RunLoad 150 60 180 9000 27000 'fixture-token'
+$properties=Get-Content (Join-Path $roundDir 'load.properties')
+Assert ($properties -contains 'threads=400' -and $properties -contains 'qpm=9000' -and $properties -contains 'warmupCount=9000' -and $properties -contains 'measurementCount=27000') 'Actual launch lost the driver override or changed request rate/counts'
+Write-Host 'PASS 400 driver threads reach actual JMeter properties while 150 QPS and phase counts stay fixed (mock process)'
+$Diagnostic=$true;$Smoke=$true;$loadSpec=Get-PerfLoadSpec 'P01' $true $true 5
 if ($BaselineScript) {
     $baselineTokens=$null; $baselineErrors=$null
     $baselineAst=[Management.Automation.Language.Parser]::ParseFile([IO.Path]::GetFullPath($BaselineScript),[ref]$baselineTokens,[ref]$baselineErrors)

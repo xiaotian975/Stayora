@@ -21,10 +21,10 @@
           <stringProp name="delimiter">,</stringProp><boolProp name="quotedData">true</boolProp>
           <boolProp name="recycle">false</boolProp><boolProp name="stopThread">true</boolProp><stringProp name="shareMode">shareMode.all</stringProp>
         </CSVDataSet><hashTree/>
-        <ConstantThroughputTimer guiclass="TestBeanGUI" testclass="ConstantThroughputTimer" testname="Shared target rate" enabled="true">
-          <stringProp name="throughput">${__P(qpm,12000)}</stringProp>
-          <intProp name="calcMode">4</intProp>
-        </ConstantThroughputTimer><hashTree/>
+        <JSR223Timer guiclass="TestBeanGUI" testclass="JSR223Timer" testname="Shared target rate" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="cacheKey">true</stringProp>
+          <stringProp name="filename">${__P(pacingScript)}</stringProp>
+        </JSR223Timer><hashTree/>
         <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Prepare request" enabled="true">
           <stringProp name="scriptLanguage">groovy</stringProp><stringProp name="cacheKey">true</stringProp>
           <stringProp name="filename">${__P(prepareScript)}</stringProp>
@@ -34,6 +34,7 @@
             <elementProp name="Authorization" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${token}</stringProp></elementProp>
             <elementProp name="Content-Type" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp>
             <elementProp name="Idempotency-Key" elementType="Header"><stringProp name="Header.name">Idempotency-Key</stringProp><stringProp name="Header.value">${requestKey}</stringProp></elementProp>
+            <elementProp name="X-Request-ID" elementType="Header"><stringProp name="Header.name">X-Request-ID</stringProp><stringProp name="Header.value">${requestKey}</stringProp></elementProp>
           </collectionProp>
         </HeaderManager><hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Stayora request" enabled="true">

@@ -19,7 +19,7 @@ $javac = Join-Path (Resolve-Path -LiteralPath $JMeterJavaHome) 'bin/javac.exe'
 if (!(Test-Path -LiteralPath $javac)) { throw 'The phase-script check requires a JDK containing bin/javac.exe' }
 $jmeterRoot = Split-Path (Split-Path $jar -Parent) -Parent
 $groovyClasspath = (Join-Path $jmeterRoot 'lib/*') + ';' + (Join-Path $jmeterRoot 'lib/ext/*')
-& $javac '-encoding' 'UTF-8' '-cp' $groovyClasspath '-d' $EvidenceDirectory (Join-Path $root 'tests/perf/PhaseBoundaryProbe.java')
+& $javac '-encoding' 'UTF-8' '-cp' $groovyClasspath '-d' $EvidenceDirectory (Join-Path $root 'tests/perf/PhaseBoundaryProbe.java') (Join-Path $root 'tests/perf/RatePacingProbe.java')
 if ($LASTEXITCODE -ne 0) { throw 'Cannot compile the phase boundary probe' }
 $phaseProcess=$null
 try {
@@ -33,6 +33,18 @@ try {
     Write-Host 'PASS shared-process warmup barrier and phase snapshots'
 } finally {
     if($phaseProcess){if(!$phaseProcess.HasExited){$phaseProcess.Kill();$phaseProcess.WaitForExit()};$phaseProcess.Dispose()}
+}
+$pacingProcess=$null
+try {
+    $pacingArguments=@('-Xms64m','-Xmx256m','-Djava.awt.headless=true','-cp',"$EvidenceDirectory;$groovyClasspath",'RatePacingProbe',
+        (Join-Path $root 'tests/perf/shared-pacing.groovy'),(Join-Path $jmeterRoot 'bin/jmeter.properties'),$EvidenceDirectory)
+    $pacingProcess=Start-JMeterProcess $java $pacingArguments $root (Join-Path $EvidenceDirectory 'pacing-stdout.log') (Join-Path $EvidenceDirectory 'pacing-stderr.log')
+    if(!$pacingProcess.WaitForExit(30000)){throw "Pacing probe timed out. Logs: $EvidenceDirectory"}
+    $pacingProcess.WaitForExit()
+    if($pacingProcess.ExitCode -ne 0){throw "Pacing probe failed. Logs: $EvidenceDirectory"}
+    Write-Host 'PASS real JMeter quantization reproduction and fractional 150-QPS pacing'
+} finally {
+    if($pacingProcess){if(!$pacingProcess.HasExited){$pacingProcess.Kill();$pacingProcess.WaitForExit()};$pacingProcess.Dispose()}
 }
 $jtl = Join-Path $EvidenceDirectory 'probe.jtl'
 $propertiesFile = Join-Path $EvidenceDirectory 'probe.properties'

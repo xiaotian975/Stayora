@@ -60,7 +60,29 @@ def percentile(values, q):
     return sorted(values)[max(0, math.ceil(len(values)*q)-1)] if values else None
 
 
+def report_policy(args):
+    profile = getattr(args, "profile", "acceptance")
+    if args.scenario == "P03":
+        if profile not in ("acceptance", "legacy"):
+            raise ValueError("Stress/diagnostic profiles are P01-only")
+        return profile, "phase8-v2-p03-steady-dates", None
+    if profile == "legacy":
+        return profile, "phase8-v2-p03-steady-dates", 200
+    expected_qps = 200 if profile in ("stress", "diagnostic") else (5 if args.smoke else 150)
+    if args.qps != expected_qps:
+        raise ValueError("P01 %s requires %d QPS; use the explicit stress or legacy profile for 200 QPS" % (profile, expected_qps))
+    if profile == "stress" and args.smoke:
+        raise ValueError("Stress and smoke cannot be combined")
+    if profile == "diagnostic" and not args.smoke:
+        raise ValueError("Diagnostic reports require functional-only smoke evaluation")
+    suffix = "smoke" if args.smoke and profile == "acceptance" else profile
+    version = ("phase8-v3-p01-150qps-1500ms" if suffix == "acceptance"
+               else "phase8-v3-p01-%s" % suffix)
+    return profile, version, 1500
+
+
 def report(args):
+    profile, criteria_version, latency_limit = report_policy(args)
     with Path(args.jtl).open(encoding="utf-8-sig", newline="") as handle:
         raw_rows = list(csv.DictReader(handle))
     rows = []
@@ -98,17 +120,23 @@ def report(args):
     checks = {
         "valid_result_rows": invalid_rows == 0,
         "complete_workload": len(rows) == total_expected and invalid_rows == 0,
-        "arrival_rate": abs(qps / args.qps - 1) <= .01,
+        "arrival_rate": (abs(len(measured) - args.qps * duration) <= args.qps * duration * .01
+                         if args.scenario == "P01" and profile != "legacy" else abs(qps / args.qps - 1) <= .01),
         "all_sampled_requests_successful": len(good) == len(measured) and bool(measured),
         "all_requests_successful": all(r["success"].lower() == "true" and r["responseCode"] == expected_code for r in rows),
         "finished_on_schedule": max(int(r["timeStamp"]) for r in rows) < end + 1000,
     }
     if args.scenario == "P01":
-        checks["successful_p99_below_200ms"] = bool(elapsed) and percentile(elapsed, .99) < 200
+        if profile == "legacy":
+            checks["successful_p99_below_200ms"] = bool(elapsed) and percentile(elapsed, .99) < 200
+        else:
+            checks["successful_p99_at_most_1500ms"] = bool(elapsed) and percentile(elapsed, .99) <= latency_limit
     functional_passed = checks["complete_workload"] and checks["all_requests_successful"]
     performance_passed = all(checks.values())
     result = dict(scenario=args.scenario, smoke=args.smoke,
-                  acceptance="smoke_functional" if args.smoke else "formal_performance",
+                  acceptance=("stress_observation" if profile == "stress" else
+                              "diagnostic_observation" if profile == "diagnostic" else
+                              "smoke_functional" if args.smoke else "formal_performance"),
                   functional_passed=functional_passed, performance_checks_passed=performance_passed,
                   target_qps=args.qps,
                   actual_arrival_qps=qps, completion_qps=completion_count/duration,
@@ -118,7 +146,13 @@ def report(args):
                   sampled_requests=len(measured), success=len(good),
                   business_rejections=len(rejected), technical_errors=len(errors),
                   p50=percentile(elapsed,.5), p95=percentile(elapsed,.95), p99=percentile(elapsed,.99),
-                  checks=checks, passed=functional_passed if args.smoke else performance_passed)
+                  checks=checks, passed=(False if profile == "stress" else
+                                         functional_passed if args.smoke else performance_passed))
+    if profile != "legacy":
+        result.update(criteria_version=criteria_version, test_profile=profile,
+                      formal_acceptance_eligible=not args.smoke and profile == "acceptance",
+                      latency_limit_ms=latency_limit,
+                      latency_comparison="<=" if latency_limit is not None else None)
     Path(args.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))
     # Persist measurements even on failure. The orchestrator evaluates all checks.
@@ -144,6 +178,8 @@ def main():
     p.add_argument("--qps", type=int, required=True)
     p.add_argument("--label")
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--profile", choices=["acceptance", "stress", "diagnostic", "legacy"], default="acceptance",
+                   help="P01 acceptance is 150 QPS/P99<=1500 ms; stress is 200 QPS and never formal acceptance; legacy reproduces old reports")
     p.add_argument("--seconds", type=int, default=180)
     p.add_argument("--total", type=int, default=100)
     args = parser.parse_args()

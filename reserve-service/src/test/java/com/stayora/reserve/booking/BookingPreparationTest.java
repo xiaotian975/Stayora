@@ -332,7 +332,7 @@ public class BookingPreparationTest {
         String reply = "HELD";
         int releases;
         FakeHolds(Transactions tx) throws IOException {
-            super(null, null, "unused", 0); this.tx = tx; this.holdTx = new TransactionTemplate(tx);
+            super(null, null, null); this.tx = tx; this.holdTx = new TransactionTemplate(tx);
         }
         @Override String hold(BookingState state) {
             // Use the same REQUIRED TransactionTemplate propagation as the real Redis hold.

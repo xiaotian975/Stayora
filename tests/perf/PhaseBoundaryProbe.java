@@ -79,7 +79,35 @@ public final class PhaseBoundaryProbe {
             System.out.println("PASS Groovy warmup barrier, phase labels and exact snapshot boundaries");
             verifyHttpParameters(prepare, properties);
             verifyCalendarAssertion(loader, properties, args[4]);
+            verifyRequestTrace(args[4]);
         } finally { executor.shutdownNow(); }
+    }
+
+    private static void verifyRequestTrace(String plan) throws Exception {
+        javax.xml.parsers.DocumentBuilderFactory factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        org.w3c.dom.Document document = factory.newDocumentBuilder().parse(new File(plan));
+        javax.xml.xpath.XPath xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath();
+        String template = xpath.evaluate("//HeaderManager/collectionProp/elementProp[stringProp[@name='Header.name']='X-Request-ID']/stringProp[@name='Header.value']", document);
+        String idempotency = xpath.evaluate("//HeaderManager/collectionProp/elementProp[stringProp[@name='Header.name']='Idempotency-Key']/stringProp[@name='Header.value']", document);
+        if (!"${requestKey}".equals(template) || !template.equals(idempotency)) {
+            throw new AssertionError("Trace header must use the existing unique workload key");
+        }
+        org.apache.jmeter.threads.JMeterContext context = org.apache.jmeter.threads.JMeterContextService.getContext();
+        org.apache.jmeter.threads.JMeterVariables previous = context.getVariables();
+        try {
+            org.apache.jmeter.threads.JMeterVariables variables = new org.apache.jmeter.threads.JMeterVariables();
+            context.setVariables(variables);
+            org.apache.jmeter.engine.util.CompoundVariable value = new org.apache.jmeter.engine.util.CompoundVariable(template);
+            for (String key : new String[]{"perf-20261202-probe-1", "perf-20261202-probe-2"}) {
+                variables.put("requestKey", key);
+                String actual = value.execute();
+                if (!key.equals(actual) || !actual.matches("[A-Za-z0-9._-]{1,64}")) {
+                    throw new AssertionError("Trace header did not follow the current CSV row");
+                }
+            }
+        } finally { context.setVariables(previous); }
+        System.out.println("PASS real JMeter trace header follows each workload key for all-request log correlation");
     }
 
     @SuppressWarnings("unchecked")

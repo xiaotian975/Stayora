@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "status": "passed",
+  "failure": null,
+  "cleanupExitCode": 0,
+  "project": "stayora-faults-20261203-220726-512",
+  "scope": "18 missing-timing entries; F17 is linked to current business suite separately"
+}

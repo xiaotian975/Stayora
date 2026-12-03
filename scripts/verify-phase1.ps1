@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6, [switch]$Phase7)
+param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6, [switch]$Phase7, [switch]$Delivery)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
@@ -14,6 +14,9 @@ $settings = @{
     STAYORA_RESERVE_PORT = '38083'
 }
 $previous = @{}
+$deliveryPassed = $false
+$deliveryComposeStarted = $false
+if ($Delivery) { $Phase7 = $true }
 if ($Phase7) {
     $Phase6 = $true
     foreach ($setting in @('STAYORA_ARCHIVE_ENABLED','STAYORA_TRAFFIC_ENABLED','STAYORA_BOOKING_QPS',
@@ -66,6 +69,16 @@ if ($Phase2) {
     $settings.STAYORA_HOTEL_PORT = '48082'
     $settings.STAYORA_RESERVE_PORT = '48083'
     $settings.STAYORA_REDIS_STATE_PORT = '46379'
+}
+if ($Delivery) {
+    # Same six applications/middleware, with enough time to run an interactive flow.
+    $settings.STAYORA_PAYMENT_WINDOW_MS = '1800000'
+    $settings.STAYORA_CLOSE_DELAY_LEVEL = '16'
+    $settings.STAYORA_USER_PORT = '48081'
+    $settings.STAYORA_HOTEL_PORT = '58082'
+    $settings.STAYORA_RESERVE_PORT = '58083'
+    $settings.STAYORA_PAY_PORT = '58084'
+    $settings.STAYORA_TASK_PORT = '58086'
 }
 
 function Invoke-Checked {
@@ -132,6 +145,8 @@ function Sign-ProbeToken($Claims) {
 }
 
 try {
+    # Catch stale fixture assumptions before an expensive build or Docker startup.
+    & (Join-Path $PSScriptRoot '../tests/perf/check-demo-catalog.ps1')
     foreach ($name in $settings.Keys) {
         $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
         [Environment]::SetEnvironmentVariable($name, $settings[$name], 'Process')
@@ -140,16 +155,28 @@ try {
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
     $phase = if ($Phase7) { 'phase7' } elseif ($Phase6Search) { 'phase6' } elseif ($Phase5Coupons) { 'phase5' } elseif ($Phase4) { 'phase4' } elseif ($Phase3) { 'phase3' } elseif ($Phase2) { 'phase2' } else { 'phase1' }
-    $project = if ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
-    $evidence = Join-Path (Get-Location) "evidence\$phase\$stamp"
+    $project = if ($Delivery) { "stayora-delivery-$stamp" } elseif ($Phase2) { "stayora-$phase-$stamp" } else { 'stayora-phase1-test' }
+    $evidence = if ($Delivery) { Join-Path (Get-Location) "evidence\phase8\delivery-$stamp" } else { Join-Path (Get-Location) "evidence\$phase\$stamp" }
     New-Item -ItemType Directory -Path $evidence -Force | Out-Null
     $resultLogPath = Join-Path $evidence 'results.log'
     $compose = @('compose', '--env-file', '.env.test.example', '-p', $project, '--profile', 'apps')
+    if ($Delivery) {
+        # Fail before a build/start if the Docker pipe or any chosen bind is blocked.
+        Invoke-Checked docker @('info','--format','{{.ServerVersion}}') -LogPath (Join-Path $evidence 'docker-engine.log')
+        foreach ($setting in @('STAYORA_MYSQL_PORT','STAYORA_REDIS_STATE_PORT','STAYORA_REDIS_CACHE_PORT',
+            'STAYORA_ES_PORT','STAYORA_USER_PORT','STAYORA_HOTEL_PORT','STAYORA_RESERVE_PORT',
+            'STAYORA_PAY_PORT','STAYORA_MARKETING_PORT','STAYORA_TASK_PORT')) {
+            $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, [int]$settings[$setting])
+            try { $listener.Start() } catch { throw "Delivery port preflight failed: $setting=$($settings[$setting]): $($_.Exception.Message)" }
+            finally { $listener.Stop() }
+        }
+    }
     Invoke-Checked .\mvnw.cmd @('-B', '-ntp', 'clean', 'verify') | Tee-Object -FilePath (Join-Path $evidence 'build.log') | Out-Host
     $dependencies = if ($Phase2) { @('mysql', 'redis-state') } else { @('mysql') }
     if ($Phase4) { $dependencies += 'rocketmq-broker' }
     if ($Phase6Search) { $dependencies += 'elasticsearch' }
     if ($Phase6) { $dependencies += 'redis-cache' }
+    if ($Delivery) { $deliveryComposeStarted = $true }
     Invoke-Checked docker ($compose + @('up', '-d', '--wait', '--wait-timeout', '240') + @($dependencies))
     if ($Phase4) {
         Invoke-Checked docker ($compose + @('exec', '-T', 'rocketmq-broker', 'sh', '/stayora/create-event-topics.sh')) `
@@ -234,9 +261,17 @@ try {
         Require ((Request "$hotel/operator/catalog/sync" -Method POST -Token $operator).status -eq 'APPLIED') "catalog sync $run"
         Request "$hotel/operator/catalog/demo-occupancy?baseDate=$base&seed=42" -Method POST -Token $operator -Expected 204
     }
-    Require (@(Request "$hotel/hotels/search" -Token $a).Count -eq 2) '2 demo hotels'
-    Require (@(Request "$hotel/hotels/1/room-types" -Token $a).Count -eq 2 -and
-             @(Request "$hotel/hotels/2/room-types" -Token $a).Count -eq 2) '4 demo room types'
+    # V2 supplies hotels 1/2; V5 adds the nearby-hotel UI fixtures 3/4/5.
+    # Assert the fixed seed identities, rather than accepting whatever the API returns.
+    $demoHotelIds = @(1,2,3,4,5)
+    $demoTypes = @{1=@(101,102);2=@(201,202);3=@(301,302);4=@(401,402);5=@(501,502)}
+    $actualHotelIds = @((Request "$hotel/hotels/search" -Token $a) | ForEach-Object { [long]$_.id } | Sort-Object)
+    Require (($actualHotelIds -join ',') -eq ($demoHotelIds -join ',')) "5 demo hotels (actual IDs: $($actualHotelIds -join ','))"
+    foreach ($demoHotelId in $demoHotelIds) {
+        $actualTypeIds = @((Request "$hotel/hotels/$demoHotelId/room-types" -Token $a) |
+            ForEach-Object { [long]$_.id } | Sort-Object)
+        Require (($actualTypeIds -join ',') -eq ($demoTypes[$demoHotelId] -join ',')) "demo room types for hotel $demoHotelId"
+    }
 
     $calendar = Request "$hotel/room-types/101/calendar?startDate=$d1&endDate=$d15" -Token $a
     Require ($calendar.days.Count -eq 14 -and $calendar.days[0].availableCount -eq 1 -and
@@ -270,9 +305,17 @@ try {
     $counts = $sql | & docker @compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql --protocol=socket -uroot -N -B'
     if ($LASTEXITCODE -ne 0) { throw 'MySQL count check failed' }
     $normalized = ($counts -join ' ').Trim() -replace '\s+', ','
-    Require ($normalized -eq '3,2,4,6,4,6,6,3') 'account, catalog, guard and seed row counts'
+    Require ($normalized -eq '3,5,10,15,10,15,15,3') "account, catalog, guard and seed row counts (actual: $normalized)"
 
-    if ($Phase4) {
+    if ($Delivery) {
+        . (Join-Path $PSScriptRoot 'check-phase8-delivery.ps1')
+        & (Join-Path $PSScriptRoot 'check-phase8-invariants.ps1')
+        & (Join-Path $PSScriptRoot 'check-phase8-restart.ps1')
+        Assert-DeliveryState
+        & (Join-Path $PSScriptRoot 'check-phase8-invariants.ps1')
+        $deliveryPassed = $true
+        Write-Host "Deployment, Postman and persistence checks passed. Evidence: $evidence"
+    } elseif ($Phase4) {
         if ($Phase5Coupons) {
             . (Join-Path $PSScriptRoot 'check-phase4-reliability.ps1')
             & (Join-Path $PSScriptRoot 'check-phase5-coupons.ps1')
@@ -314,15 +357,35 @@ try {
         Write-Host "Phase 1 checks passed. Evidence: $evidence"
     }
 } catch {
-    if ($evidence -and $compose) {
-        $_ | Out-String | Set-Content (Join-Path $evidence 'failure-error.log')
-        & docker @compose logs --no-color --tail 120 2>&1 | Out-File (Join-Path $evidence 'failure-services.log')
+    $verificationFailure = $_
+    if ($evidence) {
+        $verificationFailure | Out-String | Set-Content (Join-Path $evidence 'failure-error.log')
     }
-    throw
+    if ($evidence -and $compose -and (!$Delivery -or $deliveryComposeStarted)) {
+        $loggingPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            & docker @compose logs --no-color --tail 120 2>&1 | Out-File (Join-Path $evidence 'failure-services.log')
+        } finally { $ErrorActionPreference = $loggingPreference }
+    }
+    throw $verificationFailure
 } finally {
-    if ($Phase2 -and $compose) {
-        & docker @compose down --volumes
+    $cleanupExit = 0
+    if ($Phase2 -and $compose -and (!$Delivery -or $deliveryComposeStarted)) {
+        $cleanupPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            & docker @compose down --volumes
+            $cleanupExit = $LASTEXITCODE
+        } finally { $ErrorActionPreference = $cleanupPreference }
+    }
+    if ($Delivery -and $evidence) {
+        [ordered]@{ passed = $deliveryPassed -and $cleanupExit -eq 0; flowsPassed = $deliveryPassed
+            cleanupExitCode = $cleanupExit; project = $project; profile = 'test,demo'; containersStarted = $deliveryComposeStarted
+            scope = 'clean isolated deployment, official Newman, container recreation and persistence; excludes F01-F19 completion and performance revalidation'
+        } | ConvertTo-Json | Set-Content (Join-Path $evidence 'delivery-result.json')
     }
     foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
     Pop-Location
+    if ($Delivery -and $deliveryPassed -and $cleanupExit -ne 0) { throw 'Delivery flow passed but isolated project cleanup failed' }
 }

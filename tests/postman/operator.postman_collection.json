@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Stayora operator checkout fixture",
+    "name": "Stayora eligible checkout, settlement and reward activation",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Use a paid order whose planned checkout time has already passed. Supply checkoutOrderNo and demoPassword before running."
+    "description": "Supply checkoutOrderNo for a PAID order with planned checkout in the past and a PENDING_REWARD draw belonging to demo-user-a. Use the isolated delivery verifier to create it; never move the machine clock or edit a real order. Runner delay 500 ms."
   },
   "variable": [
     {
@@ -36,41 +36,37 @@
       "type": "string"
     },
     {
-      "key": "token",
-      "value": "",
+      "key": "flowMode",
+      "value": "cancel",
       "type": "string"
     },
     {
-      "key": "operatorToken",
-      "value": "",
+      "key": "drawMustWin",
+      "value": "false",
       "type": "string"
     },
     {
-      "key": "orderNo",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "checkInDate",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "checkOutDate",
-      "value": "",
+      "key": "checkInOffsetDays",
+      "value": "60",
       "type": "string"
     },
     {
       "key": "checkoutOrderNo",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "expectedPrizeCode",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Sign in operator",
+      "name": "Sign in user",
       "request": {
         "method": "POST",
+        "url": "{{userUrl}}/auth/login",
         "header": [
           {
             "key": "Accept",
@@ -81,7 +77,55 @@
             "value": "application/json"
           }
         ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"demo-user-a\",\n  \"password\": \"{{demoPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "['token','operatorToken','settledPolls','activePolls'].forEach(k=>pm.collectionVariables.unset(k));",
+              "if(!pm.collectionVariables.get('checkoutOrderNo'))throw new Error('Supply an eligible paid checkoutOrderNo');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('Access token present',()=>pm.expect(Boolean(pm.response.json().accessToken)).to.eql(true));",
+              "pm.collectionVariables.set('token',pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in operator",
+      "request": {
+        "method": "POST",
         "url": "{{userUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"demo-operator\",\n  \"password\": \"{{demoPassword}}\"\n}",
@@ -98,8 +142,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
-              "pm.collectionVariables.set('operatorToken', pm.response.json().accessToken);"
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('Access token present',()=>pm.expect(Boolean(pm.response.json().accessToken)).to.eql(true));",
+              "pm.collectionVariables.set('operatorToken',pm.response.json().accessToken);"
             ]
           }
         }
@@ -109,13 +154,13 @@
       "name": "Confirm eligible checkout",
       "request": {
         "method": "POST",
+        "url": "{{reserveUrl}}/operator/orders/{{checkoutOrderNo}}/checkout",
         "header": [
           {
             "key": "Accept",
             "value": "application/json"
           }
         ],
-        "url": "{{reserveUrl}}/operator/orders/{{checkoutOrderNo}}/checkout",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -133,8 +178,132 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200,201,202,204]));",
-              "pm.test('Order is completed',()=>pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('Order completed',()=>pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repeat checkout",
+      "request": {
+        "method": "POST",
+        "url": "{{reserveUrl}}/operator/orders/{{checkoutOrderNo}}/checkout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{operatorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('Completion remains idempotent',()=>pm.expect(pm.response.json().status).to.eql('COMPLETED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wait for settlement",
+      "request": {
+        "method": "GET",
+        "url": "{{reserveUrl}}/orders/{{checkoutOrderNo}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "const value=pm.response.json();",
+              "const n=Number(pm.collectionVariables.get('settledPolls')||0)+1;",
+              "if (!(value.settlementStatus==='SETTLED') && n<90) {",
+              " pm.collectionVariables.set('settledPolls',n); pm.execution.setNextRequest(pm.info.requestName);",
+              "} else {",
+              " pm.collectionVariables.unset('settledPolls');",
+              " pm.test('Order completed',()=>pm.expect(value.status).to.eql('COMPLETED'));",
+              "pm.test('Actual charge settled',()=>pm.expect(value.settlementStatus).to.eql('SETTLED'));",
+              "pm.test('Settled charge not refunded',()=>pm.expect(value.refundStatus).to.eql('NONE'));",
+              "",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wait for active reward",
+      "request": {
+        "method": "GET",
+        "url": "{{marketingUrl}}/orders/{{checkoutOrderNo}}/draw",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "const value=pm.response.json();",
+              "const n=Number(pm.collectionVariables.get('activePolls')||0)+1;",
+              "if (!(value.result==='ACTIVE') && n<90) {",
+              " pm.collectionVariables.set('activePolls',n); pm.execution.setNextRequest(pm.info.requestName);",
+              "} else {",
+              " pm.collectionVariables.unset('activePolls');",
+              " pm.test('Existing reward activated',()=>pm.expect(value.result).to.eql('ACTIVE'));",
+              "pm.test('Prize code present',()=>pm.expect(Boolean(value.prizeCode)).to.eql(true));",
+              "if(pm.collectionVariables.get('expectedPrizeCode')) pm.test('Original prize retained',()=>pm.expect(value.prizeCode).to.eql(pm.collectionVariables.get('expectedPrizeCode')));",
+              "}"
             ]
           }
         }

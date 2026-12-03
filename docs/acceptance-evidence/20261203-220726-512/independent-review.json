@@ -1,0 +1,337 @@
+{
+  "reviewedAt": "2026-12-03T15:07:20.175723+00:00",
+  "passed": true,
+  "wholeProjectAccepted": true,
+  "sourceIdentitySha256": "3d6ddaa4feaf64515583d1fd506927705ea2969e9fae15247d96b519a2fccc8b",
+  "business": {
+    "passed": true,
+    "suites": {
+      "Phase3": {
+        "path": "E:\\Projects\\Stayora\\evidence\\phase3\\20261203-200254-517",
+        "passed": 93,
+        "logSha256": "b59c80c71716bef6f9634922a0e02457470962a76799ad3b160f30b9881463fa"
+      },
+      "Phase7": {
+        "path": "E:\\Projects\\Stayora\\evidence\\phase7\\20261203-200548-911",
+        "passed": 178,
+        "logSha256": "2b206127176d57297fe37804b7458bc0feee68e612f097c1a683b267e89b1614"
+      }
+    },
+    "p02": true,
+    "f17": true
+  },
+  "faults": {
+    "status": "passed",
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\faults-20261203-220726-512",
+    "entries": 18,
+    "F17": "current business-P02 suite",
+    "checks": 111
+  },
+  "p03": {
+    "passed": true,
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\perf-P03-20261203-221614-845",
+    "rounds": [
+      {
+        "cache": "off",
+        "round": 1,
+        "p99": 17,
+        "arrivalQps": 500.0,
+        "hitRatio": 0,
+        "warmupTechnicalErrors": 34
+      },
+      {
+        "cache": "off",
+        "round": 2,
+        "p99": 17,
+        "arrivalQps": 500.0,
+        "hitRatio": 0,
+        "warmupTechnicalErrors": 83
+      },
+      {
+        "cache": "off",
+        "round": 3,
+        "p99": 15,
+        "arrivalQps": 500.0,
+        "hitRatio": 0,
+        "warmupTechnicalErrors": 56
+      },
+      {
+        "cache": "on",
+        "round": 1,
+        "p99": 11,
+        "arrivalQps": 500.0,
+        "hitRatio": 0.9949333333333333,
+        "warmupTechnicalErrors": 0
+      },
+      {
+        "cache": "on",
+        "round": 2,
+        "p99": 9,
+        "arrivalQps": 500.0,
+        "hitRatio": 0.9950888888888889,
+        "warmupTechnicalErrors": 0
+      },
+      {
+        "cache": "on",
+        "round": 3,
+        "p99": 7,
+        "arrivalQps": 500.0,
+        "hitRatio": 0.9951444444444445,
+        "warmupTechnicalErrors": 0
+      }
+    ]
+  },
+  "p04": {
+    "passed": true,
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\p04-20261203-225842-513",
+    "checks": 74,
+    "scope": "P04 deterministic deployed faults; controlled maintenance; not throughput acceptance"
+  },
+  "p01": [
+    {
+      "round": 1,
+      "qps": 150.0,
+      "p99Ms": 80
+    },
+    {
+      "round": 2,
+      "qps": 150.0,
+      "p99Ms": 616
+    },
+    {
+      "round": 3,
+      "qps": 150.0,
+      "p99Ms": 1363
+    }
+  ],
+  "f14": {
+    "remainingTtlMs": 28714,
+    "convergenceMs": 29449,
+    "sameRedisGeneration": true
+  },
+  "deliveryRawReportsVerified": true,
+  "archive": {
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\closeout-20261203-220726-512\\Stayora-accepted-20261203-220726-512.zip",
+    "sha256": "441fa3e82bcf33fcfa99eb0f7d78129ebe1fb836b892dc92d72f6740953c3408",
+    "crcVerified": true
+  },
+  "evidenceHashes": [
+    {
+      "path": "evidence/phase8/closeout-20261203-220726-512/closeout.json",
+      "sha256": "7a75b48fd920e6a1e27bb0f8cf29955515bbf038833c50f50f57294266af9421"
+    },
+    {
+      "path": "evidence/phase8/closeout-20261203-220726-512/source-identity.json",
+      "sha256": "f263fe174e50da1cb839fa25dbc0bab46efc5881e2cff01b39b0383383959f55"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+      "sha256": "24885e225d1509fb1fa6d83bc190e81ef2b8327b2fa33693f5881c4d84284a39"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+      "sha256": "7e4abc65f0f2fa74abeb27cd47987b7895f1b4659047d83222664cce5c1d6a0a"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/summary.json",
+      "sha256": "de96e8cfb8e819c4552d213c3656d665b0b372e0465f0de9aa27ca85657f4fda"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/f13-native-sendback.json",
+      "sha256": "9e73d248c337a78a356bb3ecec967fa39ffc68e031d2fb1e55f75c505660ca70"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/f13-dlq-query.log",
+      "sha256": "c14ffbb3f897c1b16f6012141401249fd12a48f2dea081e1c00d77db9b811ffa"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/f14-cache-pending.json",
+      "sha256": "5e6a16dfeb447f997a200632eef66bd175990d4dbc13c10f25114d1a81c401e5"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/f14-cache-after.json",
+      "sha256": "78fc574043e6e970f601d7127d5e5bd6bf5c066ef5ae51d52999fc47d5d01460"
+    },
+    {
+      "path": "evidence/phase8/faults-20261203-220726-512/f14-cache-polls.jsonl",
+      "sha256": "9b4185a61b126d576fe57b872031c4342b1b5515d6f9841938ab3ca0755420a9"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/results.jsonl",
+      "sha256": "438e2c48fb4fda3c4125ba08a241daac29755195b1b43004eda3b8bdd4ac6d48"
+    },
+    {
+      "path": "evidence/phase8/p04-20261203-225842-513/summary.json",
+      "sha256": "fc3619b245755b30e34ad6adbd9600b6a7ca5b0aa59f96dcdc8a23dca7081251"
+    },
+    {
+      "path": "evidence/phase8/p04-20261203-225842-513/results.log",
+      "sha256": "9b7c5483a160d39d99bb2c7224bc128aea631b182c7a3747ed693cafb4a43d37"
+    },
+    {
+      "path": "evidence/phase8/perf-P01-20261203-121255-722/results.jsonl",
+      "sha256": "8be060eee8d0fc1dc892e1b95344e32182e85e817dce1b170917aefb032a7f7c"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/delivery-result.json",
+      "sha256": "c4e6e02776f1292e34688469a639477caad6d5a7dd2cdc8514d1aa8ca1f7ce88"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/persistence-result.json",
+      "sha256": "c3bd72ced0b2893247a3a81c219c536f75f33c4bd0dbe8f6ff5913ed600a1632"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/persistence-before.jsonl",
+      "sha256": "1400816953989942e8cebaa67461ca05103e33c3bb0c58c1b1ca8de8a18c063b"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/persistence-after.jsonl",
+      "sha256": "1400816953989942e8cebaa67461ca05103e33c3bb0c58c1b1ca8de8a18c063b"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/invariants-before-restart.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/invariants-after-restart.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/results.log",
+      "sha256": "290796d0f4663a25838a494470f6e9a139d42fea0a355df4e3251df47c065268"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/build.log",
+      "sha256": "cfe39d4d14596b1aad858d0a4e3f93e878ebe9c532ddc8146fd36facdf71b20c"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/demo-fixtures.json",
+      "sha256": "bce38b0a416016401a6e0e7ab9931b4eb761019b817bc3a58b23424ffcd00921"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/postman-runner-image.txt",
+      "sha256": "21ecb042f56988c94abe7a95104255e298e40b6cd3c86075dff640c99d9bcb26"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/postman-cancel-refund.json",
+      "sha256": "16e215475c792d8695ce5802dab90310b7fe722990b418e2be2cf1b54ba4ea05"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/postman-paid-checkout-fixture.json",
+      "sha256": "806fa32206e818c7a36b9e51e343fe0ca68c93ded47bbdc108f9fd58d463aa89"
+    },
+    {
+      "path": "evidence/phase8/delivery-20261203-174337-071/postman-checkout-settlement.json",
+      "sha256": "f31f79e71ec58f8219dea12abf698d292f07603036ab4f36527720027fc1541c"
+    },
+    {
+      "path": "evidence/phase3/20261203-200254-517/results.log",
+      "sha256": "b59c80c71716bef6f9634922a0e02457470962a76799ad3b160f30b9881463fa"
+    },
+    {
+      "path": "evidence/phase7/20261203-200548-911/results.log",
+      "sha256": "2b206127176d57297fe37804b7458bc0feee68e612f097c1a683b267e89b1614"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-1/measurement-summary.json",
+      "sha256": "b9a808e68752a1a06ba4cd0e3b4c84bd3f8ea462ba8a60d35f4893d0e7c813d8"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-1/warmup-summary.json",
+      "sha256": "a460419c5f0455eaca38d914584800c10a90cd9cec5666fe2e94aa056ef3f3de"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-1/cache.json",
+      "sha256": "d1541b6bf798861bdf9e4b8b0785861113fce2e08d4f6525eba23606aff09c72"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-1/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-2/measurement-summary.json",
+      "sha256": "cdd30e6dd41248f73e139357823c13e23e3795c97971a9cd73e3ad369c27963a"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-2/warmup-summary.json",
+      "sha256": "5b276f93835f2234137e2279c98498b39696b7ca69b941275391364165fe4764"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-2/cache.json",
+      "sha256": "d1541b6bf798861bdf9e4b8b0785861113fce2e08d4f6525eba23606aff09c72"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-2/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-3/measurement-summary.json",
+      "sha256": "3291ef5ee0a196c28afe4f2c576e09cdab005d367130a500bbd6a6c3c750829a"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-3/warmup-summary.json",
+      "sha256": "2f980918403c4f1ad3717c7cdb93cb1acba5b6d4a029bba51a15ce3081362518"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-3/cache.json",
+      "sha256": "d1541b6bf798861bdf9e4b8b0785861113fce2e08d4f6525eba23606aff09c72"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/off-3/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-1/measurement-summary.json",
+      "sha256": "30e1b67d2b918b871ef025fe66e27f9e07c3266d376173037514caf748fb2d31"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-1/warmup-summary.json",
+      "sha256": "9dda8ea9fbc88e138a366cda3c32fe41f1929e5bb877ec691a1cb364caca2a16"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-1/cache.json",
+      "sha256": "5d0dcf152a5a3e29fd261cb68fbc74e1649b14a11c4fcc39680210432e10fd8d"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-1/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-2/measurement-summary.json",
+      "sha256": "f8d7b2e3a0ac9342fbb1cfa8fc1f6e87f0470b19dcf4d480b5516553c37353ec"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-2/warmup-summary.json",
+      "sha256": "61f4dfcce8e31e856a33f9843f6755a274d11377db9a56cd46c2d7d802678d02"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-2/cache.json",
+      "sha256": "58ec2047739f1a3cc52d8cafcaeec685f376af8aa9ae9cc55af0b13507a5023d"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-2/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-3/measurement-summary.json",
+      "sha256": "db1b604f037baf4a8e19f5ded8d9b21af283625693902baac2dbdc02aff167ee"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-3/warmup-summary.json",
+      "sha256": "2978d11533eeabffb56369f4d2d9d8f13ede8d863c38abac30bf6e91e136fdf3"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-3/cache.json",
+      "sha256": "bdd2911734f45196e1508e0950ca34ea193b530f6fabf06bb9e0571f9d479f85"
+    },
+    {
+      "path": "evidence/phase8/perf-P03-20261203-221614-845/on-3/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    }
+  ],
+  "performanceScope": "P03 formal steady windows have zero technical errors; warmup errors remain recorded separately"
+}

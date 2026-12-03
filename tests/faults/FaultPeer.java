@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /** Test-only reverse proxy: no host-published port, secrets or application dependencies. */
 public final class FaultPeer {
-    private static final Set<String> MODES = new HashSet<>(Arrays.asList("pass", "fail", "slow", "aged", "drop", "drop-write"));
+    private static final Set<String> MODES = new HashSet<>(Arrays.asList("pass", "fail", "slow", "aged", "drop", "drop-write", "drop-refund", "drop-settle"));
     private final String reserve;
     private final String pay;
     private final String instanceId = UUID.randomUUID().toString();
@@ -21,6 +21,7 @@ public final class FaultPeer {
     private final AtomicLong reads = new AtomicLong();
     private final AtomicLong writes = new AtomicLong();
     private final ConcurrentMap<String, AtomicLong> routes = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, AtomicLong> dropped = new ConcurrentHashMap<>();
     private final HttpServer server;
     private final ExecutorService executor = Executors.newFixedThreadPool(8);
 
@@ -58,6 +59,11 @@ public final class FaultPeer {
                     if (!first) { json.append(','); } first = false;
                     json.append(quote(route)).append(':').append(routes.get(route).get());
                 }
+                json.append("},\"droppedAfterUpstream\":{"); first = true;
+                for (String route : new TreeSet<>(dropped.keySet())) {
+                    if (!first) { json.append(','); } first = false;
+                    json.append(quote(route)).append(':').append(dropped.get(route).get());
+                }
                 reply(exchange, 200, json.append("}}").toString());
                 return;
             }
@@ -89,7 +95,12 @@ public final class FaultPeer {
                 int status = upstream.getResponseCode();
                 lastUpstreamStatus = status;
                 byte[] body = bytes(status >= 400 ? upstream.getErrorStream() : upstream.getInputStream());
-                if (observedMode.equals("drop") || (observedMode.equals("drop-write") && write)) { return; }
+                if (observedMode.equals("drop") || (observedMode.equals("drop-write") && write)
+                        || (observedMode.equals("drop-refund") && write && path.contains("/refund/"))
+                        || (observedMode.equals("drop-settle") && write && path.contains("/settle/"))) {
+                    dropped.computeIfAbsent(method + " " + path + " " + status, ignored -> new AtomicLong()).incrementAndGet();
+                    return;
+                }
                 if (observedMode.equals("aged") && status == 200) {
                     String json = new String(body, StandardCharsets.UTF_8).replaceAll("\"asOf\"\\s*:\\s*\"[^\"]*\"",
                             "\"asOf\":\"" + Instant.now().minusSeconds(130) + "\"");
@@ -183,7 +194,18 @@ public final class FaultPeer {
                     || !stats.contains("\"readAttempts\":5") || !stats.contains("\"writeAttempts\":1")) {
                 throw new AssertionError("Actual request count failed: " + stats);
             }
+            for (String operation : Arrays.asList("refund", "settle")) {
+                request(base + "/__fault/control", "drop-" + operation);
+                if (!request(base + "/probe", null).startsWith("200 ")) { throw new AssertionError("Selective drop broke GET"); }
+                try { request(base + "/internal/payments/orders/probe/" + operation + "/trade", "{}");
+                    throw new AssertionError("Selective response was not dropped"); }
+                catch (IOException expected) { }
+            }
+            if (commits.get() != 3 || !request(base + "/__fault/stats", null).contains("droppedAfterUpstream")) {
+                throw new AssertionError("Selective committed response-loss proof missing");
+            }
             System.out.println("PASS forwarding, headers/query, 503, snapshot aging, delay, response loss after one commit and actual request counts");
+            System.out.println("PASS selective refund/settlement response loss preserves unrelated reads and records committed drops");
         } finally { if (proxy != null) { proxy.close(); } origin.stop(0); }
     }
     public static void main(String[] args) throws Exception {

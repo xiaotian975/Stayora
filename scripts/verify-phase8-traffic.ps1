@@ -1,5 +1,6 @@
 [CmdletBinding()]
-param()
+param([ValidateRange(1024,65535)][int]$UserPort=48081,
+      [ValidateRange(1024,65535)][int]$MarketingPort=48085)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location $root
@@ -93,7 +94,7 @@ try{
         STAYORA_DEMO_PASSWORD=[Guid]::NewGuid().ToString('N');STAYORA_MQ_ENABLED='true';STAYORA_TRAFFIC_ENABLED='true'
         STAYORA_ES_SEARCH_ENABLED='false';STAYORA_ARCHIVE_ENABLED='false';STAYORA_PAYMENT_WINDOW_MS='300000'
         STAYORA_MYSQL_PORT='53306';STAYORA_REDIS_STATE_PORT='56379';STAYORA_REDIS_CACHE_PORT='56380'
-        STAYORA_USER_PORT='58081';STAYORA_HOTEL_PORT='58082';STAYORA_RESERVE_PORT='58083';STAYORA_PAY_PORT='58084';STAYORA_MARKETING_PORT='58085';STAYORA_TASK_PORT='58086'
+        STAYORA_USER_PORT="$UserPort";STAYORA_HOTEL_PORT='58082';STAYORA_RESERVE_PORT='58083';STAYORA_PAY_PORT='58084';STAYORA_MARKETING_PORT="$MarketingPort";STAYORA_TASK_PORT='58086'
     }
     foreach($name in $settings.Keys){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process');[Environment]::SetEnvironmentVariable($name,$settings[$name],'Process')}
     $override=Join-Path $evidence 'traffic.compose.yml';$phase='rate';Write-TrafficCompose 1 100
@@ -104,7 +105,7 @@ try{
     Checked docker ($compose+@('up','-d','--build')+$apps)
     Add-Type -AssemblyName System.Net.Http
     $handler=[Net.Http.HttpClientHandler]::new();$handler.UseProxy=$false;$http=[Net.Http.HttpClient]::new($handler);$http.Timeout=[TimeSpan]::FromSeconds(12)
-    $user='http://127.0.0.1:58081';$hotel='http://127.0.0.1:58082';$reserve='http://127.0.0.1:58083';$pay='http://127.0.0.1:58084';$marketing='http://127.0.0.1:58085'
+    $user="http://127.0.0.1:$UserPort";$hotel='http://127.0.0.1:58082';$reserve='http://127.0.0.1:58083';$pay='http://127.0.0.1:58084';$marketing="http://127.0.0.1:$MarketingPort"
     Ready @($user,$hotel,$reserve,$pay,$marketing)
     $today=[TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow,'China Standard Time').Date
     $a=(Call "$user/auth/login" 'POST' '' @{username='demo-user-a';password=$env:STAYORA_DEMO_PASSWORD}).Body.accessToken

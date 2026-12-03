@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,20 +23,16 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @Component
 public class BookingHold {
     private static final Logger LOG = LoggerFactory.getLogger(BookingHold.class);
-    private final String host;
-    private final int port;
+    private final BookingRedis redis;
     private final String holdScript;
     private final String releaseScript;
     private final RoomGate gate;
     private final TransactionTemplate tx;
 
-    public BookingHold(RoomGate gate, TransactionTemplate tx,
-                       @Value("${STAYORA_REDIS_STATE_HOST:127.0.0.1}") String host,
-                       @Value("${STAYORA_REDIS_BOOKING_PORT:16379}") int port) throws IOException {
+    public BookingHold(RoomGate gate, TransactionTemplate tx, BookingRedis redis) throws IOException {
         this.gate = gate;
         this.tx = tx;
-        this.host = host;
-        this.port = port;
+        this.redis = redis;
         this.holdScript = load("redis/hold.lua");
         this.releaseScript = load("redis/release.lua");
     }
@@ -87,8 +82,8 @@ public class BookingHold {
         }
 
         long started = System.nanoTime();
-        try (Jedis redis = new Jedis(host, port, 1500)) {
-            return (String) redis.eval(script, keys, args);
+        try (Jedis connection = redis.borrow()) {
+            return (String) connection.eval(script, keys, args);
         } finally {
             LOG.debug("Booking Redis operation={} slices={} elapsedMs={}", operation, keys.size() - 1,
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));

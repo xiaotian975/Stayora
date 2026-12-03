@@ -1,0 +1,195 @@
+{
+  "status": "passed",
+  "wholeProjectAccepted": true,
+  "stages": {
+    "P01-existing": {
+      "status": "accepted_unchanged",
+      "rerun": false
+    },
+    "Delivery-existing": {
+      "status": "accepted",
+      "rawReportsVerified": true,
+      "rerun": false
+    },
+    "business-P02": {
+      "status": "passed",
+      "passed": true,
+      "suites": {
+        "Phase3": {
+          "path": "E:\\Projects\\Stayora\\evidence\\phase3\\20261203-200254-517",
+          "passed": 93,
+          "logSha256": "b59c80c71716bef6f9634922a0e02457470962a76799ad3b160f30b9881463fa"
+        },
+        "Phase7": {
+          "path": "E:\\Projects\\Stayora\\evidence\\phase7\\20261203-200548-911",
+          "passed": 178,
+          "logSha256": "2b206127176d57297fe37804b7458bc0feee68e612f097c1a683b267e89b1614"
+        }
+      },
+      "p02": true,
+      "f17": true,
+      "reusedFrom": "E:\\Projects\\Stayora\\evidence\\phase8\\closeout-20261203-214959-582",
+      "acceptanceHarnessChanges": [
+        "tests/acceptance/fault_cases.py",
+        "tests/acceptance/test_fault_cache.py"
+      ]
+    },
+    "offline-controls": {
+      "status": "passed",
+      "agentChecks": 18,
+      "realApplicationClasses": 14
+    },
+    "missing-fault-timings": {
+      "status": "passed",
+      "path": "E:\\Projects\\Stayora\\evidence\\phase8\\faults-20261203-220726-512",
+      "entries": 18,
+      "F17": "current business-P02 suite",
+      "checks": 111
+    },
+    "P03": {
+      "status": "passed",
+      "passed": true,
+      "path": "E:\\Projects\\Stayora\\evidence\\phase8\\perf-P03-20261203-221614-845",
+      "rounds": [
+        {
+          "cache": "off",
+          "round": 1,
+          "p99": 17,
+          "arrivalQps": 500.0,
+          "hitRatio": 0,
+          "warmupTechnicalErrors": 34
+        },
+        {
+          "cache": "off",
+          "round": 2,
+          "p99": 17,
+          "arrivalQps": 500.0,
+          "hitRatio": 0,
+          "warmupTechnicalErrors": 83
+        },
+        {
+          "cache": "off",
+          "round": 3,
+          "p99": 15,
+          "arrivalQps": 500.0,
+          "hitRatio": 0,
+          "warmupTechnicalErrors": 56
+        },
+        {
+          "cache": "on",
+          "round": 1,
+          "p99": 11,
+          "arrivalQps": 500.0,
+          "hitRatio": 0.9949333333333333,
+          "warmupTechnicalErrors": 0
+        },
+        {
+          "cache": "on",
+          "round": 2,
+          "p99": 9,
+          "arrivalQps": 500.0,
+          "hitRatio": 0.9950888888888889,
+          "warmupTechnicalErrors": 0
+        },
+        {
+          "cache": "on",
+          "round": 3,
+          "p99": 7,
+          "arrivalQps": 500.0,
+          "hitRatio": 0.9951444444444445,
+          "warmupTechnicalErrors": 0
+        }
+      ]
+    },
+    "P04": {
+      "status": "passed",
+      "passed": true,
+      "path": "E:\\Projects\\Stayora\\evidence\\phase8\\p04-20261203-225842-513",
+      "checks": 74,
+      "scope": "P04 deterministic deployed faults; controlled maintenance; not throughput acceptance"
+    }
+  },
+  "dateTimezone": "Asia/Shanghai",
+  "faultCoverage": {
+    "F01": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F02": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F03": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F04": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F05": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F06": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F07": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F08": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F09": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F10": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F11": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F12": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F13": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F14": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F15": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F16": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F17": {
+      "status": "passed",
+      "evidenceStage": "business-P02"
+    },
+    "F18": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    },
+    "F19": {
+      "status": "passed",
+      "evidenceStage": "missing-fault-timings"
+    }
+  },
+  "sourceArchive": {
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\closeout-20261203-220726-512\\Stayora-source.zip",
+    "sha256": "4eb228b39310bb4c931e5094795dae2b8bb49f870c71d2da8525eb5b255ea7d3"
+  }
+}

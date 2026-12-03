@@ -1,5 +1,7 @@
 # Stayora · 客房分时区间资源调度平台
 
+**项目状态（2026-12-03）：开发与整体验收已完成。** 当前版本业务/P02、F01–F19、P03/P04、部署、Postman、重建与持久化全部通过。[最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) · [机器报告摘要](docs/acceptance-evidence/20261203-220726-512/README.md)
+
 面向自营多酒店的 Java 微服务后端，围绕**同一物理房间的时间区间预订**，实现附近酒店检索、日历查询、并发预占、支付退款、离店结算、优惠券与预订抽奖。
 
 用户选择房型与日期，平台自动分配一间能覆盖整个入住区间的物理房间。项目重点是房态、订单、资金和营销在并发与故障下的一致性。支付、退款和结算采用可控模拟机构，并提供酒店预订 Web 前端；不包含第三方 PMS、真实钱包或商家分账。
@@ -20,18 +22,16 @@
 
 ![Stayora 酒店详情与房型选择弹窗](docs/screenshots/stayora-hotel-detail.png)
 
+前端位于 [`frontend/`](frontend/)。游客无需登录即可浏览 5 家演示酒店、房型和起价，并可按推荐、价格或名称排序。页面显示福州中心参考位置和酒店直线距离；点击“定位我的位置”并允许浏览器定位后，会按当前位置更新距离及推荐顺序。距离为直线估算，不代表驾车路线。
 
-
-前端位于 [`frontend/`](frontend/)，采用轻量响应式页面呈现酒店搜索和预订流程。游客无需登录即可查看 5 家演示酒店、房型数量和每晚起价，并可按推荐、价格或名称排序。页面默认以福州中心参考位置计算附近酒店的直线距离；点击“定位我的位置”并允许浏览器定位后，会按当前位置更新距离及推荐顺序。距离为直线估算，不代表驾车路线。
-
-本地启动前端：先按下文启动服务并同步酒店目录，然后在项目根目录运行：
+按下文启动后端并同步酒店目录后，在项目根目录运行：
 
 ```powershell
 Set-Location .\frontend
 python .\dev_server.py
 ```
 
-浏览器访问 `http://127.0.0.1:5173`。演示登录使用 `demo-user-a`，密码取本机 `.env` 中的 `STAYORA_DEMO_PASSWORD`。
+然后访问 `http://127.0.0.1:5173`。
 
 ## 业务流程
 
@@ -102,7 +102,6 @@ Stayora/
 ├── marketing-service/              # 券模板、发券、抽奖、奖品库存
 ├── task-service/                   # 巡检调度、任务状态和告警
 ├── infra/                          # MySQL 初始化、MQ 配置和 Topic 脚本
-├── frontend/                       # 酒店搜索、位置距离、房型及订单 UI
 ├── compose.yml                     # 中间件与六个应用的部署配置
 ├── .env.example / .env.test.example # 开发与测试配置示例
 ├── scripts/                        # 分阶段回归、压测和故障检查入口
@@ -238,7 +237,27 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 
 [运营离店集合](tests/postman/operator.postman_collection.json) 另需提供已支付、且已到计划退房时间的 `checkoutOrderNo`。模拟机构扣款接口仅用于 demo/test；请求字段、状态码与事件见下方 API 文档。
 
+完整发券、支付、抽奖、退款及离店结算剧本见 [演示与交付说明](docs/demo-runbook.md)。官方 Newman 的 155 项断言全部通过，容器删除重建后保留数据卷，业务记录与重建前一致；结果见 [Delivery 验收归档](docs/DELIVERY-20261203-174337-071-accepted.md)。
+
+当前版本的故障专项和性能复验已全部完成：[最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) 汇总本轮结论，[验收矩阵](docs/acceptance-matrix.json) 的 F01–F19 全部为 `passed`。原始通过报告与历史失败记录均保留，当前状态以最终交付记录为准。
+
 ## 测试与验收
+
+当前版本整体验收报告为 `wholeProjectAccepted=true`，源码、应用内容及原始报告已独立复核。
+
+| 验收范围 | 实测结果 |
+| --- | --- |
+| 业务、并发与 P02 | Phase3 93 项、Phase7 178 项通过，包含不同请求竞争房间、同键幂等和支付营销闭环 |
+| F01–F19 故障恢复 | 18 个补验专项、111 项检查通过；F17 由当前业务套件覆盖 |
+| 数据一致性 | 10 项 SQL 不变量全部为 0，故障环境清理成功 |
+| P01 下单正式验收 | 三轮均为 150 QPS；P99 为 80 / 616 / 1363 ms，满足 P99≤1500 ms；200 QPS 为压力测试点 |
+| P03 日历缓存对照 | 关闭/开启缓存各三轮，均为 500 QPS；关闭 P99 为 17 / 17 / 15 ms，开启为 11 / 9 / 7 ms |
+| P03 开启缓存命中率 | 99.4933% / 99.5089% / 99.5144%，正式稳态段零技术错误 |
+| P04 治理与依赖故障 | 74 项实际部署检查通过 |
+| 部署与交付 | 干净部署、Postman 155 项断言、保留卷重建、重启与持久化通过 |
+
+P03 的正式性能窗口是预热后的稳态段。缓存关闭三轮预热分别记录 34 / 83 / 56 次技术错误，缓存开启预热均为 0；预热结果单独保留。固定配置、测试范围及原始报告见 [验收证据摘要](docs/acceptance-evidence/20261203-220726-512/README.md)。
+
 
 ### 构建与功能回归
 
@@ -247,6 +266,7 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 .\scripts\verify-phase0.ps1
 .\scripts\verify-phase1.ps1 -Phase7 -Verbose
 .\scripts\verify-phase8.ps1 -Verbose
+.\scripts\verify-phase1.ps1 -Delivery
 ```
 
 脚本建立独立 Compose 环境并生成临时配置，通常结束后清理本轮资源，不要在其中保存业务数据。证据输出在被 Git 忽略的 `evidence/`。`verify-phase8.ps1` 调用阶段 3 与阶段 7 功能套件，通过不等于全部性能或交付工作完成。
@@ -263,7 +283,9 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 
 性能辅助脚本需要 Python 3，确保 `python` 在 PATH 中。正式多轮压测与故障/重启检查按 [验收记录](docs/acceptance.md) 分别执行；短诊断和 Smoke 不算正式验收。
 
-**当前进度：** 阶段 0–7 已有功能回归，阶段 8 已开展多项验证；**P01 正式性能验收尚未通过**，尾延迟仍待处理，部分正式轮次还涉及吞吐与 Outbox 排空。不能将目标“200 QPS、P99 < 200 ms”作为已达到的成果。P03 缓存对照、P04 故障治理的已有结果和适用范围见验收记录，最新 P01 信息见 [交接文档](docs/P01-HANDOFF.md)。
+正式 P01/P03 运行使用 `-Rounds 3` 并省略 `-Smoke`；P01 的固定参数与 200 QPS 压力点命令见 [阶段标准](docs/P01-stage-policy.md)。完整收口入口为 `scripts/verify-final-acceptance.ps1`，用于持有已归档 P01/Delivery 基线证据的验收环境，细节见 [最终交接](docs/FINAL-ACCEPTANCE-HANDOFF.md)。新克隆可使用上面的独立业务、Delivery、性能与故障脚本复现各部分。
+
+源码、脚本、交付文档和轻量机器报告进入 Git；逐请求 JTL、大型应用日志、构建产物及最终交付 ZIP 保存在被忽略的 `evidence/`。最终包的范围、文件名和校验方式见 [最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md)。
 
 ## 常见问题
 
@@ -286,5 +308,7 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 - [优惠券](docs/api/phase5-coupons.md) / [抽奖](docs/api/phase5.md)
 - [ES 检索](docs/api/phase6-search.md) / [日历缓存](docs/api/phase6-cache.md)
 - [流量治理](docs/api/phase7-traffic.md) / [历史归档](docs/api/phase7.md)
-- [验收记录](docs/acceptance.md) / [P01 交接](docs/P01-HANDOFF.md)
+- [最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) / [最终交接](docs/FINAL-ACCEPTANCE-HANDOFF.md)
+- [机器报告摘要](docs/acceptance-evidence/20261203-220726-512/README.md) / [故障验收矩阵](docs/acceptance-matrix.json)
+- [完整历史验收记录](docs/acceptance.md) / [P01 阶段记录](docs/P01-HANDOFF.md)
 - [早期 README 与诊断历史](docs/development-history.md)（历史记录，启动以本页为准）

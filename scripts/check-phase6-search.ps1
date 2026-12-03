@@ -2,12 +2,18 @@
 $geoUrl = "$hotel/hotels/search?lat=26.0614&lon=119.3222"
 $rebuild = "$hotel/operator/hotels/search/rebuild"
 Request $rebuild -Token $a -Method POST -Expected 403
-Require ((Request $rebuild -Token $operator -Method POST).indexed -eq 2) 'search rebuild indexes the two demo hotels'
+Require ((Request $rebuild -Token $operator -Method POST).indexed -eq $demoHotelIds.Count) 'search rebuild indexes all five demo hotels'
 $small = @(Request "$geoUrl&radiusKm=1" -Token $a)
 Require ($small.Count -eq 1 -and $small[0].id -eq 1 -and @($small[0].roomTypes).Count -eq 2) 'geo radius excludes distant hotel and includes room types'
 $large = @(Request "$geoUrl&radiusKm=10" -Token $a)
-Require ($large.Count -eq 2 -and $large[0].id -eq 1 -and $large[1].id -eq 2 -and
-    $large[0].distanceKm -lt $large[1].distanceKm) 'geo results sort by distance'
+$expectedDistanceOrder = @(1,3,5,4,2)
+$distanceOrdered = $true
+for ($index = 1; $index -lt $large.Count; $index++) {
+    if ($large[$index-1].distanceKm -gt $large[$index].distanceKm) { $distanceOrdered = $false }
+}
+Require ($large.Count -eq $demoHotelIds.Count -and
+    (($large | ForEach-Object { [long]$_.id }) -join ',') -eq ($expectedDistanceOrder -join ',') -and
+    $distanceOrdered) 'all five geo results sort by distance'
 $filtered = @(Request "$geoUrl&radiusKm=10&q=west%20lake&tag=family" -Token $a)
 Require ($filtered.Count -eq 1 -and $filtered[0].id -eq 2) 'search combines analyzed hotel name and exact tag'
 Require (@(Request "$geoUrl&tag=no-such-tag" -Token $a).Count -eq 0) 'search returns an empty array for no matches'
@@ -32,7 +38,7 @@ $null = Request $operatorHotel -Token $operator -Method PUT -Body $changed
 $null = Request $rebuild -Token $operator -Method POST
 $null = Request $rebuild -Token $operator -Method POST
 $indexed = Invoke-RestMethod -Uri "http://127.0.0.1:$env:STAYORA_ES_PORT/stayora-hotels/_count" -TimeoutSec 5
-Require ($indexed.count -eq 2 -and @(Request "$geoUrl&q=updated" -Token $a).Count -eq 1) 'repeated rebuild retains correct document count and source version'
+Require ($indexed.count -eq $demoHotelIds.Count -and @(Request "$geoUrl&q=updated" -Token $a).Count -eq 1) 'repeated rebuild retains correct document count and source version'
 $indexUri = "http://127.0.0.1:$env:STAYORA_ES_PORT/stayora-hotels"
 $document = Invoke-RestMethod -Uri "$indexUri/_doc/2" -TimeoutSec 5
 $oldVersion = [long]$document._version - 1

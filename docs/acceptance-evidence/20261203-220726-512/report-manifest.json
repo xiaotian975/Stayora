@@ -1,0 +1,107 @@
+{
+  "scope": "Copies of original machine reports; source evidence is unchanged",
+  "reports": [
+    {
+      "name": "closeout.json",
+      "originalPath": "evidence/phase8/closeout-20261203-220726-512/closeout.json",
+      "sha256": "7a75b48fd920e6a1e27bb0f8cf29955515bbf038833c50f50f57294266af9421",
+      "bytes": 5279
+    },
+    {
+      "name": "independent-review.json",
+      "originalPath": "evidence/phase8/closeout-20261203-220726-512/independent-review.json",
+      "sha256": "34d82c9c048b5669cb847150fcd6acfd62541c46bc817bffd94937510545430c",
+      "bytes": 13103
+    },
+    {
+      "name": "source-identity.json",
+      "originalPath": "evidence/phase8/closeout-20261203-220726-512/source-identity.json",
+      "sha256": "f263fe174e50da1cb839fa25dbc0bab46efc5881e2cff01b39b0383383959f55",
+      "bytes": 40324
+    },
+    {
+      "name": "application-artifacts.json",
+      "originalPath": "evidence/phase8/closeout-20261203-220726-512/initial-application-artifacts.json",
+      "sha256": "768800b46d7abc775f4a2b9b3b53178d6e03410c709ef0caa51f6d2a5752e4fd",
+      "bytes": 3183
+    },
+    {
+      "name": "fault-results.json",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+      "sha256": "24885e225d1509fb1fa6d83bc190e81ef2b8327b2fa33693f5881c4d84284a39",
+      "bytes": 30683
+    },
+    {
+      "name": "fault-summary.json",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/summary.json",
+      "sha256": "de96e8cfb8e819c4552d213c3656d665b0b372e0465f0de9aa27ca85657f4fda",
+      "bytes": 237
+    },
+    {
+      "name": "invariants.tsv",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2",
+      "bytes": 351
+    },
+    {
+      "name": "f13-native-sendback.json",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/f13-native-sendback.json",
+      "sha256": "9e73d248c337a78a356bb3ecec967fa39ffc68e031d2fb1e55f75c505660ca70",
+      "bytes": 397
+    },
+    {
+      "name": "f13-dlq-query.txt",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/f13-dlq-query.log",
+      "sha256": "c14ffbb3f897c1b16f6012141401249fd12a48f2dea081e1c00d77db9b811ffa",
+      "bytes": 196
+    },
+    {
+      "name": "f14-cache-pending.json",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/f14-cache-pending.json",
+      "sha256": "5e6a16dfeb447f997a200632eef66bd175990d4dbc13c10f25114d1a81c401e5",
+      "bytes": 620
+    },
+    {
+      "name": "f14-cache-after.json",
+      "originalPath": "evidence/phase8/faults-20261203-220726-512/f14-cache-after.json",
+      "sha256": "78fc574043e6e970f601d7127d5e5bd6bf5c066ef5ae51d52999fc47d5d01460",
+      "bytes": 616
+    },
+    {
+      "name": "P01-results.jsonl",
+      "originalPath": "evidence/phase8/perf-P01-20261203-121255-722/results.jsonl",
+      "sha256": "8be060eee8d0fc1dc892e1b95344e32182e85e817dce1b170917aefb032a7f7c",
+      "bytes": 6231
+    },
+    {
+      "name": "P03-results.jsonl",
+      "originalPath": "evidence/phase8/perf-P03-20261203-221614-845/results.jsonl",
+      "sha256": "438e2c48fb4fda3c4125ba08a241daac29755195b1b43004eda3b8bdd4ac6d48",
+      "bytes": 12002
+    },
+    {
+      "name": "P04-summary.json",
+      "originalPath": "evidence/phase8/p04-20261203-225842-513/summary.json",
+      "sha256": "fc3619b245755b30e34ad6adbd9600b6a7ca5b0aa59f96dcdc8a23dca7081251",
+      "bytes": 150
+    },
+    {
+      "name": "P04-results.txt",
+      "originalPath": "evidence/phase8/p04-20261203-225842-513/results.log",
+      "sha256": "9b7c5483a160d39d99bb2c7224bc128aea631b182c7a3747ed693cafb4a43d37",
+      "bytes": 8316
+    },
+    {
+      "name": "business-phase3-results.txt",
+      "originalPath": "evidence/phase3/20261203-200254-517/results.log",
+      "sha256": "b59c80c71716bef6f9634922a0e02457470962a76799ad3b160f30b9881463fa",
+      "bytes": 8364
+    },
+    {
+      "name": "business-phase7-results.txt",
+      "originalPath": "evidence/phase7/20261203-200548-911/results.log",
+      "sha256": "2b206127176d57297fe37804b7458bc0feee68e612f097c1a683b267e89b1614",
+      "bytes": 17202
+    }
+  ]
+}

@@ -27,6 +27,6 @@ JWT 使用 HS256，签发者为 `https://auth.stayora.local`，受众为 `stayor
 
 ## 演示数据
 
-`demo` profile 初始化两名普通用户 `demo-user-a`、`demo-user-b`、一名运营用户 `demo-operator`、两家酒店、四条房型和六间物理房。先同步目录，再由运营调用 `POST /operator/catalog/demo-occupancy?baseDate=YYYY-MM-DD&seed=42` 更新三条演示占用。
+`demo` profile 初始化两名普通用户 `demo-user-a`、`demo-user-b`、一名运营用户 `demo-operator`、五家酒店、十条房型和十五间物理房。先同步目录，再由运营调用 `POST /operator/catalog/demo-occupancy?baseDate=YYYY-MM-DD&seed=42` 更新三条演示占用。
 
 验收脚本检查签名、过期、签发者、受众、角色越权、非法日期、房间编号冲突、跨酒店绑定、停用后可用数下降和种子数量。样例令房型 101 的两个房间各占一晚，证明两个单日各剩一间房时，连续两晚仍可返回 0。

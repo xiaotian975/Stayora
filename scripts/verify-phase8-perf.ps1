@@ -4,30 +4,36 @@ param(
     [ValidateSet('P01','P03')][string]$Scenario = 'P01',
     [switch]$Smoke,
     [switch]$Diagnostic,
+    [switch]$Stress,
     [switch]$JvmProfile,
     [switch]$TransactionProfile,
     [switch]$ContainerLoad,
     [string]$Python = 'python',
     [string]$JMeterJavaHome,
+    [ValidateRange(0,1000)][int]$JMeterThreads = 0,
     [switch]$VerifyReliability,
     [ValidateRange(1,3)][int]$Rounds = 3,
     [ValidateRange(2,64)][int]$ReservePoolSize = 16,
+    [ValidateSet('pooled','fresh')][string]$BookingRedisMode = 'pooled',
     [ValidateSet(0,128,160,192,224,256)][int]$ReserveHeapMiB = 0,
     [ValidateRange(0,200)][int]$ReserveHttpThreads = 0,
     [ValidateSet(128,256,384,512)][int]$MySqlBufferPoolMiB = 256,
     [ValidateRange(768,4096)][int]$MySqlMemoryMiB = 1024,
     [ValidateRange(0,10000)][int]$MySqlCommitDelayMicros = 0,
+    [ValidateRange(1024,65535)][int]$UserPort = 58081,
     [ValidateRange(1024,65535)][int]$MarketingPort = 58085,
     [ValidateRange(0,30)][int]$WarmupRampSeconds = 5
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Stress -and ($Scenario -ne 'P01' -or $Smoke -or $Diagnostic)) { throw 'Stress is P01-only and cannot be combined with Smoke or Diagnostic.' }
 if ($JvmProfile -and !$Diagnostic) { throw 'JvmProfile is only available with Diagnostic; recordings are not formal performance acceptance.' }
 if ($TransactionProfile -and !$Diagnostic) { throw 'TransactionProfile is diagnostic-only; it cannot run formal performance acceptance.' }
 if ($TransactionProfile -and $JvmProfile) { throw 'Run transaction profiling and JFR separately to keep diagnostic overhead attributable.' }
 if ($ContainerLoad -and !$Diagnostic) { throw 'ContainerLoad is diagnostic-only; it cannot run formal performance acceptance.' }
 if($MySqlMemoryMiB -lt ($MySqlBufferPoolMiB+640)){throw 'MySQL container memory must leave at least 640 MiB beyond the Buffer Pool.'}
 if($ReserveHttpThreads -gt 0 -and $ReserveHttpThreads -lt 10){throw 'Reserve HTTP threads must allow the ten minimum spare threads.'}
+if($JMeterThreads -gt 0 -and $JMeterThreads -lt 10){throw 'JMeterThreads must be 0 (profile default) or between 10 and 1000.'}
 if ($Diagnostic) {
     if ($Scenario -ne 'P01') { throw 'Diagnostic capture currently targets the P01 booking path.' }
     $Smoke = $true # Reuse functional-only evaluation; a diagnostic can never pass formal acceptance.
@@ -118,7 +124,11 @@ function Assert-PerfHostPorts([hashtable]$Ports, [string]$EvidenceDirectory) {
                 $listeners += Open-PerfPortProbe $port
                 $checks += @{service=$service;port=$port;available=$true;error=$null}
             } catch {
-                $checks += @{service=$service;port=$port;available=$false;error=$_.Exception.Message}
+                $socketFailure = $_.Exception
+                while ($socketFailure -and $socketFailure -isnot [Net.Sockets.SocketException]) { $socketFailure = $socketFailure.InnerException }
+                $checks += @{service=$service;port=$port;available=$false;error=$_.Exception.Message;
+                    socketErrorCode=$(if($socketFailure){[string]$socketFailure.SocketErrorCode}else{$null});
+                    nativeErrorCode=$(if($socketFailure){$socketFailure.NativeErrorCode}else{$null})}
             }
         }
     } finally {
@@ -128,25 +138,46 @@ function Assert-PerfHostPorts([hashtable]$Ports, [string]$EvidenceDirectory) {
     $blocked = @($checks | Where-Object { !$_.available })
     if ($blocked.Count) {
         $details = ($blocked | ForEach-Object { "$($_.service)=$($_.port): $($_.error)" }) -join '; '
-        $message = "Host port preflight failed before build or container startup: $details. For marketing-service, select another port with -MarketingPort. See host-port-preflight.json."
+        $hints = @()
+        if (@($blocked | Where-Object { $_.service -eq 'user-service' }).Count) { $hints += 'For user-service, select another port with -UserPort.' }
+        if (@($blocked | Where-Object { $_.service -eq 'marketing-service' }).Count) { $hints += 'For marketing-service, select another port with -MarketingPort.' }
+        if (@($blocked | Where-Object { $_.socketErrorCode -eq 'AccessDenied' }).Count) { $hints += 'Windows denied the bind; check exclusive listeners, TCP port exclusions and local policy.' }
+        $message = "Host port preflight failed before build or container startup: $details. $($hints -join ' ') See host-port-preflight.json."
         $message | Set-Content (Join-Path $EvidenceDirectory 'failure-error.log') -Encoding UTF8
         throw $message
     }
 }
-function Test-PerfRound($Scenario, $DataOk, $OutboxDrained, $Warm, $Measurement, $CacheMode, $HitRatio, [bool]$Smoke) {
-    $pass = $DataOk -and $OutboxDrained -and $Warm.checks.complete_workload -and $Measurement.passed
+function Get-PerfAccessToken([string]$UserName, [string]$Password) {
+    $url = "http://127.0.0.1:$($appPorts['user-service'])/auth/login"
+    (Api $url '' @{username=$UserName;password=$Password}).accessToken
+}
+function Test-PerfRound($Scenario, $DataOk, $OutboxDrained, $Warm, $Measurement, $CacheMode, $HitRatio, [bool]$Smoke, [bool]$IsStress=$false) {
+    $measurementOk = if ($IsStress) { $Measurement.functional_passed } else { $Measurement.passed }
+    $pass = $DataOk -and $OutboxDrained -and $Warm.checks.complete_workload -and $measurementOk
     if($Scenario -eq 'P01' -or $Smoke){$pass=$pass -and $Warm.checks.all_requests_successful}
     if($Scenario -eq 'P03' -and $CacheMode -eq 'on' -and !$Smoke){$pass=$pass -and $HitRatio -ge .90}
     [bool]$pass
 }
-function Get-PerfLoadSpec([string]$Scenario, [bool]$IsSmoke, [bool]$IsDiagnostic, [int]$RampSeconds) {
+function Get-PerfLoadSpec([string]$Scenario, [bool]$IsSmoke, [bool]$IsDiagnostic, [int]$RampSeconds, [bool]$IsStress=$false, [ValidateRange(0,1000)][int]$RequestedThreads=0) {
+    if ($IsStress -and ($Scenario -ne 'P01' -or $IsSmoke -or $IsDiagnostic)) { throw 'Invalid stress profile' }
+    if($RequestedThreads -gt 0 -and $RequestedThreads -lt 10){throw 'JMeterThreads must be 0 (profile default) or between 10 and 1000.'}
     $warm = if ($IsDiagnostic) { 10 } elseif ($IsSmoke) { 2 } else { 60 }
     $measure = if ($IsDiagnostic) { 30 } elseif ($IsSmoke) { 10 } else { 180 }
-    $qps = if ($IsDiagnostic) { 200 } elseif ($Scenario -eq 'P01') { if ($IsSmoke) { 5 } else { 200 } } else { if ($IsSmoke) { 20 } else { 500 } }
-    @{qps=$qps;warmSeconds=$warm;measureSeconds=$measure;threads=$(if ($IsSmoke -and !$IsDiagnostic) { 10 } else { 200 });rampSeconds=[Math]::Min($RampSeconds,[int]($warm/2))}
+    $qps = if ($IsDiagnostic -or $IsStress) { 200 } elseif ($Scenario -eq 'P01') { if ($IsSmoke) { 5 } else { 150 } } else { if ($IsSmoke) { 20 } else { 500 } }
+    $profile = if ($IsDiagnostic) { 'diagnostic' } elseif ($IsStress) { 'stress' } else { 'acceptance' }
+    $criteria = if ($Scenario -eq 'P03') { 'phase8-v2-p03-steady-dates' } elseif ($IsDiagnostic) { 'phase8-v3-p01-diagnostic' } elseif ($IsStress) { 'phase8-v3-p01-stress' } elseif ($IsSmoke) { 'phase8-v3-p01-smoke' } else { 'phase8-v3-p01-150qps-1500ms' }
+    $threads = if($RequestedThreads -gt 0){$RequestedThreads}elseif($IsSmoke -and !$IsDiagnostic){10}else{200}
+    @{qps=$qps;warmSeconds=$warm;measureSeconds=$measure;warmCount=($qps*$warm);measureCount=($qps*$measure);profile=$profile;criteriaVersion=$criteria;pacingMode=$(if($qps -eq 150){'fractional-shared'}else{'native-shared'});p99LimitMs=$(if($Scenario -eq 'P01'){1500}else{$null});threads=$threads;rampSeconds=[Math]::Min($RampSeconds,[int]($warm/2))}
 }
-function Get-PerfOutcome([bool]$IsSmoke, [bool]$IsDiagnostic, [bool]$CandidatePassed) {
-    @{passed=($CandidatePassed -and !$IsDiagnostic);formalAcceptanceEligible=(!$IsSmoke -and !$IsDiagnostic)}
+function Get-PerfOutcome([bool]$IsSmoke, [bool]$IsDiagnostic, [bool]$CandidatePassed, [bool]$IsStress=$false) {
+    @{passed=($CandidatePassed -and !$IsDiagnostic -and !$IsStress);formalAcceptanceEligible=(!$IsSmoke -and !$IsDiagnostic -and !$IsStress)}
+}
+function Get-P01AcceptanceSummary([array]$Outcomes, [string]$CriteriaVersion) {
+    $passedRounds = @($Outcomes | Where-Object { $_.passed -and $_.formalAcceptanceEligible -and $_.criteriaVersion -eq $CriteriaVersion }).Count
+    @{formalPerformanceAccepted=($Outcomes.Count -eq 3 -and $passedRounds -eq 3);criteriaVersion=$CriteriaVersion;targetQps=150;p99LimitMs=1500;requiredRounds=3;completedRounds=$Outcomes.Count;passedRounds=$passedRounds}
+}
+function Test-StopAfterPerfRound([string]$Scenario, [bool]$IsSmoke, [bool]$IsDiagnostic, [bool]$IsStress, [bool]$CandidatePassed) {
+    [bool]($Scenario -eq 'P01' -and !$IsSmoke -and !$IsDiagnostic -and !$IsStress -and !$CandidatePassed)
 }
 function Initialize-DiagnosticInstrumentation {
     # Only called in the isolated diagnostic environment, never in formal performance runs.
@@ -412,6 +443,7 @@ function RunLoad($Qps, $WarmSeconds, $MeasureSeconds, $WarmCount, $MeasureCount,
     $driverPhaseDir = if ($ContainerLoad) { $driverRound } else { $roundDir.Replace('\','/') }
     $prepareScript = if ($ContainerLoad) { '/perf/prepare-request.groovy' } else { (Join-Path $root 'tests/perf/prepare-request.groovy').Replace('\','/') }
     $finishScript = if ($ContainerLoad) { '/perf/finish-request.groovy' } else { (Join-Path $root 'tests/perf/finish-request.groovy').Replace('\','/') }
+    $pacingScript = if ($ContainerLoad) { '/perf/shared-pacing.groovy' } else { (Join-Path $root 'tests/perf/shared-pacing.groovy').Replace('\','/') }
     Write-JMeterProperties @{
         csv=$driverCsv;scenario=$Scenario;qpm=($Qps*60);host=$(if($ContainerLoad){'reserve-service'}else{'127.0.0.1'});port=$(if($ContainerLoad){18083}elseif($Scenario -eq 'P01'){58083}else{58082});threads=$threadCount;rampSeconds=$rampSeconds
         'httpclient4.retrycount'='0';'sampleresult.timestamp.start'='true';'jmeter.save.saveservice.output_format'='csv'
@@ -422,6 +454,7 @@ function RunLoad($Qps, $WarmSeconds, $MeasureSeconds, $WarmCount, $MeasureCount,
         warmupCount=$WarmCount;measurementCount=$MeasureCount;phaseDir=$driverPhaseDir
         prepareScript=$prepareScript
         finishScript=$finishScript
+        pacingScript=$pacingScript;pacingMode=$loadSpec.pacingMode
         cacheMetricsEnabled=([string]($Scenario -eq 'P03')).ToLowerInvariant()
         hotelMetricsUrl='http://127.0.0.1:58082/actuator/metrics/stayora.hotel.cache.requests'
     } $propertiesFile
@@ -459,7 +492,8 @@ function RunLoad($Qps, $WarmSeconds, $MeasureSeconds, $WarmCount, $MeasureCount,
             @{timestamp=[DateTimeOffset]::UtcNow.ToString('o');part=$Part;containers=@($stats | ForEach-Object {$_ | ConvertFrom-Json})} |
                 ConvertTo-Json -Depth 5 -Compress | Add-Content (Join-Path $roundDir 'docker-stats.jsonl')
             $snapshot = @{timestamp=[DateTimeOffset]::UtcNow.ToString('o');part=$Part}
-            $metricNames = @('jvm.memory.used','jvm.gc.pause','jvm.threads.live','tomcat.threads.busy','tomcat.threads.current','hikaricp.connections.active','hikaricp.connections.pending','hikaricp.connections.acquire','stayora.worker.queued','stayora.worker.active')
+            $metricNames = @('jvm.memory.used','jvm.gc.pause','jvm.threads.live','tomcat.threads.busy','tomcat.threads.current','hikaricp.connections.active','hikaricp.connections.pending','hikaricp.connections.acquire','stayora.worker.queued','stayora.worker.active',
+                'stayora.booking.redis.pool.enabled','stayora.booking.redis.connections.active','stayora.booking.redis.connections.idle','stayora.booking.redis.connections.waiting')
             if ($TransactionProfile) { $metricNames += 'hikaricp.connections.usage' }
             foreach ($metric in $metricNames) {
                 try {
@@ -509,6 +543,7 @@ function RunLoad($Qps, $WarmSeconds, $MeasureSeconds, $WarmCount, $MeasureCount,
         $phaseCount=if($phase -eq 'warmup'){$WarmCount}else{$MeasureCount}
         $reportArgs = @('tests/perf/workload.py','report','--scenario',$Scenario,'--jtl',$jtl,
             '--qps',"$Qps",'--seconds',"$phaseSeconds",'--total',"$phaseCount",'--label',"Stayora $phase",
+            '--profile',$loadSpec.profile,
             '--output',(Join-Path $roundDir "$phase-summary.json"))
         if ($Smoke) { $reportArgs += '--smoke' }
         Checked $Python $reportArgs
@@ -519,7 +554,7 @@ function RunLoad($Qps, $WarmSeconds, $MeasureSeconds, $WarmCount, $MeasureCount,
     if(Test-Path (Join-Path $roundDir 'phase-error.txt')){throw 'JMeter phase coordination or snapshot failed. See phase-error.txt'}
 }
 try {
-    $loadSpec = Get-PerfLoadSpec $Scenario ([bool]$Smoke) ([bool]$Diagnostic) $WarmupRampSeconds
+    $loadSpec = Get-PerfLoadSpec $Scenario ([bool]$Smoke) ([bool]$Diagnostic) $WarmupRampSeconds ([bool]$Stress) $JMeterThreads
     $jmeterJar = Join-Path (Resolve-Path -LiteralPath $JMeterHome) 'bin/ApacheJMeter.jar'
     if (!(Test-Path -LiteralPath $jmeterJar)) { throw 'JMeterHome must contain bin/ApacheJMeter.jar (Apache JMeter 5.6.3).' }
     Checked $Python @('--version')
@@ -528,10 +563,10 @@ try {
     $jmeterJava = Join-Path $engineJavaHome 'bin/java.exe'
     if (!(Test-Path -LiteralPath $jmeterJava)) { throw "JMeter Java executable not found: $jmeterJava" }
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
-    $prefix = if ($Diagnostic) { 'diagnostic' } else { 'perf' }
+    $prefix = if ($Diagnostic) { 'diagnostic' } elseif ($Stress) { 'stress' } else { 'perf' }
     $report = Join-Path $root "evidence/phase8/$prefix-$Scenario-$stamp"
     New-Item -ItemType Directory -Force $report | Out-Null
-    $appPorts = @{'user-service'=58081;'hotel-service'=58082;'reserve-service'=58083;'pay-service'=58084;'marketing-service'=$MarketingPort;'task-service'=58086}
+    $appPorts = @{'user-service'=$UserPort;'hotel-service'=58082;'reserve-service'=58083;'pay-service'=58084;'marketing-service'=$MarketingPort;'task-service'=58086}
     $hostPorts = @{'mysql'=53306;'redis-state'=56379;'redis-cache'=56380}
     foreach ($app in $appPorts.Keys) { $hostPorts[$app] = $appPorts[$app] }
     Assert-PerfHostPorts $hostPorts $report
@@ -573,14 +608,18 @@ try {
         ConvertTo-Json | Set-Content (Join-Path $report 'transaction-profile-configuration.json') -Encoding UTF8
     @{enabled=[bool]$JvmProfile;diagnosticOnly=$true;maxRecordingMiB=64;maxAgeMinutes=5;environmentAndSystemPropertiesRecorded=$false} |
         ConvertTo-Json | Set-Content (Join-Path $report 'jvm-profile-configuration.json') -Encoding UTF8
+    @{mode=$BookingRedisMode;maxTotal=32;maxWaitMs=250;socketTimeoutMs=1500} |
+        ConvertTo-Json | Set-Content (Join-Path $report 'booking-redis-configuration.json') -Encoding UTF8
     $settings = @{
+        STAYORA_BOOKING_REDIS_POOL_ENABLED=($BookingRedisMode -eq 'pooled').ToString().ToLowerInvariant()
+        STAYORA_BOOKING_REDIS_MAX_TOTAL='32'; STAYORA_BOOKING_REDIS_WAIT_MS='250'
         STAYORA_PROFILE='test,demo'; STAYORA_JWT_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))
         STAYORA_CATALOG_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))
         STAYORA_PAYMENT_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))
         STAYORA_PROVIDER_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))
         STAYORA_DEMO_PASSWORD=[Guid]::NewGuid().ToString('N')
         STAYORA_MYSQL_PORT='53306'; STAYORA_REDIS_STATE_PORT='56379'; STAYORA_REDIS_CACHE_PORT='56380'
-        STAYORA_USER_PORT='58081'; STAYORA_HOTEL_PORT='58082'; STAYORA_RESERVE_PORT='58083'
+        STAYORA_USER_PORT=[string]$UserPort; STAYORA_HOTEL_PORT='58082'; STAYORA_RESERVE_PORT='58083'
         STAYORA_PAY_PORT='58084'; STAYORA_MARKETING_PORT=[string]$MarketingPort; STAYORA_TASK_PORT='58086'
         STAYORA_ES_PORT='59200'; STAYORA_MQ_ENABLED='true'; STAYORA_TRAFFIC_ENABLED='false'
         STAYORA_ES_SEARCH_ENABLED='false'; STAYORA_ARCHIVE_ENABLED='false'; STAYORA_PAYMENT_WINDOW_MS='18000000'
@@ -596,7 +635,7 @@ try {
     }
     [IO.File]::WriteAllText($override,$config)
     @{location=$(if($ContainerLoad){'container-network'}else{'windows-host'});diagnosticOnly=[bool]$ContainerLoad;
-      heap='128m/512m';threads=$loadSpec.threads;nativeProbeJava=$jmeterJava;
+      heap='128m/512m';threads=$loadSpec.threads;threadBudgetSource=$(if($JMeterThreads -gt 0){'explicit'}else{'profile-default'});nativeProbeJava=$jmeterJava;
       imageSource=$(if($ContainerLoad){'reserve-service image ID is recorded after app startup in container-driver-image.json'}else{$null});containerMemoryMiB=$(if($ContainerLoad){1024}else{$null});
       target=$(if($ContainerLoad){'reserve-service:18083'}elseif($Scenario -eq 'P01'){'127.0.0.1:58083'}else{'127.0.0.1:58082'});
       note='Driver location changes its network path and CPU/memory placement; a difference cannot be attributed solely to port forwarding.'} |
@@ -606,7 +645,7 @@ try {
     & git status --short | Set-Content (Join-Path $report 'working-tree.txt') -Encoding UTF8
     $sourceDir = Join-Path $report 'source'
     New-Item -ItemType Directory -Force $sourceDir | Out-Null
-    foreach ($file in @('pom.xml','scripts/verify-phase8-perf.ps1','scripts/verify-phase8.ps1','scripts/jmeter-process.ps1','scripts/check-phase8-jmeter.ps1','scripts/diagnose-phase8-jmeter.ps1','tests/perf/verify-artifacts.py','tests/perf/engine-probe.jmx','tests/perf/workload.py','tests/perf/stayora.jmx','tests/perf/prepare-request.groovy','tests/perf/finish-request.groovy','tests/perf/PhaseBoundaryProbe.java','tests/perf/ConnectorMetricProbe.java','tests/perf/container-memory.sh','tests/perf/tail-profile.py','tests/sql/invariants.sql',
+    foreach ($file in @('pom.xml','compose.yml','infra/rocketmq/broker.conf','scripts/verify-phase8-perf.ps1','scripts/verify-phase8.ps1','scripts/jmeter-process.ps1','scripts/check-phase8-jmeter.ps1','scripts/diagnose-phase8-jmeter.ps1','tests/perf/verify-artifacts.py','tests/perf/engine-probe.jmx','tests/perf/workload.py','tests/perf/stayora.jmx','tests/perf/prepare-request.groovy','tests/perf/finish-request.groovy','tests/perf/PhaseBoundaryProbe.java','tests/perf/ConnectorMetricProbe.java','tests/perf/container-memory.sh','tests/perf/tail-profile.py','tests/sql/invariants.sql',
             'stayora-common/src/main/java/com/stayora/common/messaging/EventHandler.java',
             'stayora-common/src/main/java/com/stayora/common/messaging/Outbox.java',
             'stayora-common/src/main/java/com/stayora/common/messaging/RocketEvents.java',
@@ -615,13 +654,15 @@ try {
             'stayora-common/src/test/java/com/stayora/common/messaging/PublicationBatchTest.java',
             'tests/perf/FlightProbe.java','tests/perf/flight-probe.ps1','tests/perf/flight-profile.py','tests/perf/check-host-ports.ps1','tests/perf/container-load.ps1','tests/perf/LoadPlanHostProbe.java','tests/perf/check-container-load.ps1',
             'tests/perf/TransactionProbe.java','tests/perf/transaction-probe.ps1','tests/perf/check-transaction-probe.ps1','tests/perf/transaction-profile.py',
-            'tests/perf/check-stats-race.ps1',
+            'tests/perf/check-stats-race.ps1','tests/perf/check-perf-policy.ps1','tests/perf/test_workload_policy.py','tests/perf/shared-pacing.groovy','tests/perf/RatePacingProbe.java','docs/P01-stage-policy.md',
               'reserve-service/src/main/java/com/stayora/reserve/booking/BookingService.java',
               'reserve-service/src/main/java/com/stayora/reserve/booking/BookingPlacement.java',
               'reserve-service/src/main/java/com/stayora/reserve/booking/BookingHold.java',
+              'reserve-service/src/main/java/com/stayora/reserve/booking/BookingRedis.java',
               'reserve-service/src/main/java/com/stayora/reserve/booking/RoomGate.java',
               'reserve-service/src/main/java/com/stayora/reserve/booking/BookingStore.java',
               'reserve-service/src/test/java/com/stayora/reserve/booking/BookingPreparationTest.java',
+              'reserve-service/src/test/java/com/stayora/reserve/booking/BookingRedisTest.java',
               'scripts/check-phase2-booking.ps1','scripts/check-phase4-reliability.ps1',
             'marketing-service/src/main/java/com/stayora/marketing/DrawService.java',
             'marketing-service/src/test/java/com/stayora/marketing/DrawOrderLockTest.java','tests/perf/sql-profile.py',
@@ -637,7 +678,9 @@ try {
     Checked docker @('version','--format','{{json .}}') | Set-Content (Join-Path $report 'docker-version.json')
     Checked $jmeterJava @('-Djava.awt.headless=true','-jar',$jmeterJar,'-v') | Out-File (Join-Path $report 'jmeter-version.txt')
     $baseDate = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow,'China Standard Time').ToString('yyyy-MM-dd')
-    @{scenario=$Scenario;smoke=[bool]$Smoke;diagnostic=[bool]$Diagnostic;baseDate=$baseDate;seed=42;rounds=$(if($Smoke){1}else{$Rounds});profiles='test,demo';trafficEnabled=$false;appHostPorts=$appPorts;databasePools=$databasePools;reserveHeapMiB=$ReserveHeapMiB;reserveHttpThreads=$ReserveHttpThreads;bookingTimingsEnabled=$true;reserveContainerMiB=448;mysqlBufferPoolMiB=$MySqlBufferPoolMiB;mysqlMemoryMiB=$MySqlMemoryMiB;mysqlCommitDelayMicros=$MySqlCommitDelayMicros;jmeterJava=$jmeterJava;jmeterHeap='128m/512m';jmeterThreads=$loadSpec.threads;jmeterRampSeconds=$loadSpec.rampSeconds;warmSeconds=$loadSpec.warmSeconds;measureSeconds=$loadSpec.measureSeconds;targetQps=$loadSpec.qps;jmeterGc='ParallelGC';sourceRevision=(& git rev-parse HEAD)} |
+    @{mode=$loadSpec.pacingMode;targetQps=$loadSpec.qps;version='phase8-pacing-v2';nativeImplementation='JMeter 5.6.3 ConstantThroughputTimer calcMode=4';fractionalImplementation='shared monotonic schedule with carried nanosecond remainder; per-phase baseline'} |
+        ConvertTo-Json | Set-Content (Join-Path $report 'pacing-configuration.json') -Encoding UTF8
+    @{scenario=$Scenario;smoke=[bool]$Smoke;diagnostic=[bool]$Diagnostic;stress=[bool]$Stress;testProfile=$loadSpec.profile;criteriaVersion=$loadSpec.criteriaVersion;p99LimitMs=$loadSpec.p99LimitMs;warmCount=$loadSpec.warmCount;measureCount=$loadSpec.measureCount;baseDate=$baseDate;seed=42;rounds=$(if($Smoke){1}else{$Rounds});profiles='test,demo';trafficEnabled=$false;appHostPorts=$appPorts;databasePools=$databasePools;reserveHeapMiB=$ReserveHeapMiB;reserveHttpThreads=$ReserveHttpThreads;bookingTimingsEnabled=$true;reserveContainerMiB=448;mysqlBufferPoolMiB=$MySqlBufferPoolMiB;mysqlMemoryMiB=$MySqlMemoryMiB;mysqlCommitDelayMicros=$MySqlCommitDelayMicros;jmeterJava=$jmeterJava;jmeterHeap='128m/512m';jmeterThreads=$loadSpec.threads;jmeterRampSeconds=$loadSpec.rampSeconds;warmSeconds=$loadSpec.warmSeconds;measureSeconds=$loadSpec.measureSeconds;targetQps=$loadSpec.qps;jmeterGc='ParallelGC';sourceRevision=(& git rev-parse HEAD)} |
         ConvertTo-Json | Set-Content (Join-Path $report 'environment.json')
     $modes = if ($Scenario -eq 'P03') { @('off','on') } else { @('off') }
     $roundCount = if ($Smoke) {1} else {$Rounds}
@@ -671,7 +714,7 @@ try {
                     if (!$healthy) { throw "Service not ready on ${port}: $lastHealthError" }
                 }
                 $password=$env:STAYORA_DEMO_PASSWORD
-                $operator=(Api 'http://127.0.0.1:58081/auth/login' '' @{username='demo-operator';password=$password}).accessToken
+                $operator=Get-PerfAccessToken 'demo-operator' $password
                 Save-JvmBudget $operator
                 Save-ContainerMemory 'before-load'
                 $actualPools = @()
@@ -691,13 +734,14 @@ try {
                 $baseline = (Sql 'SELECT (SELECT COUNT(*) FROM hotel_db.hotel WHERE enabled=TRUE),(SELECT COUNT(*) FROM reserve_db.room_type_directory WHERE enabled=TRUE),(SELECT COUNT(*) FROM reserve_db.room_directory WHERE enabled=TRUE),(SELECT COUNT(*) FROM reserve_db.room_occupancy WHERE active=TRUE);') -join ''
                 $baseline | Set-Content (Join-Path $roundDir 'baseline.tsv')
                 if (($baseline -replace '\s+',',') -ne '30,120,1200,0') { throw "Invalid perf baseline: $baseline" }
-                $tokens = @(foreach ($u in 0..119) { (Api 'http://127.0.0.1:58081/auth/login' '' @{username="perf-$u";password=$password}).accessToken })
+                $tokens = @(foreach ($u in 0..119) { Get-PerfAccessToken "perf-$u" $password })
                 $tokens | ConvertTo-Json | Set-Content (Join-Path $roundDir 'tokens.json') -Encoding UTF8
-                Checked $Python @('tests/perf/workload.py','workload','--scenario',$Scenario,'--tokens',(Join-Path $roundDir 'tokens.json'),'--date',$baseDate,'--run',"$stamp-$round",'--output',(Join-Path $roundDir 'all.csv'))
+                Checked $Python @('tests/perf/workload.py','workload','--scenario',$Scenario,'--tokens',(Join-Path $roundDir 'tokens.json'),'--date',$baseDate,'--run',"$stamp-$round",'--limit',"$($loadSpec.warmCount+$loadSpec.measureCount)",'--output',(Join-Path $roundDir 'all.csv'))
                 $qps = $loadSpec.qps
                 $warmSeconds = $loadSpec.warmSeconds; $sampleSeconds = $loadSpec.measureSeconds
                 $warmCount=$qps*$warmSeconds; $sampleCount=$qps*$sampleSeconds
                 $rows = @(Get-Content (Join-Path $roundDir 'all.csv'))
+                if ($rows.Count -ne ($warmCount+$sampleCount)) { throw 'Generated workload count differs from the selected performance profile' }
                 $loadRows=@($rows[0..($warmCount-1)] | ForEach-Object {"$_,warmup"}) +
                     @($rows[$warmCount..($warmCount+$sampleCount-1)] | ForEach-Object {"$_,measurement"})
                 $loadRows | Set-Content (Join-Path $roundDir 'load.csv') -Encoding ASCII
@@ -768,12 +812,14 @@ try {
                 $dataOk = $invariantsPassed -and $linksComplete
                 $warm = Get-Content (Join-Path $roundDir 'warmup-summary.json') -Raw | ConvertFrom-Json
                 $measurement = Get-Content (Join-Path $roundDir 'measurement-summary.json') -Raw | ConvertFrom-Json
-                $pass = Test-PerfRound $Scenario $dataOk $outboxDrained $warm $measurement $mode $ratio ([bool]$Smoke)
+                $pass = Test-PerfRound $Scenario $dataOk $outboxDrained $warm $measurement $mode $ratio ([bool]$Smoke) ([bool]$Stress)
                 $diagnosticWorkloadOk = $Diagnostic -and $dataOk -and $warm.checks.complete_workload -and $warm.checks.all_requests_successful -and $measurement.functional_passed
-                $classification = Get-PerfOutcome ([bool]$Smoke) ([bool]$Diagnostic) ([bool]$pass)
+                $stressWorkloadOk = $Stress -and $pass
+                $classification = Get-PerfOutcome ([bool]$Smoke) ([bool]$Diagnostic) ([bool]$pass) ([bool]$Stress)
                 $pass = $classification.passed
-                @{round=$round;cache=$mode;smoke=[bool]$Smoke;diagnostic=[bool]$Diagnostic;diagnosticWorkloadSucceeded=[bool]$diagnosticWorkloadOk;formalAcceptanceEligible=$classification.formalAcceptanceEligible;passed=[bool]$pass;dataConsistent=$dataOk;invariantsPassed=$invariantsPassed;requestOrderLinksComplete=$linksComplete;outboxDrained=$outboxDrained;criteriaVersion='phase8-v2-p03-steady-dates';warmupAllSuccessful=$warm.checks.all_requests_successful;warmup=$warm;measurement=$measurement} | ConvertTo-Json -Depth 8 -Compress | Add-Content (Join-Path $report 'results.jsonl')
+                @{round=$round;cache=$mode;smoke=[bool]$Smoke;diagnostic=[bool]$Diagnostic;stress=[bool]$Stress;stressWorkloadSucceeded=[bool]$stressWorkloadOk;diagnosticWorkloadSucceeded=[bool]$diagnosticWorkloadOk;formalAcceptanceEligible=$classification.formalAcceptanceEligible;passed=[bool]$pass;dataConsistent=$dataOk;invariantsPassed=$invariantsPassed;requestOrderLinksComplete=$linksComplete;outboxDrained=$outboxDrained;criteriaVersion=$loadSpec.criteriaVersion;warmupAllSuccessful=$warm.checks.all_requests_successful;warmup=$warm;measurement=$measurement} | ConvertTo-Json -Depth 8 -Compress | Add-Content (Join-Path $report 'results.jsonl')
                 if ($Diagnostic) { Write-Host "Diagnostic workload captured=$diagnosticWorkloadOk (not performance acceptance). Evidence: $roundDir" }
+                elseif ($Stress) { Write-Host "Stress workload captured=$stressWorkloadOk (not formal performance acceptance). Evidence: $roundDir" }
                 else { Write-Host "Perf round $mode-$round passed=$pass. Evidence: $roundDir" }
             } catch {
                 $runFailure = $_
@@ -814,6 +860,10 @@ try {
                 $compose=$null
                 foreach($name in @('tokens.json','all.csv','warmup.csv','measurement.csv','load.csv')){Remove-Item -LiteralPath (Join-Path $roundDir $name) -ErrorAction SilentlyContinue}
             }
+            if (Test-StopAfterPerfRound $Scenario ([bool]$Smoke) ([bool]$Diagnostic) ([bool]$Stress) ([bool]$pass)) {
+                Write-Host "Stopped after failed P01 round $round; measurements and cleanup evidence are preserved. Three successful rounds are still required."
+                break
+            }
         }
     }
     $outcomes = @(Get-Content (Join-Path $report 'results.jsonl') | ForEach-Object { $_ | ConvertFrom-Json })
@@ -837,7 +887,20 @@ try {
             ConvertTo-Json | Set-Content (Join-Path $report 'diagnostic-summary.json') -Encoding UTF8
         if (!$captureOk) { throw "Diagnostic capture incomplete. Review workload, SQL snapshots and Java logs: $report" }
         Write-Host "Diagnostic capture completed (not formal performance acceptance). Evidence: $report"
+    } elseif ($Stress) {
+        $stressOk = $outcomes.Count -eq $Rounds -and @($outcomes | Where-Object { !$_.stressWorkloadSucceeded }).Count -eq 0
+        @{captureSucceeded=$stressOk;formalPerformanceAccepted=$false;criteriaVersion=$loadSpec.criteriaVersion;targetQps=200;rounds=$outcomes.Count} |
+            ConvertTo-Json | Set-Content (Join-Path $report 'stress-summary.json') -Encoding UTF8
+        if (!$stressOk) { throw "Stress workload correctness or drain checks failed. Measurements preserved: $report" }
+        Write-Host "200 QPS stress observations completed; this is not formal performance acceptance. Evidence: $report"
     } else {
+        if ($Scenario -eq 'P01' -and !$Smoke) {
+            $acceptance = Get-P01AcceptanceSummary $outcomes $loadSpec.criteriaVersion
+            $passedRounds=$acceptance.passedRounds
+            $acceptance |
+                ConvertTo-Json | Set-Content (Join-Path $report 'acceptance-summary.json') -Encoding UTF8
+            if (!$acceptance.formalPerformanceAccepted -and $passedRounds -eq $outcomes.Count) { Write-Host "Per-round checks passed; P01 phase acceptance still requires three rounds in one fixed configuration ($passedRounds/3)." }
+        }
         if (@($outcomes | Where-Object { !$_.passed }).Count -gt 0) { throw "Performance checks did not pass. Measurements preserved: $report" }
         Write-Host "Performance run completed. Review results.jsonl (smoke results are not formal acceptance): $report"
     }

@@ -29,6 +29,11 @@ def peak(values):
 
 
 def describe(directory):
+    measurement = read_json(directory / "measurement-summary.json")
+    limit = (measurement.get("latency_limit_ms") or 200) if measurement.get("scenario") == "P01" else None
+    comparison = measurement.get("latency_comparison", "<") if limit is not None else None
+    violates = ((lambda value: value > limit) if comparison == "<=" else
+                (lambda value: value >= limit)) if limit is not None else (lambda value: False)
     with (directory / "load.jtl").open(encoding="utf-8-sig", newline="") as handle:
         formal = [row for row in csv.DictReader(handle) if row["label"] == "Stayora measurement"]
     if not formal:
@@ -41,6 +46,7 @@ def describe(directory):
     for second, values in buckets.items():
         ordered = sorted(values)
         bursts.append(dict(second=second, requests=len(values), at_least_200ms=sum(v >= 200 for v in values),
+                           latency_violations=sum(violates(v) for v in values),
                            p99_ms=ordered[math.ceil(len(values) * .99) - 1], max_ms=max(values)))
     snapshots = read_jsonl(directory / "metrics.jsonl")
     stats = read_jsonl(directory / "docker-stats.jsonl")
@@ -52,10 +58,13 @@ def describe(directory):
     gc_max = peak(metric(row, "jvm.gc.pause", "MAX") for row in snapshots)
     return dict(
         scope="Descriptive samples, not request-level attribution; resource and SQL samples include warmup and background work",
-        formal_population="All measurement-labelled rows, including late arrivals; official acceptance is preserved in measurement",
-        measurement=read_json(directory / "measurement-summary.json"),
+        measurement_population="All measurement-labelled rows, including late arrivals; original acceptance is preserved in measurement",
+        measurement=measurement,
+        latency_limit_ms=limit,
+        latency_comparison=comparison,
+        measurement_latency_violations=sum(violates(int(row["elapsed"])) for row in formal) if limit is not None else None,
         formal_requests_at_least_200ms=sum(int(row["elapsed"]) >= 200 for row in formal),
-        worst_seconds=sorted(bursts, key=lambda row: row["at_least_200ms"], reverse=True)[:12],
+        worst_seconds=sorted(bursts, key=lambda row: row["latency_violations"], reverse=True)[:12],
         reserve_memory=dict(samples=len(percentages), peak_percent=peak(percentages),
                             samples_at_least_95_percent=sum(value >= 95 for value in percentages)),
         connections=dict(peak_pending=peak(metric(row, "hikaricp.connections.pending") for row in snapshots),

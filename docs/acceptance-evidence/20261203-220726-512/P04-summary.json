@@ -1,0 +1,5 @@
+{
+    "scope":  "P04 deterministic deployed faults; controlled maintenance; not throughput acceptance",
+    "checks":  74,
+    "passed":  true
+}

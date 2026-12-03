@@ -1,0 +1,1010 @@
+{
+  "F01": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "failed or killed placement left no order",
+        "timeMs": 1796307021096
+      },
+      {
+        "label": "known rollback releases the exact Redis token",
+        "timeMs": 1796307022606
+      },
+      {
+        "label": "rolled-back placement leaves the coupon unlocked",
+        "timeMs": 1796307022965
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307023261,
+        "service": "reserve-service",
+        "rule": "F01-1",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307022999,
+            "rule": "F01-1",
+            "point": "com.stayora.reserve.booking.BookingHold.execute@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "failed or killed placement left no order",
+        "timeMs": 1796307024850
+      },
+      {
+        "label": "unavailable compensation persists its pending-release marker",
+        "timeMs": 1796307025322
+      },
+      {
+        "label": "automatic recovery releases the original token after Redis returns",
+        "timeMs": 1796307027936
+      },
+      {
+        "label": "recovered original room and interval remain bookable",
+        "timeMs": 1796307028027
+      },
+      {
+        "label": "successful adjacent order has its exact token in both day slices",
+        "timeMs": 1796307029903,
+        "orderNo": "7d91815c-2877-48e4-a3a8-64551b315a92"
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307030185,
+        "service": "reserve-service",
+        "rule": "F01-2",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307029960,
+            "rule": "F01-2",
+            "point": "com.stayora.reserve.booking.BookingHold.execute@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "precommit process death interrupts the actual client request",
+        "timeMs": 1796307031388
+      },
+      {
+        "label": "failed or killed placement left no order",
+        "timeMs": 1796307031736
+      },
+      {
+        "label": "crashed attempt token is absent from every day slice",
+        "timeMs": 1796307042213,
+        "attemptToken": "2deaa71a-6340-4740-88da-e8a381bd77d8"
+      },
+      {
+        "label": "crash cleanup preserves the adjacent successful order and its exact Redis members",
+        "timeMs": 1796307044224
+      },
+      {
+        "label": "precommit crash cleans both day slices and permits the same room and interval",
+        "timeMs": 1796307044397
+      }
+    ]
+  },
+  "F02": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "client receives no response after the upstream commit",
+        "timeMs": 1796307044739
+      },
+      {
+        "label": "proxy confirms exactly one upstream booking committed",
+        "timeMs": 1796307044789
+      },
+      {
+        "label": "lookup and same-key retry resolve the committed original order",
+        "timeMs": 1796307044848,
+        "orderNo": "183bdd67-0772-442c-8b82-e957aeccf4ad"
+      },
+      {
+        "label": "lost response creates exactly one occupancy",
+        "timeMs": 1796307045318
+      }
+    ]
+  },
+  "F03": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307045471,
+        "service": "reserve-service",
+        "rule": "F03-3",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307045439,
+            "rule": "F03-3",
+            "point": "com.stayora.reserve.booking.BookingHold.execute@exit",
+            "action": "THROW",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "Lua wrote its original token into every day slice before the result was lost",
+        "timeMs": 1796307047410
+      },
+      {
+        "label": "failed or killed placement left no order",
+        "timeMs": 1796307047840
+      },
+      {
+        "label": "uncertain Lua result recovers without a leaked hold or false sold-out",
+        "timeMs": 1796307052063
+      }
+    ]
+  },
+  "F04": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "missing-delay fixture has no delayed-consumer receipt",
+        "timeMs": 1796307076476
+      },
+      {
+        "label": "same scanned order releases its coupon",
+        "timeMs": 1796307077302,
+        "recoveryMs": 24391
+      },
+      {
+        "label": "repeated scan does not close the order twice",
+        "timeMs": 1796307077720
+      },
+      {
+        "label": "same coupon and physical room can be booked after scan cleanup",
+        "timeMs": 1796307077760
+      }
+    ]
+  },
+  "F05": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307078345,
+        "service": "pay-service",
+        "rule": "F05-4",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307078128,
+            "rule": "F05-4",
+            "point": "com.stayora.common.messaging.Outbox.claimAfterAcknowledging@enter",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "broker-confirmed publication is interrupted before SENT",
+        "timeMs": 1796307079201,
+        "eventId": "18a0573f-92f4-4195-9e90-2199a13bfa54"
+      },
+      {
+        "label": "same event is actually republished after sender death",
+        "timeMs": 1796307108667
+      },
+      {
+        "label": "republished capture has one business receipt",
+        "timeMs": 1796307109065
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307110132,
+        "service": "reserve-service",
+        "rule": "F05-5",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307109867,
+            "rule": "F05-5",
+            "point": "com.stayora.common.messaging.RocketEvents.consumeMessages@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "consumer inbox committed before listener returns its ACK",
+        "timeMs": 1796307110974,
+        "eventId": "95dcb6c7-1a9e-4e55-a87e-ba9e81b900e3"
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307119820,
+        "service": "reserve-service",
+        "rule": "f05-redelivery-494b22db",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307119719,
+            "rule": "f05-redelivery-494b22db",
+            "point": "com.stayora.common.messaging.Outbox.consumeBatch@enter",
+            "action": "OBSERVE",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "post-commit pre-ACK process death redelivers without duplicate business effect",
+        "timeMs": 1796307120274
+      }
+    ]
+  },
+  "F06": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "legitimate signed FAILED arrives before CAPTURED",
+        "timeMs": 1796307120581
+      },
+      {
+        "label": "later failure cannot downgrade confirmed success",
+        "timeMs": 1796307120969
+      },
+      {
+        "label": "actual charge with no callback is recovered automatically",
+        "timeMs": 1796307136524,
+        "recoveryMs": 15441
+      },
+      {
+        "label": "capture after expiry remains terminal and is refunded once",
+        "timeMs": 1796307139745
+      }
+    ]
+  },
+  "F07": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "provider refund committed while the caller lost its response",
+        "timeMs": 1796307142466,
+        "refundNo": "dc345062-52da-442d-ae81-06c10216017c"
+      },
+      {
+        "label": "refund retry resolves the stable original refund number exactly once",
+        "timeMs": 1796307143388
+      },
+      {
+        "label": "settlement committed while its response was lost",
+        "timeMs": 1796307145071,
+        "settlementNo": "2e085269-ae2e-4ee5-9743-a60fec5dc940"
+      },
+      {
+        "label": "settlement retry resolves the stable original number",
+        "timeMs": 1796307145565
+      }
+    ]
+  },
+  "F08": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "booking commits locally while payment and marketing are both stopped",
+        "timeMs": 1796307148842
+      },
+      {
+        "label": "booking performs no hidden payment-order write",
+        "timeMs": 1796307149201
+      },
+      {
+        "label": "stopped payment entry fails explicitly without accepting a new payment",
+        "timeMs": 1796307151261
+      },
+      {
+        "label": "marketing outage fails the draw request within the client deadline",
+        "timeMs": 1796307153321,
+        "responseKind": "transport unavailable or 502/503"
+      },
+      {
+        "label": "unavailable draw creates no hidden result or stock debit",
+        "timeMs": 1796307153769
+      },
+      {
+        "label": "retry after marketing recovery resolves one queryable draw",
+        "timeMs": 1796307164698
+      }
+    ]
+  },
+  "F09": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "both hotel instances prime the same free-room snapshot",
+        "timeMs": 1796307165059
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307165670,
+        "service": "hotel-peer",
+        "rule": "F09-6",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307165566,
+            "rule": "F09-6",
+            "point": "com.stayora.hotel.HotelCache.invalidateLocal@enter",
+            "action": "SKIP",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "one peer misses exactly one L1 invalidation broadcast",
+        "timeMs": 1796307165696
+      },
+      {
+        "label": "both instances converge after the missed broadcast",
+        "timeMs": 1796307170008,
+        "convergenceMs": 4311,
+        "orderNo": "ddeaf4bc-4a1b-4cfb-adc2-897925b47d8e"
+      }
+    ]
+  },
+  "F10": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "missing payment-side records cannot produce an actual settlement",
+        "timeMs": 1796307173195
+      },
+      {
+        "label": "missing funds records retain a queryable pending settlement and failure marker",
+        "timeMs": 1796307173533,
+        "tradeNo": "e7470f00-9521-45ee-b4e9-aec4ad8a377b"
+      }
+    ]
+  },
+  "F11": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307175436,
+        "service": "pay-service",
+        "rule": "F11-7",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307175173,
+            "rule": "F11-7",
+            "point": "com.stayora.pay.PaymentStore.create@enter",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "read-snapshot/create/close interleaving stays terminal: enter",
+        "timeMs": 1796307176583
+      },
+      {
+        "label": "closed payment creation cannot introduce a charge: enter",
+        "timeMs": 1796307176945
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307177305,
+        "service": "pay-service",
+        "rule": "F11-8",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307177032,
+            "rule": "F11-8",
+            "point": "com.stayora.pay.PaymentStore.create@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "read-snapshot/create/close interleaving stays terminal: exit",
+        "timeMs": 1796307178208
+      },
+      {
+        "label": "closed payment creation cannot introduce a charge: exit",
+        "timeMs": 1796307178616
+      }
+    ]
+  },
+  "F12": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307179653,
+        "service": "reserve-service",
+        "rule": "F12-9",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307179420,
+            "rule": "F12-9",
+            "point": "com.stayora.reserve.booking.BookingPlacement.place@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "rebuild is waiting on the placement transaction before draining",
+        "timeMs": 1796307180045
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307180066,
+        "service": "reserve-peer",
+        "rule": "F12-10",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307180063,
+            "rule": "F12-10",
+            "point": "com.stayora.reserve.booking.RoomRebuild.restore@enter",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "rebuild begins only after the prior writer commits",
+        "timeMs": 1796307180422
+      },
+      {
+        "label": "completed namespace includes the drained committed order",
+        "timeMs": 1796307181089
+      },
+      {
+        "label": "two reserve instances expose the same occupancy after switch",
+        "timeMs": 1796307181162
+      }
+    ]
+  },
+  "F13": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307185561,
+        "service": "reserve-service",
+        "rule": "F13-12",
+        "events": [
+          {
+            "sequence": 4,
+            "timeMs": 1796307185376,
+            "rule": "F13-12",
+            "point": "com.stayora.common.messaging.Outbox.consumeBatch@enter",
+            "action": "THROW",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307185572,
+        "service": "reserve-service",
+        "rule": "F13-11",
+        "events": [
+          {
+            "sequence": 3,
+            "timeMs": 1796307185374,
+            "rule": "F13-11",
+            "point": "com.stayora.common.messaging.RocketEvents.consume@enter",
+            "action": "EXHAUST",
+            "hit": 1
+          },
+          {
+            "sequence": 5,
+            "timeMs": 1796307185395,
+            "rule": "F13-11",
+            "action": "EXHAUST_REQUEST",
+            "point": "org.apache.rocketmq.client.impl.MQClientAPIImpl.consumerSendMessageBack@enter",
+            "consumerGroup": "stayora-reserve-capture",
+            "originalMaxReconsumeTimes": 5,
+            "requestedMaxReconsumeTimes": 0,
+            "eventId": "ede0935f-6d74-42ed-9f7c-03d8ee046168"
+          }
+        ]
+      },
+      {
+        "label": "failure alert identifies the exact event and consumer group",
+        "timeMs": 1796307186417,
+        "alerts": [
+          {
+            "consumer_name": "stayora-reserve-capture",
+            "event_id": "ede0935f-6d74-42ed-9f7c-03d8ee046168",
+            "updated_ms": 1796307185376,
+            "last_error": "java.lang.IllegalStateException: Acceptance fault: F13-12"
+          }
+        ]
+      },
+      {
+        "label": "SENT does not imply the failed consumer applied its business effect",
+        "timeMs": 1796307186427
+      },
+      {
+        "label": "selected original event requests exhaustion in the actual native send-back call",
+        "timeMs": 1796307186434,
+        "requests": [
+          {
+            "sequence": 5,
+            "timeMs": 1796307185395,
+            "rule": "F13-11",
+            "action": "EXHAUST_REQUEST",
+            "point": "org.apache.rocketmq.client.impl.MQClientAPIImpl.consumerSendMessageBack@enter",
+            "consumerGroup": "stayora-reserve-capture",
+            "originalMaxReconsumeTimes": 5,
+            "requestedMaxReconsumeTimes": 0,
+            "eventId": "ede0935f-6d74-42ed-9f7c-03d8ee046168"
+          }
+        ]
+      },
+      {
+        "label": "broker DLQ query by original event ID returns its message",
+        "timeMs": 1796307190644,
+        "eventId": "ede0935f-6d74-42ed-9f7c-03d8ee046168",
+        "fixture": "acceptance agent marks only the selected message and requests maxReconsumeTimes=0 in its native send-back; Broker stores the actual DLQ message"
+      },
+      {
+        "label": "original-ID replay repairs the missing effect once and clears its failure alert",
+        "timeMs": 1796307191442
+      }
+    ]
+  },
+  "F14": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307192467,
+        "service": "hotel-service",
+        "rule": "F14-13",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307192233,
+            "rule": "F14-13",
+            "point": "com.stayora.hotel.HotelCache.load@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "delayed old source loader cannot return or refill old availability",
+        "timeMs": 1796307193481
+      },
+      {
+        "label": "both cache levels contain the pre-change value",
+        "timeMs": 1796307193508,
+        "snapshots": {
+          "hotel-service": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          },
+          "hotel-peer": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          }
+        }
+      },
+      {
+        "label": "Redis contains the exact primed snapshot and a bounded positive TTL",
+        "timeMs": 1796307193868,
+        "cache": {
+          "key": "stayora:hotel:value:t102:2027-01-16/2027-01-17/false:a741a530-9652-4640-bca8-50919432edfb:e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "generation": "e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "value": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          },
+          "epoch": "a741a530-9652-4640-bca8-50919432edfb",
+          "pttlMs": 29756
+        }
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307194218,
+        "service": "hotel-service",
+        "rule": "F14-14",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307194160,
+            "rule": "F14-14",
+            "point": "com.stayora.hotel.HotelCache.invalidate@enter",
+            "action": "SKIP",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "missing full invalidation leaves both cache levels temporarily old",
+        "timeMs": 1796307194238,
+        "snapshots": {
+          "hotel-service": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          },
+          "hotel-peer": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          }
+        }
+      },
+      {
+        "label": "the booked order has its committed authoritative occupancy",
+        "timeMs": 1796307194589,
+        "orderNo": "d22587e3-efd1-4925-85a2-ad998a1ab5d5"
+      },
+      {
+        "label": "lost event has not changed the Redis generation or cached value",
+        "timeMs": 1796307194906,
+        "cache": {
+          "key": "stayora:hotel:value:t102:2027-01-16/2027-01-17/false:a741a530-9652-4640-bca8-50919432edfb:e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "generation": "e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "value": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:13.493Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 1,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          },
+          "epoch": "a741a530-9652-4640-bca8-50919432edfb",
+          "pttlMs": 28714
+        },
+        "waitLimitSeconds": 33.714
+      },
+      {
+        "label": "both instances refresh within the observed TTL deadline",
+        "timeMs": 1796307224039,
+        "convergenceMs": 29449,
+        "remainingL2TtlMs": 28714,
+        "refreshGraceMs": 5000
+      },
+      {
+        "label": "TTL recovery replaces the original Redis value without an invalidation or manual cache reset",
+        "timeMs": 1796307224502,
+        "cache": {
+          "key": "stayora:hotel:value:t102:2027-01-16/2027-01-17/false:a741a530-9652-4640-bca8-50919432edfb:e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "generation": "e31675ae-e73a-484d-a0dc-e2987d1972ca",
+          "value": {
+            "roomTypeId": 102,
+            "asOf": "2026-12-03T14:13:43.703Z",
+            "stale": false,
+            "priceMinor": 45900,
+            "currency": "CNY",
+            "days": [
+              {
+                "date": "2027-01-16",
+                "availableCount": 0,
+                "priceMinor": 45900
+              }
+            ],
+            "availableCount": null
+          },
+          "epoch": "a741a530-9652-4640-bca8-50919432edfb",
+          "pttlMs": 40672
+        }
+      }
+    ]
+  },
+  "F15": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "rebuild has multiple real committed occupancies to replay",
+        "timeMs": 1796307225028
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307225769,
+        "service": "reserve-service",
+        "rule": "F15-15",
+        "events": [
+          {
+            "sequence": 6,
+            "timeMs": 1796307225532,
+            "rule": "F15-15",
+            "point": "com.stayora.reserve.booking.RoomRebuild.check@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "interrupted rebuild already wrote a partial new Redis namespace",
+        "timeMs": 1796307226517
+      },
+      {
+        "label": "actual process death interrupts the partial rebuild",
+        "timeMs": 1796307227413
+      },
+      {
+        "label": "partial failed namespace never switches after either instance restarts",
+        "timeMs": 1796307243280
+      },
+      {
+        "label": "only a complete new replay switches the namespace",
+        "timeMs": 1796307244004
+      },
+      {
+        "label": "new writes resume after the partner completes recovery",
+        "timeMs": 1796307244120
+      }
+    ]
+  },
+  "F16": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307244555,
+        "service": "reserve-service",
+        "rule": "F16-16",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307244399,
+            "rule": "F16-16",
+            "point": "com.stayora.common.messaging.Outbox.claimAfterAcknowledging@enter",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "first real sender owns an unexpired durable lease",
+        "timeMs": 1796307245357,
+        "eventId": "a264c7a7-34dc-468c-8011-62a475693354"
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307275316,
+        "service": "reserve-service",
+        "rule": "F16-17",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307275049,
+            "rule": "F16-17",
+            "point": "org.springframework.jdbc.core.JdbcTemplate.update@exit",
+            "action": "OBSERVE",
+            "hit": 1,
+            "updatedRows": 0
+          },
+          {
+            "sequence": 3,
+            "timeMs": 1796307275050,
+            "rule": "F16-17",
+            "point": "org.springframework.jdbc.core.JdbcTemplate.update@exit",
+            "action": "OBSERVE",
+            "hit": 2,
+            "updatedRows": 0
+          }
+        ]
+      },
+      {
+        "label": "late old sender update actually affects zero database rows",
+        "timeMs": 1796307275317
+      },
+      {
+        "label": "old lease cannot overwrite the new sender SENT state",
+        "timeMs": 1796307275556
+      },
+      {
+        "label": "takeover and late old sender retain one business consumption",
+        "timeMs": 1796307275792
+      }
+    ]
+  },
+  "F17": {
+    "status": "requires_current_business_suite",
+    "checks": []
+  },
+  "F18": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307283923,
+        "service": "reserve-service",
+        "rule": "F18-18",
+        "events": [
+          {
+            "sequence": 4,
+            "timeMs": 1796307283702,
+            "rule": "F18-18",
+            "point": "com.stayora.reserve.booking.BookingService.placeWithDeadlockRetry@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "placement transaction has committed before the process is killed",
+        "timeMs": 1796307284140,
+        "orderNo": "baf21756-d0aa-490e-9c34-85eab1b86506",
+        "attemptToken": "3558c265-25eb-4637-b556-50740230bd09"
+      },
+      {
+        "label": "postcommit process death loses the actual booking response",
+        "timeMs": 1796307284744
+      },
+      {
+        "label": "successful original order and token survive and are repaired, rather than aborted",
+        "timeMs": 1796307322168
+      },
+      {
+        "label": "precommit crash control group was independently tested by F01",
+        "timeMs": 1796307322169
+      }
+    ]
+  },
+  "F19": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307332799,
+        "service": "reserve-service",
+        "rule": "F19-19",
+        "events": [
+          {
+            "sequence": 1,
+            "timeMs": 1796307332525,
+            "rule": "F19-19",
+            "point": "com.stayora.reserve.booking.OrderLocation.lockId@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307333124,
+        "service": "reserve-service",
+        "rule": "F19-20",
+        "events": [
+          {
+            "sequence": 2,
+            "timeMs": 1796307333036,
+            "rule": "F19-20",
+            "point": "com.stayora.reserve.booking.OrderLocation.lockNumber@enter",
+            "action": "OBSERVE",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "concurrent archive/capture retains historical terminal identity: archive",
+        "timeMs": 1796307343807,
+        "orderNo": "b9c46d7f-53a7-4680-8de4-c55471f622a5"
+      },
+      {
+        "label": "repeated late capture refunds exactly once: archive",
+        "timeMs": 1796307344006
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307345812,
+        "service": "reserve-service",
+        "rule": "F19-21",
+        "events": [
+          {
+            "sequence": 3,
+            "timeMs": 1796307345745,
+            "rule": "F19-21",
+            "point": "com.stayora.reserve.booking.OrderLocation.lockNumber@exit",
+            "action": "BLOCK",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "exact fault checkpoint reached",
+        "timeMs": 1796307345834,
+        "service": "reserve-service",
+        "rule": "F19-22",
+        "events": [
+          {
+            "sequence": 4,
+            "timeMs": 1796307345819,
+            "rule": "F19-22",
+            "point": "com.stayora.reserve.booking.OrderLocation.lockId@enter",
+            "action": "OBSERVE",
+            "hit": 1
+          }
+        ]
+      },
+      {
+        "label": "concurrent archive/capture retains historical terminal identity: capture",
+        "timeMs": 1796307346613,
+        "orderNo": "a6bd258d-303a-48f6-bdf6-eab8fde7765f"
+      },
+      {
+        "label": "repeated late capture refunds exactly once: capture",
+        "timeMs": 1796307346825
+      },
+      {
+        "label": "ten final SQL invariants are zero",
+        "timeMs": 1796307347624
+      }
+    ]
+  }
+}

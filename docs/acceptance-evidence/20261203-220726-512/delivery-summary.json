@@ -1,0 +1,93 @@
+{
+  "deliveryAccepted": true,
+  "rawMachineReportsVerified": true,
+  "wholeProjectAccepted": false,
+  "project": "stayora-delivery-20261203-174337-071",
+  "evidence": "delivery-20261203-174337-071",
+  "cleanupExitCode": 0,
+  "passRecords": 78,
+  "flows": {
+    "cancel-refund": {
+      "requests": 45,
+      "assertions": 72
+    },
+    "paid-checkout-fixture": {
+      "requests": 20,
+      "assertions": 42
+    },
+    "checkout-settlement": {
+      "requests": 31,
+      "assertions": 41
+    }
+  },
+  "businessRecords": 10,
+  "persistenceSha256": "1400816953989942e8cebaa67461ca05103e33c3bb0c58c1b1ca8de8a18c063b",
+  "invariantsBeforeAndAfter": 10,
+  "inputs": [
+    {
+      "name": "delivery-result.json",
+      "bytes": 359,
+      "sha256": "c4e6e02776f1292e34688469a639477caad6d5a7dd2cdc8514d1aa8ca1f7ce88"
+    },
+    {
+      "name": "persistence-result.json",
+      "bytes": 566,
+      "sha256": "c3bd72ced0b2893247a3a81c219c536f75f33c4bd0dbe8f6ff5913ed600a1632"
+    },
+    {
+      "name": "persistence-before.jsonl",
+      "bytes": 1209,
+      "sha256": "1400816953989942e8cebaa67461ca05103e33c3bb0c58c1b1ca8de8a18c063b"
+    },
+    {
+      "name": "persistence-after.jsonl",
+      "bytes": 1209,
+      "sha256": "1400816953989942e8cebaa67461ca05103e33c3bb0c58c1b1ca8de8a18c063b"
+    },
+    {
+      "name": "invariants-before-restart.tsv",
+      "bytes": 351,
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "name": "invariants-after-restart.tsv",
+      "bytes": 351,
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "name": "results.log",
+      "bytes": 7474,
+      "sha256": "290796d0f4663a25838a494470f6e9a139d42fea0a355df4e3251df47c065268"
+    },
+    {
+      "name": "build.log",
+      "bytes": 232316,
+      "sha256": "cfe39d4d14596b1aad858d0a4e3f93e878ebe9c532ddc8146fd36facdf71b20c"
+    },
+    {
+      "name": "demo-fixtures.json",
+      "bytes": 1364,
+      "sha256": "bce38b0a416016401a6e0e7ab9931b4eb761019b817bc3a58b23424ffcd00921"
+    },
+    {
+      "name": "postman-runner-image.txt",
+      "bytes": 164,
+      "sha256": "21ecb042f56988c94abe7a95104255e298e40b6cd3c86075dff640c99d9bcb26"
+    },
+    {
+      "name": "postman-cancel-refund.json",
+      "bytes": 6001,
+      "sha256": "16e215475c792d8695ce5802dab90310b7fe722990b418e2be2cf1b54ba4ea05"
+    },
+    {
+      "name": "postman-paid-checkout-fixture.json",
+      "bytes": 3489,
+      "sha256": "806fa32206e818c7a36b9e51e343fe0ca68c93ded47bbdc108f9fd58d463aa89"
+    },
+    {
+      "name": "postman-checkout-settlement.json",
+      "bytes": 3561,
+      "sha256": "f31f79e71ec58f8219dea12abf698d292f07603036ab4f36527720027fc1541c"
+    }
+  ]
+}

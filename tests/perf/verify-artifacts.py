@@ -16,6 +16,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def content_digest(archive, nested_digests=None):
+    """Hash entry names/bytes, excluding ZIP timestamps; normalize rebuilt common jars."""
+    nested_digests = nested_digests or {}
+    entries = [(name, nested_digests[name] if name in nested_digests else digest(archive.read(name)))
+               for name in sorted(archive.namelist()) if not name.endswith("/")]
+    return digest(json.dumps(entries, separators=(",", ":")).encode("utf-8"))
+
+
 def verify(root):
     common = list((root / "stayora-common/target").glob("stayora-common-*.jar"))
     if len(common) != 1:
@@ -25,6 +33,7 @@ def verify(root):
     if not common_classes.is_dir() or not any(common_classes.rglob("*.class")):
         raise ValueError("Missing compiled common classes")
     with ZipFile(io.BytesIO(expected)) as archive:
+        common_content_sha256 = content_digest(archive)
         for path in common_classes.rglob("*"):
             if path.is_file():
                 entry = path.relative_to(common_classes).as_posix()
@@ -49,8 +58,10 @@ def verify(root):
                     if entry not in entries or archive.read(entry) != path.read_bytes():
                         raise ValueError("Stale application entry: " + service + "/" + entry)
                     checked += 1
+            content_sha256 = content_digest(archive, {nested[0]: common_content_sha256})
         results.append(dict(service=service, jar=str(jar.relative_to(root)),
                             sha256=digest(jar.read_bytes()), common_sha256=digest(expected),
+                            content_sha256=content_sha256, common_content_sha256=common_content_sha256,
                             checked_application_entries=checked))
     return dict(verified=True, common_jar=str(common[0].relative_to(root)), artifacts=results)
 

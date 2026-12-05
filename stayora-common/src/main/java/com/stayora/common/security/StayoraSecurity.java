@@ -65,6 +65,8 @@ public class StayoraSecurity {
         HttpSecurity stateless = http.csrf().disable()
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and();
+        // Receipt controllers also require the peer secret and dedicated internal connector.
+        stateless.authorizeRequests().antMatchers("/internal/events/**").permitAll();
         if (internalCatalog) {
             stateless.authorizeRequests().antMatchers("/internal/catalog/**").permitAll();
         }
@@ -75,6 +77,7 @@ public class StayoraSecurity {
             stateless.authorizeRequests().antMatchers(HttpMethod.POST, "/provider/callback").permitAll();
         }
         if (publicCatalog) {
+            stateless.authorizeRequests().antMatchers(HttpMethod.POST, "/room-types/*/quote").permitAll();
             stateless.authorizeRequests()
                     .antMatchers(HttpMethod.GET, "/hotels/**", "/room-types/**").permitAll();
         }

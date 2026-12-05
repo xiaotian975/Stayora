@@ -21,6 +21,11 @@ class PaymentEvents implements EventHandler {
 
     @Override public String tags() { return "ORDER_CANCELLED || ORDER_CLOSED || ORDER_COMPLETED || REFUND_REQUESTED"; }
 
+    @Override public boolean hasBusinessResult(EventEnvelope event) {
+        return payments.eventResult(event.type,event.aggregateId,
+                ("ORDER_CANCELLED".equals(event.type)||"ORDER_CLOSED".equals(event.type))?null:trade(event));
+    }
+
     @Override
     public void handle(EventEnvelope event) {
         switch (event.type) {

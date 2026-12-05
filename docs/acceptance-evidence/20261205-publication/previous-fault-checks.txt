@@ -1,0 +1,116 @@
+PASS F01 failed or killed placement left no order
+PASS F01 known rollback releases the exact Redis token
+PASS F01 rolled-back placement leaves the coupon unlocked
+PASS F01 exact fault checkpoint reached
+PASS F01 failed or killed placement left no order
+PASS F01 unavailable compensation persists its pending-release marker
+PASS F01 automatic recovery releases the original token after Redis returns
+PASS F01 recovered original room and interval remain bookable
+PASS F01 successful adjacent order has its exact token in both day slices
+PASS F01 exact fault checkpoint reached
+PASS F01 precommit process death interrupts the actual client request
+PASS F01 failed or killed placement left no order
+PASS F01 crashed attempt token is absent from every day slice
+PASS F01 crash cleanup preserves the adjacent successful order and its exact Redis members
+PASS F01 precommit crash cleans both day slices and permits the same room and interval
+PASS F02 client receives no response after the upstream commit
+PASS F02 proxy confirms exactly one upstream booking committed
+PASS F02 lookup and same-key retry resolve the committed original order
+PASS F02 lost response creates exactly one occupancy
+PASS F03 exact fault checkpoint reached
+PASS F03 Lua wrote its original token into every day slice before the result was lost
+PASS F03 failed or killed placement left no order
+PASS F03 uncertain Lua result recovers without a leaked hold or false sold-out
+PASS F04 missing-delay fixture has no delayed-consumer receipt
+PASS F04 same scanned order releases its coupon
+PASS F04 repeated scan does not close the order twice
+PASS F04 same coupon and physical room can be booked after scan cleanup
+PASS F05 exact fault checkpoint reached
+PASS F05 broker-confirmed publication is interrupted before SENT
+PASS F05 same event is actually republished after sender death
+PASS F05 republished capture has one business receipt
+PASS F05 exact fault checkpoint reached
+PASS F05 consumer inbox committed before listener returns its ACK
+PASS F05 exact fault checkpoint reached
+PASS F05 post-commit pre-ACK process death redelivers without duplicate business effect
+PASS F06 legitimate signed FAILED arrives before CAPTURED
+PASS F06 later failure cannot downgrade confirmed success
+PASS F06 actual charge with no callback is recovered automatically
+PASS F06 capture after expiry remains terminal and is refunded once
+PASS F07 provider refund committed while the caller lost its response
+PASS F07 refund retry resolves the stable original refund number exactly once
+PASS F07 settlement committed while its response was lost
+PASS F07 settlement retry resolves the stable original number
+PASS F08 booking commits locally while payment and marketing are both stopped
+PASS F08 booking performs no hidden payment-order write
+PASS F08 stopped payment entry fails explicitly without accepting a new payment
+PASS F08 marketing outage fails the draw request within the client deadline
+PASS F08 unavailable draw creates no hidden result or stock debit
+PASS F08 retry after marketing recovery resolves one queryable draw
+PASS F09 both hotel instances prime the same free-room snapshot
+PASS F09 exact fault checkpoint reached
+PASS F09 one peer misses exactly one L1 invalidation broadcast
+PASS F09 both instances converge after the missed broadcast
+PASS F10 missing payment-side records cannot produce an actual settlement
+PASS F10 missing funds records retain a queryable pending settlement and failure marker
+PASS F11 exact fault checkpoint reached
+PASS F11 read-snapshot/create/close interleaving stays terminal: enter
+PASS F11 closed payment creation cannot introduce a charge: enter
+PASS F11 exact fault checkpoint reached
+PASS F11 read-snapshot/create/close interleaving stays terminal: exit
+PASS F11 closed payment creation cannot introduce a charge: exit
+PASS F12 exact fault checkpoint reached
+PASS F12 rebuild is waiting on the placement transaction before draining
+PASS F12 exact fault checkpoint reached
+PASS F12 rebuild begins only after the prior writer commits
+PASS F12 completed namespace includes the drained committed order
+PASS F12 two reserve instances expose the same occupancy after switch
+PASS F13 exact fault checkpoint reached
+PASS F13 exact fault checkpoint reached
+PASS F13 failure alert identifies the exact event and consumer group
+PASS F13 SENT does not imply the failed consumer applied its business effect
+PASS F13 selected original event requests exhaustion in the actual native send-back call
+PASS F13 broker DLQ query by original event ID returns its message
+PASS F13 original-ID replay repairs the missing effect once and clears its failure alert
+PASS F14 exact fault checkpoint reached
+PASS F14 delayed old source loader cannot return or refill old availability
+PASS F14 both cache levels contain the pre-change value
+PASS F14 Redis contains the exact primed snapshot and a bounded positive TTL
+PASS F14 exact fault checkpoint reached
+PASS F14 missing full invalidation leaves both cache levels temporarily old
+PASS F14 the booked order has its committed authoritative occupancy
+PASS F14 lost event has not changed the Redis generation or cached value
+PASS F14 both instances refresh within the observed TTL deadline
+PASS F14 TTL recovery replaces the original Redis value without an invalidation or manual cache reset
+PASS F15 rebuild has multiple real committed occupancies to replay
+PASS F15 exact fault checkpoint reached
+PASS F15 interrupted rebuild already wrote a partial new Redis namespace
+PASS F15 actual process death interrupts the partial rebuild
+PASS F15 partial failed namespace never switches after either instance restarts
+PASS F15 only a complete new replay switches the namespace
+PASS F15 new writes resume after the partner completes recovery
+PASS F16 exact fault checkpoint reached
+PASS F16 first real sender owns an unexpired durable lease
+PASS F16 exact fault checkpoint reached
+PASS F16 late old sender update actually affects zero database rows
+PASS F16 old lease cannot overwrite the new sender SENT state
+PASS F16 takeover and late old sender retain one business consumption
+PASS F17 exact fault checkpoint reached
+PASS F17 first physical candidate has a real Lua hold before the database conflict
+PASS F17 database conflict on first held room falls through to the second physical room
+PASS F17 failed first candidate releases its exact token before keeping the second booking
+PASS F17 candidate retry creates one order and no duplicate successful request
+PASS F18 exact fault checkpoint reached
+PASS F18 placement transaction has committed before the process is killed
+PASS F18 postcommit process death loses the actual booking response
+PASS F18 successful original order and token survive and are repaired, rather than aborted
+PASS F18 precommit crash control group was independently tested by F01
+PASS F19 exact fault checkpoint reached
+PASS F19 exact fault checkpoint reached
+PASS F19 concurrent archive/capture retains historical terminal identity: archive
+PASS F19 repeated late capture refunds exactly once: archive
+PASS F19 exact fault checkpoint reached
+PASS F19 exact fault checkpoint reached
+PASS F19 concurrent archive/capture retains historical terminal identity: capture
+PASS F19 repeated late capture refunds exactly once: capture
+PASS F19 ten final SQL invariants are zero

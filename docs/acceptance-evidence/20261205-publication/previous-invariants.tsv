@@ -1,0 +1,10 @@
+overlapping_active_room_occupancies	0
+active_orders_without_exact_occupancy	0
+terminal_orders_with_active_occupancy	0
+invalid_order_identity_location	0
+incorrect_refund_amount	0
+refunded_and_settled_same_charge	0
+invalid_settlement_order	0
+locked_coupon_owner_mismatch	0
+prize_inventory_ledger_mismatch	0
+cancelled_order_with_usable_prize	0

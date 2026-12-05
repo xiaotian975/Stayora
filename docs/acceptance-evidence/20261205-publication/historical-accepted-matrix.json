@@ -1,0 +1,366 @@
+{
+  "date": "2026-12-03",
+  "meaning": "Current-version acceptance passed. Original machine reports were independently revalidated; historical gaps are preserved in the archived pre-closeout matrix.",
+  "faults": [
+    {
+      "id": "F01",
+      "title": "F01 Redis 写完，MySQL 回滚或进程退出",
+      "planLine": 214,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F01"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F01"
+        }
+      ],
+      "checkCount": 15
+    },
+    {
+      "id": "F02",
+      "title": "F02 MySQL 已提交，客户端没收到响应",
+      "planLine": 215,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F02"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F02"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F03",
+      "title": "F03 Redis 写结果不明或有效记录丢失",
+      "planLine": 216,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F03"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F03"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F04",
+      "title": "F04 延迟消息缺失",
+      "planLine": 217,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F04"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F04"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F05",
+      "title": "F05 重复消费和投递中断",
+      "planLine": 218,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F05"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F05"
+        }
+      ],
+      "checkCount": 8
+    },
+    {
+      "id": "F06",
+      "title": "F06 支付回调乱序、丢失和迟到",
+      "planLine": 219,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F06"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F06"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F07",
+      "title": "F07 退款或结算响应未知",
+      "planLine": 220,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F07"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F07"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F08",
+      "title": "F08 下游故障与缓存退化",
+      "planLine": 221,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F08"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F08"
+        }
+      ],
+      "checkCount": 6
+    },
+    {
+      "id": "F09",
+      "title": "F09 缓存失效与抽奖乱序",
+      "planLine": 222,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F09"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F09"
+        }
+      ],
+      "checkCount": 4
+    },
+    {
+      "id": "F10",
+      "title": "F10 对账发现额外扣款或记录缺失",
+      "planLine": 223,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F10"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F10"
+        }
+      ],
+      "checkCount": 2
+    },
+    {
+      "id": "F11",
+      "title": "F11 关单和支付单创建并发",
+      "planLine": 224,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F11"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F11"
+        }
+      ],
+      "checkCount": 6
+    },
+    {
+      "id": "F12",
+      "title": "F12 Redis 重建期间写入",
+      "planLine": 225,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F12"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F12"
+        }
+      ],
+      "checkCount": 6
+    },
+    {
+      "id": "F13",
+      "title": "F13 Broker 已确认但业务未生效",
+      "planLine": 226,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F13"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F13"
+        }
+      ],
+      "checkCount": 7
+    },
+    {
+      "id": "F14",
+      "title": "F14 缓存回填与版本更新竞争",
+      "planLine": 227,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F14"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F14"
+        }
+      ],
+      "checkCount": 10
+    },
+    {
+      "id": "F15",
+      "title": "F15 Redis 重建中断",
+      "planLine": 228,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F15"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F15"
+        }
+      ],
+      "checkCount": 7
+    },
+    {
+      "id": "F16",
+      "title": "F16 Outbox 租约超时接管",
+      "planLine": 229,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F16"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F16"
+        }
+      ],
+      "checkCount": 6
+    },
+    {
+      "id": "F17",
+      "title": "F17 首选房冲突但有备选房",
+      "planLine": 230,
+      "status": "passed",
+      "observed": "当前业务/P02 已验证抽奖资格及取消后旧支付事件不能重新开放资格。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase7/20261203-200548-911/results.log",
+          "label": "old payment cannot reopen cancelled qualification"
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "title": "F18 建单完成后短期限到期",
+      "planLine": 231,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F18"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F18"
+        }
+      ],
+      "checkCount": 5
+    },
+    {
+      "id": "F19",
+      "title": "F19 归档与迟到扣款",
+      "planLine": 232,
+      "status": "passed",
+      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "gap": "",
+      "evidence": [
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "case": "F19"
+        },
+        {
+          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
+          "case": "F19"
+        }
+      ],
+      "checkCount": 9
+    }
+  ],
+  "wholeProjectAccepted": true,
+  "closeout": "evidence/phase8/closeout-20261203-220726-512/closeout.json",
+  "independentReview": "evidence/phase8/closeout-20261203-220726-512/independent-review.json",
+  "historicalMatrix": "evidence/phase8/closeout-20261203-220726-512/acceptance-matrix-before-final-closeout.json"
+}

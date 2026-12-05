@@ -94,6 +94,10 @@ class CouponOperations implements EventHandler {
 
     @Override public String tags() { return "COUPON_ISSUED"; }
 
+    @Override public boolean hasBusinessResult(EventEnvelope event) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM coupon_grant WHERE grant_no=? AND issued=TRUE",Long.class,event.aggregateId)>0;
+    }
+
     @Override
     public void handle(EventEnvelope event) {
         try {

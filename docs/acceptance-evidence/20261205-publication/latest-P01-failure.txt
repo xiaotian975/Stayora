@@ -1,0 +1,8 @@
+﻿SQL failed
+At E:\Projects\Stayora\scripts\verify-phase8-perf.ps1:215 char:32
++     if ($LASTEXITCODE -ne 0) { throw 'SQL failed' }
++                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (SQL failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : SQL failed
+ 
+

@@ -193,6 +193,7 @@ public class RocketEvents {
             consumer.setConsumeThreadMin(2);
             consumer.setConsumeThreadMax(4);
             consumer.setConsumeMessageBatchMaxSize(8);
+            consumer.setPullInterval(100);
             consumer.setMaxReconsumeTimes(MAX_CONSUMER_RETRIES);
             try {
                 consumer.subscribe(handler.topic(), handler.tags());

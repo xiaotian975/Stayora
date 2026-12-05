@@ -65,6 +65,10 @@ public class ReserveCatalog {
             }
             jdbc.update("UPDATE room_type_directory SET catalog_version=?,price_minor=?,enabled=? WHERE id=?",
                     catalog.version, catalog.priceMinor, catalog.enabled, catalog.id);
+            jdbc.update("UPDATE room_type_directory SET max_guests=?,hourly_price_minor=?,package_price_minor=?,"
+                            + "package_name=?,package_description=? WHERE id=?",
+                    catalog.maxGuests, catalog.hourlyPriceMinor, catalog.packagePriceMinor,
+                    catalog.packageName, catalog.packageDescription, catalog.id);
         } catch (DataIntegrityViolationException ex) {
             throw conflict();
         }
@@ -122,7 +126,11 @@ public class ReserveCatalog {
 
     private static void validate(CatalogSnapshot catalog) {
         if (catalog.id < 1 || catalog.hotelId < 1 || catalog.version < 1 || catalog.priceMinor < 1
-                || catalog.rooms == null) {
+                || catalog.rooms == null || catalog.maxGuests < 1 || catalog.maxGuests > 6
+                || catalog.hourlyPriceMinor < 0 || catalog.packagePriceMinor < 0
+                || catalog.packageName == null || catalog.packageName.length() > 100
+                || catalog.packageDescription == null || catalog.packageDescription.length() > 500
+                || (catalog.packagePriceMinor > 0 && catalog.packageName.trim().isEmpty())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid catalog snapshot");
         }
         Set<Long> ids = new HashSet<>();

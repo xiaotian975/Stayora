@@ -18,7 +18,7 @@ import static org.junit.Assert.fail;
 
 public class OutboxBatchTest {
     @Test
-    public void appendsThreeEventsWithOneClockReadAndOneStatementInTheCallingTransaction() {
+    public void appendsEventsAndTheirResultContractsInTheCallingTransaction() {
         TrackingTransactions transactions = new TrackingTransactions();
         RecordingJdbc jdbc = new RecordingJdbc();
         Outbox outbox = new Outbox(jdbc, new TransactionTemplate(transactions), new ObjectMapper(), true);
@@ -33,7 +33,12 @@ public class OutboxBatchTest {
                     new Outbox.NewEvent("ROOM_OCCUPANCY_CHANGED", "order", Collections.singletonMap("orderNo", "order"), 0)));
             assertEquals(3, new java.util.HashSet<>(ids).size());
             assertEquals(1, jdbc.clockReads);
-            assertEquals(1, jdbc.updates);
+            assertEquals(2, jdbc.updates);
+            assertEquals(12,jdbc.resultArguments.length);
+            assertEquals(ids.get(0),jdbc.resultArguments[0]);
+            assertEquals("stayora-marketing-draw-orders",jdbc.resultArguments[1]);
+            assertEquals(31000L,jdbc.resultArguments[3]);
+            assertEquals(1831000L,jdbc.resultArguments[7]);
             assertEquals(24, jdbc.lastArguments.length);
             assertEquals(0, transactions.begun);
             assertEquals(0, transactions.committed);
@@ -224,6 +229,7 @@ public class OutboxBatchTest {
         boolean failSelection;
         String lastSql;
         Object[] lastArguments;
+        Object[] resultArguments;
         java.util.List<Outbox.Lease> pending = Collections.emptyList();
         final java.util.List<String> queriedStates = new java.util.ArrayList<>();
 
@@ -245,8 +251,8 @@ public class OutboxBatchTest {
 
         @Override
         public int update(String sql, Object... args) {
-            lastSql = sql;
-            lastArguments = args;
+            if(sql.startsWith("INSERT INTO event_result_check")) resultArguments=args;
+            else {lastSql = sql;lastArguments = args;}
             if (++updates == failOn) {
                 throw new DataAccessResourceFailureException("Injected acknowledgement failure");
             }

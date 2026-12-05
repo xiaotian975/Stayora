@@ -1,0 +1,117 @@
+{
+  "scope": "Latest full Maven verify before closeout-20261204-212150-915",
+  "tests": 92,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.stayora.hotel.CalendarBatchOrderTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.hotel.CatalogPeerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.hotel.SourceBulkheadTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.marketing.DrawOrderLockTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.BookingPreparationTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.BookingRedisTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.BookingSliceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.DemoCouponsConfigurationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.OrderEffectsClaimTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.reserve.booking.StayProductsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.BatchDrainTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.BoundedWorkerTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.ConsumerBatchTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.EventResultBatchTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.EventResultsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.OutboxBatchTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.messaging.PublicationBatchTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "name": "com.stayora.common.traffic.TrafficControlTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

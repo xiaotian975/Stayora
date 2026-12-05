@@ -1,4 +1,5 @@
 # Runs only in a new verification project. Never removes data volumes.
+. (Join-Path $PSScriptRoot 'file-hash.ps1')
 if ($project -notmatch '^stayora-(phase7|delivery)-[0-9-]+$') {
     throw 'Container recreation requires an owned, temporary verification project'
 }
@@ -52,8 +53,8 @@ $result = [ordered]@{
     sameVolumes = ($beforeVolumes -join "`n") -ceq ($afterVolumes -join "`n")
     sameBusinessRecords = ($before -join "`n") -ceq ($after -join "`n"); recordCount = $before.Count
     redisAofMarkerPreserved = $redisValue -ceq $probeValue
-    beforeSha256 = (Get-FileHash (Join-Path $evidence 'persistence-before.jsonl') -Algorithm SHA256).Hash
-    afterSha256 = (Get-FileHash (Join-Path $evidence 'persistence-after.jsonl') -Algorithm SHA256).Hash
+    beforeSha256 = (Get-StayoraFileHash (Join-Path $evidence 'persistence-before.jsonl') -Algorithm SHA256).Hash
+    afterSha256 = (Get-StayoraFileHash (Join-Path $evidence 'persistence-after.jsonl') -Algorithm SHA256).Hash
 }
 $result | ConvertTo-Json | Set-Content (Join-Path $evidence 'persistence-result.json')
 Require $result.containerRecreated 'MySQL container identity changes after down and up'

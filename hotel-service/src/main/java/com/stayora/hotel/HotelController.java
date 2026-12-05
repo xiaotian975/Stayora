@@ -99,6 +99,17 @@ public class HotelController {
         return result;
     }
 
+    @PostMapping("/room-types/{id}/quote")
+    public Object quote(@PathVariable long id, @RequestBody com.stayora.common.catalog.StayPlan plan) {
+        try { plan.validatePlan(); if(!plan.validAt(clock)) throw new IllegalArgumentException("Invalid dates"); }
+        catch (IllegalArgumentException invalid) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage()); }
+        if (!catalog.visibleType(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room type not found");
+        String key="quote/"+json.valueToTree(plan).toString();
+        Object result=traffic.request(TrafficControl.CALENDAR, Long.toString(id),
+                () -> cache.get("t"+id,key,() -> traffic.dependency("catalog.read",() -> catalogPeer.quote(id,plan))));
+        heat.record(id); return result;
+    }
+
     @GetMapping("/room-types/{id}/availability")
     public Availability stay(@PathVariable long id,
                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkInDate,

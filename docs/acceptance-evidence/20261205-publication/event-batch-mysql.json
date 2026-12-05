@@ -1,0 +1,15 @@
+{
+  "passed" : true,
+  "checks" : [ "actual MySQL processes one hundred mixed results", "one hundred results use two ledger writes", "retry preserves existing review reason", "missing result requeues the original event without a new identity", "unavailable peer leaves results retryable instead of verified", "peer outage cannot erase a known review", "remote probes execute outside database transactions" ],
+  "first" : {
+    "checked" : 100,
+    "verified" : 98,
+    "replayed" : 1
+  },
+  "firstLedgerWrites" : 2,
+  "unavailablePeer" : {
+    "checked" : 100,
+    "verified" : 0,
+    "replayed" : 0
+  }
+}

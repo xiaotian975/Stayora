@@ -18,10 +18,18 @@ import java.util.Map;
 @RequestMapping("/operator/events")
 class EventOperations {
     private final Outbox outbox;
+    private final EventResultReconciler results;
 
-    EventOperations(Outbox outbox) {
+    EventOperations(Outbox outbox, EventResultReconciler results) {
         this.outbox = outbox;
+        this.results = results;
     }
+
+    @GetMapping("/results/{id}")
+    Object results(@PathVariable String id) { return results.results(id); }
+
+    @PostMapping("/reconcile")
+    Object reconcile() { return results.run(); }
 
     @GetMapping("/aggregate/{id}")
     List<Map<String, Object>> history(@PathVariable String id) {

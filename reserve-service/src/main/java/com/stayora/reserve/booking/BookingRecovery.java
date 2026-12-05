@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 @EnableScheduling
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class BookingRecovery {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(BookingRecovery.class);
     private final BookingStore store;
     private final BookingService bookings;
 
@@ -19,11 +20,17 @@ public class BookingRecovery {
 
     @Scheduled(initialDelay = 5000, fixedDelay = 5000)
     public void settleExpiredRequests() {
-        for (Long requestId : store.expiredRequests()) {
-            store.abortExpired(requestId);
-        }
-        for (BookingState state : store.pendingReleases()) {
-            bookings.releaseFailedAttempt(state);
-        }
+        long cutoff = store.now();
+        final long[] requestCursor = {0}, releaseCursor = {0};
+        com.stayora.common.BatchDrain.run(1500, () -> store.expiredRequests(cutoff, requestCursor[0]), requestId -> {
+            requestCursor[0] = requestId;
+            try { store.abortExpired(requestId); }
+            catch (RuntimeException failure) { LOG.warn("Request recovery deferred requestId={}", requestId, failure); }
+        });
+        com.stayora.common.BatchDrain.run(1500, () -> store.pendingReleases(releaseCursor[0]), state -> {
+            releaseCursor[0] = state.id;
+            try { bookings.releaseFailedAttempt(state); }
+            catch (RuntimeException failure) { LOG.warn("Release recovery deferred requestId={}", state.id, failure); }
+        });
     }
 }

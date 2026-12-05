@@ -1,0 +1,55 @@
+{
+  "transformed": [
+    "com.stayora.common.messaging.Outbox",
+    "com.stayora.common.messaging.RocketEvents",
+    "com.stayora.reserve.booking.BookingHold",
+    "com.stayora.reserve.booking.BookingPlacement",
+    "com.stayora.reserve.booking.BookingService",
+    "com.stayora.reserve.booking.OrderArchive",
+    "com.stayora.reserve.booking.OrderLifecycle",
+    "com.stayora.reserve.booking.OrderLocation",
+    "com.stayora.reserve.booking.RoomRebuild",
+    "org.apache.rocketmq.client.impl.MQClientAPIImpl",
+    "org.springframework.jdbc.core.JdbcTemplate"
+  ],
+  "errors": [],
+  "events": [
+    {
+      "sequence": 1,
+      "timeMs": 1796387926752,
+      "rule": "F16-16",
+      "point": "com.stayora.common.messaging.Outbox.claimAfterAcknowledging@enter",
+      "action": "BLOCK",
+      "hit": 1
+    },
+    {
+      "sequence": 2,
+      "timeMs": 1796387958065,
+      "rule": "F16-17",
+      "point": "org.springframework.jdbc.core.JdbcTemplate.update@exit",
+      "action": "OBSERVE",
+      "hit": 1,
+      "updatedRows": 0
+    },
+    {
+      "sequence": 3,
+      "timeMs": 1796387958065,
+      "rule": "F16-17",
+      "point": "org.springframework.jdbc.core.JdbcTemplate.update@exit",
+      "action": "OBSERVE",
+      "hit": 2,
+      "updatedRows": 0
+    },
+    {
+      "sequence": 4,
+      "timeMs": 1796387967747,
+      "rule": "F17-18",
+      "point": "com.stayora.reserve.booking.BookingHold.execute@exit",
+      "action": "BLOCK",
+      "hit": 1
+    }
+  ],
+  "hits": {
+    "F17-18": 1
+  }
+}

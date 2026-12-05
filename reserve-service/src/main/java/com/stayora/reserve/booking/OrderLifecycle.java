@@ -28,6 +28,13 @@ public class OrderLifecycle {
         this.locations = locations;
     }
 
+    public boolean captureRecorded(String trade) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM order_capture_receipt WHERE trade_no=?",Long.class,trade)>0;
+    }
+    public boolean closeResultExists(String number) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM order_record WHERE order_no=? AND (status<>'PENDING_PAYMENT' OR expires_ms>UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000)",Long.class,number)>0;
+    }
+
     public Order snapshot(String number) {
         List<Order> rows = jdbc.query("SELECT order_no,user_id,payable_amount_minor,currency,expires_ms,status FROM order_record WHERE order_no=?",
                 (row, index) -> {
@@ -138,6 +145,9 @@ public class OrderLifecycle {
     public BookingStore.OrderView complete(String number) {
         requireRoomWrites();
         OrderRow order = lock(number);
+        if (jdbc.queryForObject("SELECT COUNT(*) FROM order_funds_audit WHERE order_id=? AND status='REVIEW_REQUIRED'",Long.class,order.id)>0) {
+            throw conflict("FUNDS_REVIEW_REQUIRED");
+        }
         if (!"COMPLETED".equals(order.status)) {
             if (!"PAID".equals(order.status) || bookings.now() < order.checkOutMs
                     || order.paidTrade == null) {

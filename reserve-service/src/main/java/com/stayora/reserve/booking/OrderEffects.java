@@ -56,35 +56,35 @@ public class OrderEffects {
     }
 
     int deliverReady() {
-        List<Effect> pending = jdbc.query("SELECT e.id,e.order_id,e.effect_type,e.trade_no,e.attempts,o.booking_request_id,o.order_no "
+        long cutoff=jdbc.queryForObject("SELECT UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000",Long.class);
+        final int[] completed={0};
+        com.stayora.common.BatchDrain.run(12000, () -> jdbc.query("SELECT e.id,e.order_id,e.effect_type,e.trade_no,e.attempts,o.booking_request_id,o.order_no "
                         + "FROM order_effect e JOIN order_record o ON o.id=e.order_id WHERE e.done=FALSE "
-                        + "AND e.next_attempt_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 "
+                        + "AND e.next_attempt_ms<=? "
                         + "ORDER BY e.next_attempt_ms,e.id LIMIT 30",
                 (row, i) -> new Effect(row.getLong("id"), row.getLong("order_id"), row.getString("effect_type"),
                         row.getString("trade_no"), row.getLong("booking_request_id"),
-                        row.getString("order_no"), row.getInt("attempts")));
-        int completed = 0;
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(7);
-        for (Effect effect : pending) {
-            if (System.nanoTime() >= deadline) {
-                break;
-            }
+                        row.getString("order_no"), row.getInt("attempts")),cutoff), effect -> {
+            // Lease each command before external I/O, so concurrent owners work on different commands.
+            if(jdbc.update("UPDATE order_effect SET next_attempt_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+30000,"
+                    +"attempts=attempts+1 WHERE id=? AND done=FALSE AND attempts=? AND next_attempt_ms<=?",
+                    effect.id,effect.attempts,cutoff)!=1)return;
             try {
                 execute(effect.orderNo, effect);
                 tx.executeWithoutResult(status -> acknowledge(effect));
-                completed++;
+                completed[0]++;
             } catch (RuntimeException failure) {
                 String reason = failure.toString();
-                jdbc.update("UPDATE order_effect SET attempts=attempts+1,next_attempt_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+?,"
+                jdbc.update("UPDATE order_effect SET next_attempt_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+?,"
                                 + "last_error=? WHERE done=FALSE AND id=? AND attempts=?",
                         Math.min(60000, 1000L << Math.min(effect.attempts, 6)),
-                        reason.substring(0, Math.min(480, reason.length())), effect.id, effect.attempts);
+                        reason.substring(0, Math.min(480, reason.length())), effect.id, effect.attempts+1);
                 if (effect.attempts == 7) {
                     LOG.error("Order effect repeatedly failed orderNo={} effectId={}", effect.orderNo, effect.id, failure);
                 }
             }
-        }
-        return completed;
+        });
+        return completed[0];
     }
 
     private void execute(String orderNo, Effect effect) {
@@ -105,6 +105,8 @@ public class OrderEffects {
                     pay.postForLocation(route + "/refund/{trade}", new HttpEntity<>(peer.headers()), orderNo, effect.trade);
                     break;
                 case "SETTLE":
+                    if(jdbc.queryForObject("SELECT COUNT(*) FROM order_funds_audit WHERE order_id=? AND status='REVIEW_REQUIRED'",Long.class,effect.orderId)>0)
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,"FUNDS_REVIEW_REQUIRED");
                     pay.postForLocation(route + "/settle/{trade}", new HttpEntity<>(peer.headers()), orderNo, effect.trade);
                     break;
                 default:

@@ -1,0 +1,79 @@
+{
+  "status": "failed",
+  "wholeProjectAccepted": false,
+  "stages": {
+    "offline-controls": {
+      "status": "passed",
+      "agentChecks": 18,
+      "realApplicationClasses": 14
+    },
+    "business-P02": {
+      "status": "passed",
+      "passed": true,
+      "suites": {
+        "Phase3": {
+          "path": "E:\\Projects\\Stayora\\evidence\\phase3\\20261204-201124-369",
+          "passed": 93,
+          "logSha256": "b59c80c71716bef6f9634922a0e02457470962a76799ad3b160f30b9881463fa"
+        },
+        "Phase7": {
+          "path": "E:\\Projects\\Stayora\\evidence\\phase7\\20261204-201352-512",
+          "passed": 170,
+          "logSha256": "f55ddad8840541146b705c25b4e9290b15be82cdf2f24e0a47dce27b8ffc0293"
+        }
+      },
+      "p02": true,
+      "f17": true,
+      "f17Evidence": {
+        "path": "evidence\\phase3\\20261204-201124-369\\results.log",
+        "label": "MySQL rejects lost Redis occupancy and picks another room",
+        "line": 41
+      }
+    },
+    "owner-recovery": {
+      "status": "passed",
+      "passed": true,
+      "path": "E:\\Projects\\Stayora\\evidence\\phase8\\faults-recovery-20261204-201014-442",
+      "queues": 9,
+      "checks": 35
+    },
+    "missing-fault-timings": {
+      "status": "passed",
+      "path": "E:\\Projects\\Stayora\\evidence\\phase8\\faults-20261204-201014-442",
+      "entries": 19,
+      "F17": "current deployed first-candidate Lua hold then database-conflict retry",
+      "checks": 116
+    },
+    "P01": {
+      "status": "failed"
+    },
+    "P03": {
+      "status": "not_run"
+    },
+    "P04": {
+      "status": "not_run"
+    },
+    "Delivery": {
+      "status": "not_run"
+    }
+  },
+  "dateTimezone": "Asia/Shanghai",
+  "historicalReferences": {
+    "P01": {
+      "accepted": true,
+      "sameApplicationContent": false
+    },
+    "Delivery": {
+      "rawReportsVerified": true
+    },
+    "inheritedAsCurrentAcceptance": false
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "message": "powershell.exe exited 1: 04-204049-567-off-2_rocketmq-data Removed \n Volume stayora-perf-20261204-204049-567-off-2_redis-state-data Removed \n Volume stayora-perf-20261204-204049-567-off-2_mysql-data Removed \n Network stayora-perf-20261204-204049-567-off-2_default Removed \nStopped after failed P01 round 2; measurements and cleanup evidence are preserved. Three successful rounds are still required.\nPerformance checks did not pass. Measurements preserved: E:\\Projects\\Stayora\\evidence\\phase8\\perf-P01-20261204-204049-5\r\n67\r\nAt E:\\Projects\\Stayora\\scripts\\verify-phase8-perf.ps1:905 char:71\r\n+ ... nt -gt 0) { throw \"Performance checks did not pass. Measurements pres ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (Performance che...1204-204049-567:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : Performance checks did not pass. Measurements preserved: E:\\Projects\\Stayora\\evidence\\ph \r\n   ase8\\perf-P01-20261204-204049-567\r\n \r\n"
+  },
+  "sourceArchive": {
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\closeout-20261204-201014-442\\Stayora-source.zip",
+    "sha256": "86dcf3cc25a01c4c85ea98527db8218caed8c8bf84ced658e9634355cd61c6e4"
+  }
+}

@@ -72,7 +72,6 @@ class FaultSuite(FaultCases):
         self.counter = 0
         self.day = 19
         self.results = {f'F{i:02}': {'status': 'not_run', 'checks': []} for i in range(1, 20)}
-        self.results['F17'] = {'status': 'requires_current_business_suite', 'checks': []}
         self.today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
         self.log_no = 0
 
@@ -95,7 +94,7 @@ class FaultSuite(FaultCases):
 
     def sql(self, query):
         result = self.docker('exec', '-T', 'mysql', 'sh', '-c',
-                            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot -N -B',
+                            'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --protocol=socket -uroot -N -B reserve_db',
                             stdin=query.encode(), timeout=25)
         # mysql -N -B represents one empty-string cell as a blank line. Preserve it;
         # trimming would make a valid empty initial namespace indistinguishable from no rows.
@@ -117,11 +116,11 @@ class FaultSuite(FaultCases):
     def url(self, service):
         return 'http://127.0.0.1:%s' % self.ports[service]
 
-    def call(self, service, path, method='GET', body=None, *, operator=False, token=True, headers=None, expect=200):
+    def call(self, service, path, method='GET', body=None, *, operator=False, token=True, headers=None, expect=200, timeout=12):
         request_headers = dict(headers or {})
         if token:
             request_headers['Authorization'] = 'Bearer ' + (self.operator if operator else self.user)
-        code, response = http_request(self.url(service) + path, method, body, request_headers)
+        code, response = http_request(self.url(service) + path, method, body, request_headers,timeout=timeout)
         with (self.evidence / 'http-calls.jsonl').open('a', encoding='utf-8') as output:
             output.write(json.dumps({'case': self.case, 'service': service, 'path': path, 'method': method, 'status': code}) + '\n')
         allowed = (expect,) if isinstance(expect, int) else expect
@@ -372,8 +371,6 @@ class FaultSuite(FaultCases):
         try:
             self.setup()
             for number in range(1, 20):
-                if number == 17:
-                    continue
                 self.case = 'F%02d' % number
                 print('[CASE] ' + self.case, flush=True)
                 self.results[self.case]['status'] = 'running'
@@ -406,7 +403,7 @@ class FaultSuite(FaultCases):
                                       'status': 'blocked_environment' if failure and failure['type'] == 'PermissionError'
                                                 else 'failed' if failure or cleanup else 'passed',
                                       'failure': failure, 'cleanupExitCode': cleanup, 'project': self.project,
-                                      'scope': '18 missing-timing entries; F17 is linked to current business suite separately'})
+                                      'scope': '19 deployed fault entries, including the held-first-candidate database conflict in F17'})
         if failure or cleanup:
             raise RuntimeError('Fault acceptance incomplete: ' + str(failure))
 

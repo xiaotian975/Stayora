@@ -72,4 +72,47 @@ public class TrafficControlTest {
             metrics.close();
         }
     }
+
+    @Test public void marketingCircuitsOpenWithoutRepeatingTheBusinessCallAndRecover() throws InterruptedException {
+        SimpleMeterRegistry metrics=new SimpleMeterRegistry();
+        try {
+            TrafficControl guard=new TrafficControl(metrics,true,1000,1000,1000,1000,2,1);
+            for(String resource:java.util.Arrays.asList("marketing.peer","marketing.inventory")) {
+                AtomicInteger calls=new AtomicInteger();
+                for(int i=0;i<2;i++)try{guard.dependency(resource,()->{calls.incrementAndGet();throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);});fail();}catch(ResponseStatusException expected){}
+                try{guard.dependency(resource,calls::incrementAndGet);fail();}catch(ResponseStatusException blocked){assertEquals(503,blocked.getStatus().value());}
+                assertEquals(2,calls.get());Thread.sleep(1200);
+                assertEquals(Integer.valueOf(3),guard.dependency(resource,calls::incrementAndGet));
+            }
+        } finally {metrics.close();}
+    }
+
+    @Test public void fundsReadOpensPaymentCircuitWithoutBlockingReserveSnapshot() throws java.io.IOException {
+        clearRules();
+        SimpleMeterRegistry metrics=new SimpleMeterRegistry();
+        AtomicInteger fundsCalls=new AtomicInteger();
+        com.sun.net.httpserver.HttpServer server=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),8);
+        server.createContext("/",exchange->{
+            try {
+                boolean funds=exchange.getRequestURI().getPath().endsWith("/funds");
+                if(funds)fundsCalls.incrementAndGet();
+                byte[] body="snapshot".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(funds?503:200,body.length);
+                exchange.getResponseBody().write(body);
+            } finally {exchange.close();}
+        });
+        server.start();
+        try {
+            TrafficControl guard=new TrafficControl(metrics,true,1000,1000,1000,1000,2,1);
+            org.springframework.web.client.RestTemplate http=new org.springframework.web.client.RestTemplate();
+            guard.dependencyProtection().customize(http);
+            String base="http://127.0.0.1:"+server.getAddress().getPort();
+            String funds=base+"/internal/payments/orders/order/funds?tradeNo=trade";
+            for(int i=0;i<3;i++)try{http.getForObject(funds,String.class);fail("Expected failure or circuit rejection");}
+                catch(ResponseStatusException expected){assertEquals(503,expected.getStatus().value());}
+            assertEquals("snapshot",http.getForObject(base+"/internal/payments/orders/order",String.class));
+            assertEquals(1.0,metrics.get("stayora.traffic.blocked").tag("resource","payment.peer").counter().count(),0.0);
+            assertEquals(2,fundsCalls.get());
+        } finally {server.stop(0);metrics.close();}
+    }
 }

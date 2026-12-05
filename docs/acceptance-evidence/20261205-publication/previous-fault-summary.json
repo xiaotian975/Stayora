@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "status": "passed",
+  "failure": null,
+  "cleanupExitCode": 0,
+  "project": "stayora-faults-20261204-201014-442",
+  "scope": "19 deployed fault entries, including the held-first-candidate database conflict in F17"
+}

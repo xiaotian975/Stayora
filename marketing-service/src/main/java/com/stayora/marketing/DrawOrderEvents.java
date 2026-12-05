@@ -21,6 +21,11 @@ class DrawOrderEvents implements EventHandler {
 
     @Override public String tags() { return "ORDER_CREATED || ORDER_PAID || ORDER_CANCELLED || ORDER_CLOSED || ORDER_COMPLETED"; }
 
+    @Override public boolean hasBusinessResult(EventEnvelope event) {
+        try {JsonNode body=json.readTree(event.payload);return draws.projectionAtLeast(event.aggregateId,body.path("userId").asLong(),body.path("orderVersion").asLong());}
+        catch(JsonProcessingException invalid){throw new IllegalArgumentException("Invalid order probe",invalid);}
+    }
+
     @Override
     public void handle(EventEnvelope event) {
         final String status;

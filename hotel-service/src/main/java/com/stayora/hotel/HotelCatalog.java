@@ -42,7 +42,9 @@ public class HotelCatalog {
     }
 
     public List<Map<String, Object>> roomTypes(long hotelId) {
-        return jdbc.queryForList("SELECT t.id,t.name,t.price_minor AS priceMinor FROM room_type t "
+        return jdbc.queryForList("SELECT t.id,t.name,t.price_minor AS priceMinor,t.max_guests AS maxGuests,"
+                + "t.hourly_price_minor AS hourlyPriceMinor,t.package_price_minor AS packagePriceMinor,"
+                + "t.package_name AS packageName,t.package_description AS packageDescription FROM room_type t "
                 + "JOIN hotel h ON h.id=t.hotel_id WHERE t.hotel_id=? AND t.enabled=TRUE AND h.enabled=TRUE ORDER BY t.id",
                 hotelId);
     }
@@ -60,7 +62,7 @@ public class HotelCatalog {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public CatalogSnapshot snapshot(long typeId) {
         List<CatalogSnapshot> entries = jdbc.query(
-                "SELECT t.id,t.hotel_id,t.catalog_version,t.price_minor,(t.enabled AND h.enabled) AS eligible "
+                "SELECT t.*,(t.enabled AND h.enabled) AS eligible "
                         + "FROM room_type t JOIN hotel h ON h.id=t.hotel_id WHERE t.id=?",
                 (row, number) -> {
                     CatalogSnapshot result = new CatalogSnapshot();
@@ -68,6 +70,11 @@ public class HotelCatalog {
                     result.hotelId = row.getLong("hotel_id");
                     result.version = row.getLong("catalog_version");
                     result.priceMinor = row.getLong("price_minor");
+                    result.maxGuests = row.getInt("max_guests");
+                    result.hourlyPriceMinor = row.getLong("hourly_price_minor");
+                    result.packagePriceMinor = row.getLong("package_price_minor");
+                    result.packageName = row.getString("package_name");
+                    result.packageDescription = row.getString("package_description");
                     result.enabled = row.getBoolean("eligible");
                     return result;
                 }, typeId);
@@ -107,6 +114,13 @@ public class HotelCatalog {
         if (hotelId < 1 || id < 1 || !validText(info.name, 100) || info.priceMinor < 1 || info.enabled == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid room type");
         }
+        if ((info.maxGuests != null && (info.maxGuests < 1 || info.maxGuests > 6))
+                || (info.hourlyPriceMinor != null && info.hourlyPriceMinor < 0)
+                || (info.packagePriceMinor != null && info.packagePriceMinor < 0)
+                || (info.packageName != null && info.packageName.length() > 100)
+                || (info.packageDescription != null && info.packageDescription.length() > 500)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid stay product");
+        }
         lockHotel(hotelId);
         List<Long> existing = jdbc.queryForList("SELECT hotel_id FROM room_type WHERE id=? FOR UPDATE", Long.class, id);
         if (!existing.isEmpty() && existing.get(0) != hotelId) {
@@ -118,6 +132,14 @@ public class HotelCatalog {
         } else {
             jdbc.update("UPDATE room_type SET name=?,price_minor=?,enabled=?,catalog_version=catalog_version+1 WHERE id=?",
                     info.name.trim(), info.priceMinor, info.enabled, id);
+        }
+        jdbc.update("UPDATE room_type SET max_guests=COALESCE(?,max_guests),hourly_price_minor=COALESCE(?,hourly_price_minor),"
+                        + "package_price_minor=COALESCE(?,package_price_minor),package_name=COALESCE(?,package_name),"
+                        + "package_description=COALESCE(?,package_description) WHERE id=?",
+                info.maxGuests, info.hourlyPriceMinor, info.packagePriceMinor, info.packageName, info.packageDescription, id);
+        Map<String, Object> saved = jdbc.queryForMap("SELECT package_price_minor,package_name FROM room_type WHERE id=?", id);
+        if (((Number) saved.get("package_price_minor")).longValue() > 0 && saved.get("package_name").toString().trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Package name required");
         }
         List<Long> types = Collections.singletonList(id);
         publishCatalogChange("HOTEL_CATALOG_CHANGED", hotelId, types);
@@ -187,6 +209,11 @@ public class HotelCatalog {
         public String name;
         public long priceMinor;
         public Boolean enabled;
+        public Integer maxGuests;
+        public Long hourlyPriceMinor;
+        public Long packagePriceMinor;
+        public String packageName;
+        public String packageDescription;
     }
 
     public static final class RoomInfo {

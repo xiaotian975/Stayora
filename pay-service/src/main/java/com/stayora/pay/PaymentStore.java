@@ -150,6 +150,27 @@ public class PaymentStore {
         return payment;
     }
 
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public boolean eventResult(String type,String order,String trade) {
+        if("ORDER_CLOSED".equals(type)||"ORDER_CANCELLED".equals(type))
+            return exists("SELECT COUNT(*) FROM payment_order WHERE order_no=? AND status='CLOSED'",order);
+        if("ORDER_COMPLETED".equals(type))
+            return jdbc.queryForObject("SELECT COUNT(*) FROM payment_settlement WHERE order_no=? AND trade_no=?",Long.class,order,trade)>0;
+        return jdbc.queryForObject("SELECT COUNT(*) FROM payment_refund WHERE trade_no=?",Long.class,trade)>0;
+    }
+
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public java.util.Map<String,Object> verifyFunds(String number,String trade,long amount,String currency) {
+        Long count=jdbc.queryForObject("SELECT COUNT(*) FROM payment_order p JOIN provider_charge c ON c.order_no=p.order_no "
+                        + "JOIN payment_capture r ON r.trade_no=c.trade_no AND r.order_no=p.order_no "
+                        + "WHERE p.order_no=? AND c.trade_no=? AND p.amount_minor=? AND c.amount_minor=? "
+                        + "AND p.currency=? AND c.currency=? AND p.status='CAPTURED'",Long.class,number,trade,amount,amount,currency,currency);
+        java.util.Map<String,Object> result=new java.util.LinkedHashMap<>();
+        result.put("verified",count!=null&&count==1);
+        result.put("reason",count!=null&&count==1?"MATCHED":"MISSING_OR_MISMATCHED_PAYMENT_EVIDENCE");
+        return result;
+    }
+
     private Capture requireCapture(String orderNo, String trade) {
         List<Capture> rows = jdbc.query("SELECT p.* FROM payment_capture c JOIN provider_charge p ON p.trade_no=c.trade_no "
                         + "WHERE c.order_no=? AND c.trade_no=?", PaymentStore::capture, orderNo, trade);

@@ -2,6 +2,7 @@
 param([switch]$Phase2, [switch]$Phase3, [switch]$Phase4, [switch]$Phase5Coupons, [switch]$Phase5, [switch]$Phase6Search, [switch]$Phase6, [switch]$Phase7, [switch]$Delivery)
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'file-hash.ps1')
 Push-Location (Split-Path -Parent $PSScriptRoot)
 $settings = @{
     STAYORA_PROFILE = 'test,demo'

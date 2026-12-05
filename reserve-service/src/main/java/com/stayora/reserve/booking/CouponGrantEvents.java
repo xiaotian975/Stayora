@@ -27,6 +27,13 @@ class CouponGrantEvents implements EventHandler {
 
     @Override public String tags() { return "COUPON_GRANT_REQUESTED"; }
 
+    @Override public boolean hasBusinessResult(EventEnvelope event) {
+        try {CouponGrant grant=json.readValue(event.payload,CouponGrant.class);
+            return jdbc.queryForObject("SELECT COUNT(*) FROM user_coupon WHERE grant_no=? AND coupon_code=? AND user_id=? AND discount_minor=?",
+                    Long.class,event.aggregateId,grant.couponCode,grant.userId,grant.discountMinor)>0;
+        } catch(JsonProcessingException invalid){throw new IllegalArgumentException("Invalid grant probe",invalid);}
+    }
+
     @Override
     public void handle(EventEnvelope event) {
         CouponGrant grant;

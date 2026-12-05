@@ -1,0 +1,1081 @@
+{
+  "files": [
+    {
+      "path": "compose.yml",
+      "sha256": "5e025daa65ff4730cb736046e2205d4e3d054db7b2646abaf95257e79b79fbaf"
+    },
+    {
+      "path": "frontend/src/main.js",
+      "sha256": "0b42b9ed7e2f89a65642fa2cc269a9d8f24a83dd6ec4c08987f32cb6e76fffdd"
+    },
+    {
+      "path": "frontend/src/style.css",
+      "sha256": "87133d2bbd304463e8aa0c0d81eb54061940b4a9236f0a91e6195b68e0329f91"
+    },
+    {
+      "path": "frontend/src/workspace.css",
+      "sha256": "08096232008c06b609c12682123f0241aeb826d51e4c719b39d2886c33bcfa8c"
+    },
+    {
+      "path": "frontend/src/workspace.js",
+      "sha256": "aba75a44dca0d596ae811f9e1dfdeef56911406ece42e60261cc37337303957f"
+    },
+    {
+      "path": "hotel-service/Dockerfile",
+      "sha256": "3dc6d1bd6febdee80abc5b4d4ff564f7ae0807c9d519c743d57e8db9487c9696"
+    },
+    {
+      "path": "hotel-service/pom.xml",
+      "sha256": "f1b28f04b0a0f5f41eb5f1f43b58798ea62d51e1a7ca0907a04492edb9bd472d"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/CalendarEvents.java",
+      "sha256": "f1ce5950a6f79bd6694569e5b30d141d12e771699e3fab7742a30bb1158b2a46"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/CatalogPeer.java",
+      "sha256": "29561749573d6ee8324801e1a99a0e097d7928ebeff90b802ba4c8e23cb42ac2"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelAdminController.java",
+      "sha256": "126ff919af8dfc8ca30ce6897b8c69b74407bab4b39bee96b61617ac3f9372fe"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelApplication.java",
+      "sha256": "d020367c72f0d199eca602f639e050fa4661eafa6a902c1d603b4ae2da132014"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelCache.java",
+      "sha256": "9a2370de738730e4c2ffe49d9d45b3025bdf82962642717196eef19622ed4371"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelCatalog.java",
+      "sha256": "6ff89aab1eb30b86a71ab03633b0614e1dfea0a862bc41c0154fee477d6597bb"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelController.java",
+      "sha256": "5289f5def88612956b855a498a910520d5c461a4182c01a7e307a4ed8c1bba32"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelHeat.java",
+      "sha256": "6be7725a27880eae1cf09274f314ce5387c5be3ade7250f547fba6c374957ed3"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelSearch.java",
+      "sha256": "f32126dd3ec5b4152137b4685ff7ee4df2adc23796cb872fc9d5072edbe85f76"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/HotelSearchEvents.java",
+      "sha256": "c283ddd3d2281a8974593628d8342c89be93ff0eb222dd30492a4b08987c13f0"
+    },
+    {
+      "path": "hotel-service/src/main/java/com/stayora/hotel/SourceBulkhead.java",
+      "sha256": "7f50980c9e07e30ee3f228d2301b9dce3eadd452e827674022b85f212e764636"
+    },
+    {
+      "path": "hotel-service/src/main/resources/application-demo.yml",
+      "sha256": "4a3150e43a9a03de9583b23d8ab62880b093d5016c034c67ca7cff73f226619b"
+    },
+    {
+      "path": "hotel-service/src/main/resources/application.yml",
+      "sha256": "dd646c9d94e72b701559a7b249ad883bf160482dde6edda2bd4cf1ef9f434093"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/demo/V2__demo_hotel_catalog.sql",
+      "sha256": "b98fb88edf7cb44d3b3fa997746902037f16d52a20b5b55b5664a7e0295088b6"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/demo/V5__demo_nearby_hotels.sql",
+      "sha256": "24012c5cb9a705ffa3d775c7ae3f062f67ffc736764e62a4d097d992edcfaadb"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/demo/V7__demo_stay_products.sql",
+      "sha256": "68dd937d31a978e77e930805a9556a60e3ef156c10d836fb8698ed1d56547a4d"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/.gitkeep",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/V1__hotel_catalog.sql",
+      "sha256": "bc55cc92b62f27641a4a99be7421f5537ec211998a6fdba53b7b0535200f0f2c"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/V3__calendar_events.sql",
+      "sha256": "169f1368f4041b7514816e844f37ec5a71a1cdc4b6ea36245282e6a47fc95c62"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/V4__hotel_search_version.sql",
+      "sha256": "ac479ede6912568bc15a0844efe01c4613cd7f5fa90a8a898e9389cc401fc6fe"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/V6__stay_products.sql",
+      "sha256": "25d02d537b8da1a721574be7527971eb11ffb6bc14319ae0ffbec850499050dd"
+    },
+    {
+      "path": "hotel-service/src/main/resources/db/migration/V8__event_result_checks.sql",
+      "sha256": "342fed90b7d1ff0f8816b9154757eb5d4148c156cbc2f044f4f341d7a328c0c2"
+    },
+    {
+      "path": "hotel-service/src/main/resources/redis/hotel-cache.lua",
+      "sha256": "5db117b9251bb56f699439c104e39c93ed0faa55c1502f544a764662c79fd501"
+    },
+    {
+      "path": "hotel-service/src/test/java/com/stayora/hotel/CalendarBatchOrderTest.java",
+      "sha256": "dbd1d2269f8c11444b41aa075262f84fbb21f7317d714081268852f4cc79efc7"
+    },
+    {
+      "path": "hotel-service/src/test/java/com/stayora/hotel/CatalogPeerTest.java",
+      "sha256": "2274254a6f3fd6aca02579b26ccf273d6355b2038199d0f52c2f79f06592f840"
+    },
+    {
+      "path": "hotel-service/src/test/java/com/stayora/hotel/SourceBulkheadTest.java",
+      "sha256": "6308b7fb153396c67b6f859a9882bab3017c0359e1ca3021c99db6957e07036c"
+    },
+    {
+      "path": "infra/rocketmq/Dockerfile",
+      "sha256": "fa5589d8a07e27c25646584accb5b14ac8c5a695d5b53786c61b7f0d25b87cab"
+    },
+    {
+      "path": "marketing-service/Dockerfile",
+      "sha256": "62a748303bb701b062fb41a503befcdda3515afb681b7f185c74ee11cdf1051a"
+    },
+    {
+      "path": "marketing-service/pom.xml",
+      "sha256": "8b788463add9a5283b0ec9dffad39ed2677d18666bdae969c6d3035f0aac475f"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/CouponOperations.java",
+      "sha256": "cfab5e38b0fda2481cac51c1f23a6fd7f669e07943743c4d186db8a8e5af5100"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/DrawController.java",
+      "sha256": "640aa739ac746824e3563ed125e6f055c8d54e29ca81cebed02497afb161842b"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/DrawOrderEvents.java",
+      "sha256": "92829b8a1b29541164ea993133b9f03e4d5b6dbe67a25fe78c473c76b17326c0"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/DrawService.java",
+      "sha256": "aad8f6753c2215a8f64f50aa6ec46a5122c6e4568a27f9e01d11490b24ea16da"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/MarketingApplication.java",
+      "sha256": "303feb3222b70e91547092a0fec7cc88660a20c18a7c2c3f8051fe78f26efa49"
+    },
+    {
+      "path": "marketing-service/src/main/java/com/stayora/marketing/PrizeStock.java",
+      "sha256": "3e5337559a8e1a6b2772d342b89dff0e3ed8b9a3fc9c12fc779b17c941a6a288"
+    },
+    {
+      "path": "marketing-service/src/main/resources/application.yml",
+      "sha256": "69541b8f5c0804ae0b5a7569ce0ffbd0d2f7cdf746efec3434a39e42f964303a"
+    },
+    {
+      "path": "marketing-service/src/main/resources/db/migration/.gitkeep",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "marketing-service/src/main/resources/db/migration/V1__event_outbox.sql",
+      "sha256": "809f25ffa6d9f405031d8907b008b80649befafa2849a174deb5c40003bfae87"
+    },
+    {
+      "path": "marketing-service/src/main/resources/db/migration/V2__coupon_grants.sql",
+      "sha256": "08adbff11061b3c91f4a7459d7376c35cef80fd3ac6cadeee6346ae7aefd81b7"
+    },
+    {
+      "path": "marketing-service/src/main/resources/db/migration/V3__draws.sql",
+      "sha256": "a3a2de87a245db5885bdbc1bd72191c7f7f5450c345292a9e16bfc951ea0ba6c"
+    },
+    {
+      "path": "marketing-service/src/main/resources/db/migration/V4__event_result_checks.sql",
+      "sha256": "342fed90b7d1ff0f8816b9154757eb5d4148c156cbc2f044f4f341d7a328c0c2"
+    },
+    {
+      "path": "marketing-service/src/main/resources/redis/prize-stock.lua",
+      "sha256": "63ff31ff1e8d519c6c0b0041fa138ef8f7b9c9f782f1f3a130025ec3fc91240d"
+    },
+    {
+      "path": "marketing-service/src/test/java/com/stayora/marketing/DrawOrderLockTest.java",
+      "sha256": "7571be8295d4eb8fcc7a65faec5a4a1af0e02b7b58fc070aeb0616f298917c86"
+    },
+    {
+      "path": "pay-service/Dockerfile",
+      "sha256": "50e10b1155615e5506066d58767028f0897c02d07adbb1e8ee079661c1270e78"
+    },
+    {
+      "path": "pay-service/pom.xml",
+      "sha256": "1eecbbfb35313cd8c0164b628807fd78d623d44c320f56e250d0312d1b587db9"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/FundsReconciliation.java",
+      "sha256": "61401a4f65dd8476f30bc75e9ad0a262fad924416740296cf7f0ed439d0d1210"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/InternalPaymentConnector.java",
+      "sha256": "5707ee8733bd8de0dedc4c9ffbb788b59ac4b9181f7d497edeee8eae9a91a9f1"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/PayApplication.java",
+      "sha256": "7d093256c70a458871fa0d80ce207b149b13fc91ca7b2d48002fae6ead341397"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/PaymentController.java",
+      "sha256": "09fd4a040a44454ec515aac678d07baffcda547749b40d72d735573704fbac9a"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/PaymentEvents.java",
+      "sha256": "c85731b70ddb7881c118fdbc043b4620f5a321e8404fdae3e728dc7c4440e9da"
+    },
+    {
+      "path": "pay-service/src/main/java/com/stayora/pay/PaymentStore.java",
+      "sha256": "14dd58d94e5209deab4f7cd91f5fd016c2ea5e30cc96a972277efaf510f7bcee"
+    },
+    {
+      "path": "pay-service/src/main/resources/application.yml",
+      "sha256": "70e44e5a7e17b53d725557e77ae71412994fbef923d26606e3c7c36fc8587a3a"
+    },
+    {
+      "path": "pay-service/src/main/resources/db/migration/.gitkeep",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "pay-service/src/main/resources/db/migration/V1__payment.sql",
+      "sha256": "0fd45c628592c4d03883b8dc98218d0f52d43dbea620e9014c51d8b7ac50e06c"
+    },
+    {
+      "path": "pay-service/src/main/resources/db/migration/V2__event_outbox.sql",
+      "sha256": "d4889896b9b9960ee45e29b08dd1855c9a6c467611caf68060bf572e6f31a7a3"
+    },
+    {
+      "path": "pay-service/src/main/resources/db/migration/V3__event_result_checks.sql",
+      "sha256": "342fed90b7d1ff0f8816b9154757eb5d4148c156cbc2f044f4f341d7a328c0c2"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "453659c47cd095a34e2db2f6d0d79a4b564d70abbe7f0b50d64c0264771eab1f"
+    },
+    {
+      "path": "reserve-service/Dockerfile",
+      "sha256": "f0cc114245dc8fb7df0cd48ae85b96455588abd8da8a36a91fd3616365481033"
+    },
+    {
+      "path": "reserve-service/pom.xml",
+      "sha256": "35a0d206774a1dc60fb4a1267e26e031d9618b2cf3e2534822d1efc90eb2e56c"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/PhaseZeroSmoke.java",
+      "sha256": "16422d077e167f9212c8db0d4cf1ba1d02456d0e977f0058eb34593574469ffd"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/ReserveApplication.java",
+      "sha256": "c1ce807c07d896696264d708b5a70dbe6a21182fd8a810461057e6f786c306c0"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingController.java",
+      "sha256": "923beb0d16130179655cdc49aac9da9a3b51144fa4a276cd707b0c7aaf2c5094"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingFailure.java",
+      "sha256": "256640a26cf85eed3a5a26a3ddce7d7172d583157235fe41322e8319cca65421"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingHold.java",
+      "sha256": "6d4429a1a958e2b05e3bb316d22b17ae9c645674edaaa6e6f04a96748287951e"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingInput.java",
+      "sha256": "4ca3cb43749fd7f522b858604b4d05ab398d2fe26302887684825fc8cc42e802"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingPlacement.java",
+      "sha256": "f7350258a38bbbee4c7bb316ea33b562b6556dac061648d7edb8977f3f2e97ba"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingRecovery.java",
+      "sha256": "e48105c86518c3c64057ad75b494a8ba4a525f89ebb4823c3760ebb556cfdbd7"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingRedis.java",
+      "sha256": "b709626cd1588790bd70d8a730445e4f367168fb778804aba76fbb29a7d9dbfc"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingService.java",
+      "sha256": "8f0f08c49054c8e74604c68f10c4dcc1b498225fe569bc25d682e3995541417d"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingState.java",
+      "sha256": "2904595a9906542bf993460bf79fb721f5fafc9a0905f6ef2d5988a46d6c9f0d"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/BookingStore.java",
+      "sha256": "4d8d27fc63e8d3e4dd007f8250449845d5fb37c825e07dae3bacd1bab75322d4"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/CouponGrantEvents.java",
+      "sha256": "680ba7bee6eaa0418ee63b1f428f1e33e735473590cf36710847837b56332341"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/DemoCoupons.java",
+      "sha256": "66d9e8e0b553f43f6f6b966b8a0a6afa2404b9c6f904eda8087cc70f397bb3a4"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/GuestWorkspaceController.java",
+      "sha256": "20df368df26bc09896eaefc59fab74b1a9bf0a0777df701b50ab33178c4550cd"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderArchive.java",
+      "sha256": "26b87aa417ee747a7b2bc2bb687f08c8028c06d108efe74313c9e31416e37e1a"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderEffects.java",
+      "sha256": "3bb900c7f3002a3c0f20eb3890e4808de0a1a14155161662723e2cf0fc0f3318"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderFundsAudit.java",
+      "sha256": "4dc56cec784c974319e4b5bd2469750fd8d25b9f2e55c936893ddfc70d35a5a5"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderLifecycle.java",
+      "sha256": "2564ca04c40ef62b0e04a0069ee6d465eaf12f2dfb801358f55510637d2b70c8"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderLocation.java",
+      "sha256": "b84bb382b586a29522a002a8360af1afb7fca18479ea012e7815f1fa8b890f20"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderMaintenance.java",
+      "sha256": "176ecab2a390fbcdd71ed3501c7f09aa352d5e1ab2ae1b828376191443d32013"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/OrderPaymentController.java",
+      "sha256": "2c1f85f7323f47c039248eb080f62bd7b9cc7ddfe967010f51f463e145505fd2"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/ReserveEventHandlers.java",
+      "sha256": "2d5076cb6efa56b67fdcccc472fb5229b8376631386c3f20c0225b8eda9c269e"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/RoomGate.java",
+      "sha256": "24640dfe3c95c5cdb077bd5e4b0961a6b3bbf9660327286ccbfccb47cb67754f"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/RoomRebuild.java",
+      "sha256": "f181037a0df62accd7f2e4a0a7d044965577c049ac399409dc0eca64dba46b9a"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/booking/RoomReconciler.java",
+      "sha256": "6d9f1a19236cb0dec49ca7316e6eba0914ec0188dfaa9552540bb30607f47194"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/catalog/InternalConnector.java",
+      "sha256": "3db19ca117a8481397d10bc1cc7fa8ff2da9c73c9a2bd20aadaccceeec4ed198"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/catalog/ReserveCatalog.java",
+      "sha256": "12defdf112727d379a6997bdd12a7c65a420ba2daa5c548771183c9ff956270f"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/catalog/ReserveInternalController.java",
+      "sha256": "c6b4c431974e80dfa65cf726e441a9bdd0100d47c86d82e27355dd576a868071"
+    },
+    {
+      "path": "reserve-service/src/main/java/com/stayora/reserve/catalog/StayQuotes.java",
+      "sha256": "2d8137eca0bc90b5aefc5490a6a27448186dfe7af76112cc3f9173866e9df022"
+    },
+    {
+      "path": "reserve-service/src/main/resources/application.yml",
+      "sha256": "23fad9bcdf03468b0a2c1404afd5ed0c999dc3b14369c2573474d27a69822c4b"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V10__order_funds_audit.sql",
+      "sha256": "a4161d793c2d6f468f29f0249c4011ec160ce0b5f15dac32e539d7797257f70f"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V11__event_result_checks.sql",
+      "sha256": "342fed90b7d1ff0f8816b9154757eb5d4148c156cbc2f044f4f341d7a328c0c2"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V1__phase0_smoke.sql",
+      "sha256": "e532ea2b02b709677a5bbff993730624683b69cbd414e4a6c72f7d99eaeec9cb"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V2__room_calendar.sql",
+      "sha256": "fb9f1cb75d0bbeee8d25bdbf99a3a6a8e89ba308a89500b5125d686058147a61"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V3__reservations.sql",
+      "sha256": "d4b09a17771d0208cd60046a02fae12f47dd76c3ba6fcb9a69289a8f5cd03ba1"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V4__order_payment_state.sql",
+      "sha256": "ccf114d018eab0a3aed2d0f90853100f9cc3000469612952f59edf4420552157"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V5__event_outbox.sql",
+      "sha256": "c225b855e2df9d77a881b9d3e65751d34d7322019e1af2c37818ff6b958d4a46"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V6__room_maintenance.sql",
+      "sha256": "0d21b82f0bc60f0118f9300a356df13630629b2197ecb4707156ad2a9b98e289"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V7__coupon_grants.sql",
+      "sha256": "5d6ceab5b31b00bd4b4de133d90c91ab12680bdfa121f8a2471a0a39aa21a6c2"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V8__order_archive.sql",
+      "sha256": "d44010e98aa869cd93a955d8751cd2329d61a2e4f6f4d9511f78e7c0dd8361a2"
+    },
+    {
+      "path": "reserve-service/src/main/resources/db/migration/V9__stay_products.sql",
+      "sha256": "88d7584f9249dd78f1ec082997f3904a3d888215c647466d0e79ed3ce9237c1b"
+    },
+    {
+      "path": "reserve-service/src/main/resources/redis/hold.lua",
+      "sha256": "c6e1fae05d954bc9c74892834b9ed13792f5b319a378a151c8aa4306fdf20490"
+    },
+    {
+      "path": "reserve-service/src/main/resources/redis/release.lua",
+      "sha256": "c79f481facf7abe4d6ab1e45b11b0779c0fd835aaeb399139a2c462a4e507c05"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/BookingPreparationTest.java",
+      "sha256": "b6a2a90afa112a3b8b194106f03c2a7e425e3d73e7cc51e705e2d8c49515ee10"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/BookingRedisTest.java",
+      "sha256": "27eff696fedbcd26ef6301726403adc4f15014ac701186e9e53fdb4586d9e92b"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/BookingSliceTest.java",
+      "sha256": "98ab9d83a5f83b0c38dab44baed14a26f28e815a56843169485abbb2c5e7412c"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/DemoCouponsConfigurationTest.java",
+      "sha256": "9411ee606c88d51bd1003da593157b2f6ccda06da19c0787f020dfc9ec42220f"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/OrderEffectsClaimTest.java",
+      "sha256": "cdaa0ca3786e9cf1d971dccc8f5ba360b9df2d75995703d5506458876e4cc731"
+    },
+    {
+      "path": "reserve-service/src/test/java/com/stayora/reserve/booking/StayProductsTest.java",
+      "sha256": "86be9ebbaf7d578f6ddbe57d67ed77653693fbb639bbf1e6d5c908d71a4c6fa1"
+    },
+    {
+      "path": "scripts/HeatCounterBench.java",
+      "sha256": "792d0695c9b5f75dccdb6aae06e3340f48ec179dcd266713b83ae7b35dec43ae"
+    },
+    {
+      "path": "scripts/check-phase2-booking.ps1",
+      "sha256": "92c4ddd1f10917238cadbba10ff5e3c259918062e1705d59461de27b48935325"
+    },
+    {
+      "path": "scripts/check-phase2-lua.ps1",
+      "sha256": "a091ef88e25ecceba74ff6033ab77f343668e08064521667936496015e5c7f7a"
+    },
+    {
+      "path": "scripts/check-phase3-payment.ps1",
+      "sha256": "04d580940db27a3001e50b1f1163edb746652602e2f9ad4cbf860a5a767722d0"
+    },
+    {
+      "path": "scripts/check-phase4-reliability.ps1",
+      "sha256": "2d928576f3b1d7d542157215505f328f053fdbdb2395c20d11153a47bac5679f"
+    },
+    {
+      "path": "scripts/check-phase5-coupons.ps1",
+      "sha256": "cc1b6c1c660039a6e271383cd79050d0259d8d61a981e3601ca4bd229472197d"
+    },
+    {
+      "path": "scripts/check-phase5-draws.ps1",
+      "sha256": "d601ce29cad2e9481d736ef1b091f39d10f496b7e3cb48ebdf93c9b1509f90bd"
+    },
+    {
+      "path": "scripts/check-phase6-cache.ps1",
+      "sha256": "aea63f38bdf6c66e7f9ec44f3a4a51787654a59219ea7b1074b4bd65498cbd26"
+    },
+    {
+      "path": "scripts/check-phase6-search.ps1",
+      "sha256": "e9c273c8ade5878ae3e8b8086e51ec5592395bcae7c32afd86dc796c1d4c223c"
+    },
+    {
+      "path": "scripts/check-phase7.ps1",
+      "sha256": "9b0f1dac2095c673eb868e049bd066321cf9deec148cb52e4e9f06ff1dad0969"
+    },
+    {
+      "path": "scripts/check-phase8-calendar-locks.ps1",
+      "sha256": "e5c95488b5e6fcacdb6e5cecd648c31cc6d635a99526efb9f94af8dabb320644"
+    },
+    {
+      "path": "scripts/check-phase8-commit-capacity.ps1",
+      "sha256": "ec9a909cd6c7aacf5ad34a23f61ddf43f97e4b8cda35aa31fffbf809d4ee3210"
+    },
+    {
+      "path": "scripts/check-phase8-delivery.ps1",
+      "sha256": "971ca29da6f46e2366d65f7f7ee04f6809f5c14b3f2d2892d59a4cf810a290c2"
+    },
+    {
+      "path": "scripts/check-phase8-invariants.ps1",
+      "sha256": "fbd5bff14cb243015f931b5e22fefa1bf64f8ff3c53c456c471bf2640593a713"
+    },
+    {
+      "path": "scripts/check-phase8-jmeter.ps1",
+      "sha256": "6a5e7efa62942cddac5791f6a40b3221ba02f43f1296e2da66bf633933f70d7d"
+    },
+    {
+      "path": "scripts/check-phase8-restart.ps1",
+      "sha256": "f95e1ef36db16d4c8067a138bca32b4b1543a85aa6eb8a90a3ba43ad1164245c"
+    },
+    {
+      "path": "scripts/cleanup-stayora.ps1",
+      "sha256": "3211365ee750d4bb22ae9895bf7c4c4822fe413779f3ef5c8265bd2caba78857"
+    },
+    {
+      "path": "scripts/diagnose-phase8-jmeter.ps1",
+      "sha256": "c40f32fe504d4640dae93e0d688222a32d24919dcf67f9f8db8a3959a54b066a"
+    },
+    {
+      "path": "scripts/file-hash.ps1",
+      "sha256": "b247b7d31a6b1db24321e20e30e61ff5af194f29f368bd6ddc94695cbe69e84d"
+    },
+    {
+      "path": "scripts/jmeter-process.ps1",
+      "sha256": "932b3d25a2c8e4c8787f20e7074450ee7f2eca7530a93e528aa4f6e11b897fa5"
+    },
+    {
+      "path": "scripts/setup-phase8-tools.ps1",
+      "sha256": "58696e51419a9d8e225bbbe7a9f99844ea76a30ccc20b8f93b566dc882b87174"
+    },
+    {
+      "path": "scripts/verify-final-acceptance.ps1",
+      "sha256": "b28e874599d59eabf649f312b003b0ee6fd9e25c72033166b14d6e47b992bdc7"
+    },
+    {
+      "path": "scripts/verify-phase0.ps1",
+      "sha256": "3809f4a4474b6489758de62983a48fdb291345bea34b9aae65c62a5373d865d9"
+    },
+    {
+      "path": "scripts/verify-phase1.ps1",
+      "sha256": "de7b72248e63077d8cdafa3e18f4e50aa8be3163ea9495eac8b93e0217ce105d"
+    },
+    {
+      "path": "scripts/verify-phase8-perf.ps1",
+      "sha256": "0760cf36e62080f166e9bcebc72ebe548e12c30b7237379733c2b4a456eb1010"
+    },
+    {
+      "path": "scripts/verify-phase8-traffic.ps1",
+      "sha256": "e5c365e84940f476a16d1a9624a4332647809730fdf09fa8cb4b740bc429eff7"
+    },
+    {
+      "path": "scripts/verify-phase8.ps1",
+      "sha256": "263b29e6ed0192a8735c81e16972d7c41a4454ae37a2049635ac60637e28869e"
+    },
+    {
+      "path": "stayora-common/pom.xml",
+      "sha256": "b732e794864f3d64bb070d809a3441f4e50820bb8f10cc7afccd283aea1f7719"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/BatchDrain.java",
+      "sha256": "4c1963b6a4d985622eb18ff46f56fa3b9aee6186ed07542ef7a7313850dd06c7"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/api/ErrorCode.java",
+      "sha256": "0b7d6bd18655915a8538c1332e9b052d492a47e4fb4bbf319b09be36922d48b1"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/catalog/Availability.java",
+      "sha256": "0f2570164f9aa49318211c64fbf7748d0c6432ecd077110c0cd112059514fd61"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/catalog/CatalogSnapshot.java",
+      "sha256": "9ab7f28cb51cd4e834c79d9f7ff352b6ecf05db3caa5eac29eac8dccedfc5ecb"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/catalog/StayDates.java",
+      "sha256": "c9bda5c7f572d22626099db1dd6986f4207a7855c83825864ccefa84694a59fd"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/catalog/StayPlan.java",
+      "sha256": "cfd709b645659e26dfb3de3ddb8bceeeba67dd2e5c0c8b688da0bd601d525166"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/marketing/CouponGrant.java",
+      "sha256": "5ad4a4fefa346b06d32ea29594c24e4d528699bedbba4c4f86bda026fd6a1f93"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/BoundedWorker.java",
+      "sha256": "9bf364b78ef3b5de1e318e25236559272c1c3bb6e28321d6fe83088d9fd3cdcb"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventEnvelope.java",
+      "sha256": "06b085fd7eba9789f51ab12d73684585abbeb29bef38814c4809fa82927b3690"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventHandler.java",
+      "sha256": "d98e950a11c4c63851641fe564c0b63ad081e0b0d9130c068981e2569d95ebdb"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventOperations.java",
+      "sha256": "3a3b77e172ff91f4fba238c13694600cf79519e7d4fb0b8c18681ddacd0d5fd2"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventReceiptConfiguration.java",
+      "sha256": "1de74611b9ccc49f0b02448b15c7c9365ff0cf7207f089e53493348863347c8a"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventResultReconciler.java",
+      "sha256": "fbda3fec2fb4c12c87a038afea37823114c5429a6b8d72b34efb0c3325e8da21"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/EventResults.java",
+      "sha256": "cc37070a630c80589729d6cec9a1754c0de3dd712974a4aa16c68bfeb11387df"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/MessagingConfiguration.java",
+      "sha256": "c6fd5f8297c7b105ca23a25fd29f15b12476466e250bd6f13210620b29feed47"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/OrderEvent.java",
+      "sha256": "5fcfbafd6de1b394932c4981d7f8889631b0c937827afacdf7b8c758a7dc246b"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/Outbox.java",
+      "sha256": "947ea80049aa3333ca338d101fed97136019ed0979ef45f5b7d640a62952355c"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/messaging/RocketEvents.java",
+      "sha256": "9349849951ded26e52c7686b76c350fe546db891638d158f8f0cf821e6c0e30c"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/payment/PaymentContract.java",
+      "sha256": "f8a6a32db6108872af13bdeeaccdec97092835fe40e549705454c0542dd49657"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/payment/PaymentPeer.java",
+      "sha256": "98d6d390ee327fb7bae6d73d916a47532fe528fc5aac368d2519023f635c9cf6"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/security/SharedSecrets.java",
+      "sha256": "400af250ee84d6a9e5e86bf8563e3f71c710259b9dd375b52c20e52813e313cc"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/security/StayoraSecurity.java",
+      "sha256": "77a60da28ab374a0776842873bdc8f36ce9a95ca3ca8335931a20d008dd7cd01"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/traffic/PeerTransport.java",
+      "sha256": "9afd86460a8217801bb313d9cf502549e6d1437a4939101cc2c6daabebd2b796"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/traffic/TrafficControl.java",
+      "sha256": "50ba71716e440f06cb1bd6ed614fab144f3b78d7f99b7837212b3babcfe1e585"
+    },
+    {
+      "path": "stayora-common/src/main/java/com/stayora/common/web/RequestIdFilter.java",
+      "sha256": "c4c8ac70f3188b91cc73e16f3de41e2e555eaf2d50c4814045370d01462d8890"
+    },
+    {
+      "path": "stayora-common/src/main/resources/stayora-defaults.yml",
+      "sha256": "0c7e261d925a397205860b466a98259032c29aa4939048bf659835edb90dbc69"
+    },
+    {
+      "path": "stayora-common/src/main/resources/stayora-logback.xml",
+      "sha256": "d7bf4e8ab9fa3dfdbdee3f891f6b3ec40bbfe912f88755ee936f96e445d850a8"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/BatchDrainTest.java",
+      "sha256": "ed5cb5f400b9184769ecbdf387c0e635351eeeb4773b46e52a5095b21070942f"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/messaging/BoundedWorkerTest.java",
+      "sha256": "a86bbafd68639cde8f0a1153dd483c384abdda37dbf6f521692511f84b598030"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/messaging/ConsumerBatchTest.java",
+      "sha256": "e888a48a4c968f0e1f601e8c240af7989115e5892581eee8d837f2e50a8d1be4"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/messaging/EventResultsTest.java",
+      "sha256": "2ebf2d2ae7e0fc811a53733b084dba5ce030033de23459dd50ab500623ed933e"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/messaging/OutboxBatchTest.java",
+      "sha256": "c269c739fd274bbbe36645c621d5566ae21f08a47b6c175877f81199edc89971"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/messaging/PublicationBatchTest.java",
+      "sha256": "1a58527a1b70cf417aa11e2730f0474cba6d6a649f4bbfa01b12f8f6f4deb048"
+    },
+    {
+      "path": "stayora-common/src/test/java/com/stayora/common/traffic/TrafficControlTest.java",
+      "sha256": "6c82a847be57d1e2da19f82eacb8cffa9d4cbab034ac318ba6155dabe23a13fb"
+    },
+    {
+      "path": "task-service/Dockerfile",
+      "sha256": "24eb73f9b3b030c9d7c13be4efe194003e13a77ce604b9c423ace00863c78da0"
+    },
+    {
+      "path": "task-service/pom.xml",
+      "sha256": "a013355125c5fdf1280612473231d769899be631291a7f158c4fae2ef106d51d"
+    },
+    {
+      "path": "task-service/src/main/java/com/stayora/task/MaintenanceOperations.java",
+      "sha256": "d4c1a423558cd7d94d6ec23cf8de23c9b35a5e3099c29a9a08fac47f0b4c102f"
+    },
+    {
+      "path": "task-service/src/main/java/com/stayora/task/MaintenanceScheduler.java",
+      "sha256": "51475c9ac8c1d2f06795285d9e5ae2f468e5fba81b694162266374a1eadfa624"
+    },
+    {
+      "path": "task-service/src/main/java/com/stayora/task/TaskApplication.java",
+      "sha256": "e5f527abe5adf754cb7885776c430139abe6cc526aa7224d9f4ef98a56204242"
+    },
+    {
+      "path": "task-service/src/main/resources/application.yml",
+      "sha256": "53e29d4b7c0fd5a04d08611d565a8584ad560a5ebc5d66d99280dd83d655a9a2"
+    },
+    {
+      "path": "task-service/src/main/resources/db/migration/.gitkeep",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "task-service/src/main/resources/db/migration/V1__maintenance_runs.sql",
+      "sha256": "77bbd88531e9d0228a553939c118cc30da8ed1f634d62f0ed5e2e390bae745d5"
+    },
+    {
+      "path": "tests/acceptance/archive-enabled.py",
+      "sha256": "293bd364292eca1d4b771d5d3c8c0dadcf0b98867d3e267da0c6d7a2b0bd92f2"
+    },
+    {
+      "path": "tests/acceptance/archive_delivery.py",
+      "sha256": "0b26a5ea25e938119b34e3a4868fd5aef201f5c4f91497be15f165a51f0d0f54"
+    },
+    {
+      "path": "tests/acceptance/audit_delivery.py",
+      "sha256": "97d9f2310583ecff868afffc7e258ca863758a54a5a84c842138c612fe3b9a00"
+    },
+    {
+      "path": "tests/acceptance/clean_source.py",
+      "sha256": "95ca82ebc87d56e7720bc7566efacb11c62663186b02342661762788803ad5dd"
+    },
+    {
+      "path": "tests/acceptance/event-results.py",
+      "sha256": "010c7854aee244ade29b2b2c79918f9523e6b32f48138bbf2bac48062a72ac06"
+    },
+    {
+      "path": "tests/acceptance/execution_inventory.py",
+      "sha256": "ded44a887ef25320e0f71502f149ff9481f3b1dadcf2f4f066d446585f1d41cd"
+    },
+    {
+      "path": "tests/acceptance/fault_cases.py",
+      "sha256": "585bdf1781043f8ed2080c30206c7da74804c4dbb9463c3466cdd89b2148642e"
+    },
+    {
+      "path": "tests/acceptance/fault_suite.py",
+      "sha256": "d2173d00e7ce46ffe260b49fad790a24bbde854f3edec57bfd309ca2d8e407b3"
+    },
+    {
+      "path": "tests/acceptance/fault_support.py",
+      "sha256": "15de9d6f68df6c0c4d3cb0b45567e8a10e18f791ba44d324eeb022340f63dc5f"
+    },
+    {
+      "path": "tests/acceptance/finalize_acceptance.py",
+      "sha256": "170e6587c50e40b82e3a6654785085ed69acb2aba6d745b040ad8dc07b113c0a"
+    },
+    {
+      "path": "tests/acceptance/frontend-stay-products.cjs",
+      "sha256": "18ee93688f6985d02c9a5fbbc0af8c7a997da599ea284a5c9c9e3a1b7561ca64"
+    },
+    {
+      "path": "tests/acceptance/frontend-workspace.cjs",
+      "sha256": "2cecfc1361540c68c5e6adc990d3ce5216be2f2e0f450f0567f74102cac53628"
+    },
+    {
+      "path": "tests/acceptance/recovery_suite.py",
+      "sha256": "9dd9df18cd281a841aeefa6881d3767941048d7a00c33380e84bd257d83903c8"
+    },
+    {
+      "path": "tests/acceptance/stay-products.py",
+      "sha256": "3369c0bfde5593bb7613805b74942db9bd7675386f751ca1cfff90ee2440e06d"
+    },
+    {
+      "path": "tests/acceptance/test-restart.ps1",
+      "sha256": "3ac2cc6d519a3a1c7b35e485255e89d7b41be6aa7de9af83de637997212a7323"
+    },
+    {
+      "path": "tests/acceptance/test_archive_delivery.py",
+      "sha256": "18112f428f3d2f3233b43b834fdc7b682501059e9232f95ef211d66e7bb23687"
+    },
+    {
+      "path": "tests/acceptance/test_fault_cache.py",
+      "sha256": "438f56bb98ae2a2c2ee40b61d0069808e317c1cd989c14905681c13a6dad1e65"
+    },
+    {
+      "path": "tests/acceptance/test_fault_dlq.py",
+      "sha256": "a67396379460dd0f8cfcdd779ef66c7c90e7430e44af87e71af7e34703db9757"
+    },
+    {
+      "path": "tests/acceptance/test_fault_holds.py",
+      "sha256": "4f7e8b673feec7fe62d104cca305e011d000f8e516c5a1bd3af430814a37e590"
+    },
+    {
+      "path": "tests/acceptance/test_fault_http.py",
+      "sha256": "4b37644888671aeaac54e0f829bdaca0632fbde921e9e1bd9bc640877cf4b027"
+    },
+    {
+      "path": "tests/acceptance/test_fault_sql.py",
+      "sha256": "1081737243ffb10212efe4a50c645ea304306291c419a9069d5aaa5714614efa"
+    },
+    {
+      "path": "tests/acceptance/test_file_hash.py",
+      "sha256": "ef9f0c4cce7564feb6612eddfa8b44a1350547dd47d611caf1be26b4c6f995db"
+    },
+    {
+      "path": "tests/acceptance/test_finalize_acceptance.py",
+      "sha256": "8016fee0732df8462a3500aeab9621ec25a3f592596e2adf2446f21fce746c17"
+    },
+    {
+      "path": "tests/acceptance/workspace-completion.py",
+      "sha256": "211fd32efa39dc5da89a20bd2dc911383586b308cead514c32a9af0c46eaac3e"
+    },
+    {
+      "path": "tests/faults/CalendarLockProbe.java",
+      "sha256": "027138a249c95cfcbe338ce6259173d663e26d6b964d4745b83d49ee92e92b37"
+    },
+    {
+      "path": "tests/faults/FaultAgent.java",
+      "sha256": "4e369a79ca6f74a85da6b387ef2b68b277a2047230cdff10b7ad088688e51cf0"
+    },
+    {
+      "path": "tests/faults/FaultPeer.java",
+      "sha256": "e11ed5d945cb47819ccf020079192fac9797f49c24a09f22d896dabe5f88c8dc"
+    },
+    {
+      "path": "tests/faults/agent-fixture/FaultAgentCheck.java",
+      "sha256": "4a0d804a3452643b2d64a06c1b917f083ec354aa0265628ee0291ae5ccd4c4fa"
+    },
+    {
+      "path": "tests/faults/agent-fixture/FaultAgentLoadCheck.java",
+      "sha256": "e37bc572470d951f410d98d1996526d07ab5e6cff952cd8561ed42e929813b95"
+    },
+    {
+      "path": "tests/faults/agent-fixture/com/stayora/common/messaging/RocketEvents.java",
+      "sha256": "e19ad087f4447e100406187166d1fdf34ee0d34e18196a96646c7153fbbf4bbb"
+    },
+    {
+      "path": "tests/faults/agent-fixture/com/stayora/reserve/booking/BookingHold.java",
+      "sha256": "3110641a7831956912282a96de9c551c775702409ba70b9b94ee73aa659662a1"
+    },
+    {
+      "path": "tests/faults/agent-fixture/org/apache/rocketmq/client/impl/MQClientAPIImpl.java",
+      "sha256": "f16efb680418f1719e1bd605754eea95f565e2c3fc6fcf1a49bfd3f44a86b46a"
+    },
+    {
+      "path": "tests/faults/calendar-probe.ps1",
+      "sha256": "141ef5c2fc0844ccd65f3f0e1f7b201eefc441ad701efd2d16c6792b54250873"
+    },
+    {
+      "path": "tests/perf/CommitCapacityProbe.java",
+      "sha256": "2fa89b5d42a92de5c04e44dc331acf201454b235d5b634bab9ba82912dcf5605"
+    },
+    {
+      "path": "tests/perf/ConnectorMetricProbe.java",
+      "sha256": "df7974efabf8c5c40bdff4dfaff8ac797384573c2e85d56efe10f3f46f5bb6d9"
+    },
+    {
+      "path": "tests/perf/FlightProbe.java",
+      "sha256": "6f92eacd2e7a89831a634a86238962baeff6ab619807ee641f4ef5ac0a838411"
+    },
+    {
+      "path": "tests/perf/LoadPlanHostProbe.java",
+      "sha256": "30fe600ea10a48143dd1976ad4c56b3ae752aeda16b2f9e02d5f4cfaff33ce98"
+    },
+    {
+      "path": "tests/perf/PhaseBoundaryProbe.java",
+      "sha256": "bb91e8a6ee1f9be23fb4589c12845ba4f9d72d57e4b58d914a6e3a0805b61a5b"
+    },
+    {
+      "path": "tests/perf/RatePacingProbe.java",
+      "sha256": "c276d3bc83981d731a60744a383e8102137f569a18a53796974d1c271a248053"
+    },
+    {
+      "path": "tests/perf/TransactionProbe.java",
+      "sha256": "411a0ee27b3c9dc9350bc06df780e884fb1cab47ff1e3c484e765918d8fe9785"
+    },
+    {
+      "path": "tests/perf/analyze-p01-pair.py",
+      "sha256": "b8c79dde79ea9ed80a8f7539a5b1691d6a18fd75f17f9a1911d8c4511d5fcc31"
+    },
+    {
+      "path": "tests/perf/check-container-load.ps1",
+      "sha256": "8406e7bcae09ebb8c1b47516030eb67c675ff6c41dd9b0288251332e9c6c9843"
+    },
+    {
+      "path": "tests/perf/check-demo-catalog.ps1",
+      "sha256": "6bc1f0a3280b169422ace62dae00559ffa1aefa929072caf3669e72843f0f678"
+    },
+    {
+      "path": "tests/perf/check-host-ports.ps1",
+      "sha256": "dabe0850a1742844a77479b5feb4ca16084ae55cfe239c52c25a5e0804db92f4"
+    },
+    {
+      "path": "tests/perf/check-perf-policy.ps1",
+      "sha256": "0d44dd94688e7bbefbbd1f5c6f3486724f6f18203f17e00a6780c510cb64841c"
+    },
+    {
+      "path": "tests/perf/check-stats-race.ps1",
+      "sha256": "a650c580a21925148435cd72424fb0436f6349e1d844ddb3bf103463e10e461d"
+    },
+    {
+      "path": "tests/perf/check-transaction-probe.ps1",
+      "sha256": "7d0bc923edc01ed6ab0c5ba1529228d0eeee4e2ba3fa1ed700d0fd9f77016efc"
+    },
+    {
+      "path": "tests/perf/commit-probe.ps1",
+      "sha256": "c2d0af2b80f9181a21fc011660434f474157290ba8911845df3c880cfc8d80f9"
+    },
+    {
+      "path": "tests/perf/container-load.ps1",
+      "sha256": "d9fc698f63918d216d3abd5db1b5a66ee4b3431fb063a19089b4544a140b9f70"
+    },
+    {
+      "path": "tests/perf/container-memory.sh",
+      "sha256": "4f8a0a7920cc946a9201b2514821f801bf9dd4ae662d90d2f4da35aa64b20155"
+    },
+    {
+      "path": "tests/perf/engine-probe.jmx",
+      "sha256": "4b957891db0235d1e99190962308e618b52d4369a87cd27fb8ab3ffdc66325c8"
+    },
+    {
+      "path": "tests/perf/finish-request.groovy",
+      "sha256": "65a7d39633bc3c008b0a6169f4a8b5a9566b1d124c606343dc5f55edaf28049e"
+    },
+    {
+      "path": "tests/perf/flight-probe.ps1",
+      "sha256": "e84b0df5e4630be93eeeb44829ad94bae4446b463e32ae28c39878f080dcef19"
+    },
+    {
+      "path": "tests/perf/flight-profile.py",
+      "sha256": "a587df8ca4006e538c1a1049a27e0bae767fb14308455897fc0ef15f4cd0c552"
+    },
+    {
+      "path": "tests/perf/prepare-request.groovy",
+      "sha256": "1017e3a660fb63f48885b4ac69e8b41d798871135df93cc4b93ce88bcf97fa46"
+    },
+    {
+      "path": "tests/perf/shared-pacing.groovy",
+      "sha256": "74073d681014aab5914ef74e3ab5984ecc5547a7b8dac37ac27179be4fd44c1b"
+    },
+    {
+      "path": "tests/perf/sql-profile.py",
+      "sha256": "78045967455e2619d16c1f83e99135b0083f6c81d36ed1b679cbe3adbead588b"
+    },
+    {
+      "path": "tests/perf/stayora.jmx",
+      "sha256": "33ad9c3b8d623dcda3fe1e18a15771bb58e277c4b9734d18ee3d4b68b86860b9"
+    },
+    {
+      "path": "tests/perf/tail-profile.py",
+      "sha256": "0b937cc67f94abf6f19d6256c54c5da2c70b08b9ed7de98a5524cb9e45b0d586"
+    },
+    {
+      "path": "tests/perf/test_workload_policy.py",
+      "sha256": "2b15ffa3afb56a898be72409f77c4d329c45ff156587e4bba6dce42d6ff5fdc0"
+    },
+    {
+      "path": "tests/perf/transaction-fixture/TransactionProbeExercise.java",
+      "sha256": "4d8435d9feb1702f866e416d09a35a79fa21fdd7987acc61333672f397a62747"
+    },
+    {
+      "path": "tests/perf/transaction-fixture/com/stayora/common/messaging/Outbox.java",
+      "sha256": "bc54445461596b62c408616628fb6703cd22ef38e51cb58df12d614cdcf365a6"
+    },
+    {
+      "path": "tests/perf/transaction-fixture/com/stayora/reserve/booking/BookingPlacement.java",
+      "sha256": "0880650130fec5faeaed8b1e28740a9b972907b33b36e3d3d41db08701bfe1f2"
+    },
+    {
+      "path": "tests/perf/transaction-fixture/com/stayora/reserve/booking/BookingService.java",
+      "sha256": "7c6dba35381c00b6bc9ee3458ffc324992b4c0e3451b7d80f9074bff8dd7e43a"
+    },
+    {
+      "path": "tests/perf/transaction-fixture/com/stayora/reserve/booking/BookingStore.java",
+      "sha256": "98ad54225eb42b3e9f850285673966c403f8b8fa44b81c6a3f499d34ecb6726e"
+    },
+    {
+      "path": "tests/perf/transaction-probe.ps1",
+      "sha256": "be4f39774d46d166323431d419fcb00b3edd021324349ec23d6052c3821f9503"
+    },
+    {
+      "path": "tests/perf/transaction-profile.py",
+      "sha256": "b4f797cc8aad65890252e84e65cf06f078e337c3ca7b9faa736dbf6566566fba"
+    },
+    {
+      "path": "tests/perf/verify-artifacts.py",
+      "sha256": "691f83a5d9d6e8a94da10e3532e700960a4885b3c082c2ec2058deb98ed90eec"
+    },
+    {
+      "path": "tests/perf/workload.py",
+      "sha256": "2f792a2780ce2c176836f8d250bbc5e599bb237033556d5cdf867e66e43f713d"
+    },
+    {
+      "path": "tests/postman/operator.postman_collection.json",
+      "sha256": "6fe923c7819b91e539818fec7c24f63d448d0b5e60486d8cd07adccdf22e4807"
+    },
+    {
+      "path": "tests/postman/run-newman.js",
+      "sha256": "0d41d119a12434c2fd5df99f04f76bd35eb3a9f732f63b72dba8546a5d91109c"
+    },
+    {
+      "path": "tests/postman/stayora.postman_collection.json",
+      "sha256": "5ba45122d12cab19a6f2281c87102a515db62b6af68e96c9e513397b056c9412"
+    },
+    {
+      "path": "tests/postman/test-collections.js",
+      "sha256": "1f0db91219c368bf5b3afbed64b2009569f5eccae6dedfcbf654d79338bc813f"
+    },
+    {
+      "path": "tests/sql/invariants.sql",
+      "sha256": "ca0cbd65fe1e427204650e4b18d91234f47e113bd3354fa7276dbd793e06ab7b"
+    },
+    {
+      "path": "tests/sql/persistence.sql",
+      "sha256": "c62581966c48c6b06869f0554727d51cd3cbb284a8f50e2fdfd9547b64d5f1ad"
+    },
+    {
+      "path": "user-service/Dockerfile",
+      "sha256": "242694b89c989865189f85385a2d9fd5c29ae15d7f729242135e9ef12b75190e"
+    },
+    {
+      "path": "user-service/pom.xml",
+      "sha256": "06890873a6b6e2d600f979f5988d40507fd14566c118ecf25f77207598232fa8"
+    },
+    {
+      "path": "user-service/src/main/java/com/stayora/user/AuthController.java",
+      "sha256": "a737d087f06e7f25d17a4e9c1d8544d767128e9323d126fe55e114fb88c9ee42"
+    },
+    {
+      "path": "user-service/src/main/java/com/stayora/user/UserAccounts.java",
+      "sha256": "8e780703a90f0931cd0d6dbb7f9affb2eff125feedc0eddcf78a7396dabeaf38"
+    },
+    {
+      "path": "user-service/src/main/java/com/stayora/user/UserApplication.java",
+      "sha256": "a9da2f9caba9f18bee3cd393f5162c79f2cc101bba685e3cf2c64708eb14c913"
+    },
+    {
+      "path": "user-service/src/main/resources/application.yml",
+      "sha256": "614a2f32bb649a3bf89a157c4ce67a41d1d59b173012b8003da368d11a335b3b"
+    },
+    {
+      "path": "user-service/src/main/resources/db/migration/.gitkeep",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "user-service/src/main/resources/db/migration/V1__app_users.sql",
+      "sha256": "c7c2c18cab2cf74f37ae57b93cefca0ea49bdb651a642c5e7f98e05a52d05664"
+    }
+  ],
+  "identitySha256": "619e176ecaa89bb53ba35fb1a71b39e8e6ecd07b538a2bb884f1c150bd276e7c"
+}

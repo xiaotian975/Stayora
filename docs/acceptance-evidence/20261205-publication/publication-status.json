@@ -1,0 +1,37 @@
+{
+  "asOf": "2026-12-05 Asia/Shanghai",
+  "wholeProjectAccepted": false,
+  "latestSourceIdentitySha256": "399b9266e74ebaed16920e4db77c09a5880fe88005a57893ec83e28fb80f726f",
+  "javaTests": 92,
+  "acceptanceScriptTests": 83,
+  "frontendTests": 13,
+  "collectionOfflineChecks": 1,
+  "actualMysqlChecks": 7,
+  "latestP01": {
+    "passedCompletedRounds": 2,
+    "requiredRounds": 3,
+    "p99Millis": [
+      830,
+      122
+    ],
+    "targetQps": 150,
+    "round3": "SQL execution error; no complete result"
+  },
+  "notRunOnLatestBuild": [
+    "business-P02",
+    "owner-recovery",
+    "F01-F19",
+    "P03",
+    "P04",
+    "Delivery"
+  ],
+  "previousBuild": {
+    "businessChecks": 263,
+    "recoveryCases": 9,
+    "recoveryChecks": 35,
+    "faultCases": 19,
+    "faultChecks": 116,
+    "F17Checks": 5
+  },
+  "mainDemoDeploymentRecheck": "pending"
+}

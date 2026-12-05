@@ -100,7 +100,7 @@ class CatalogPeer {
                 }
                 attempts++;
                 try {
-                    return read(uri, remaining);
+                    return read(uri, remaining, Availability.class);
                 } catch (IOException failure) {
                     if (attempts >= 2 || !transientTransport(failure)) {
                         throw unavailable(failure);
@@ -112,7 +112,29 @@ class CatalogPeer {
         }
     }
 
-    private Availability read(URI uri, long remaining) throws IOException {
+    com.fasterxml.jackson.databind.node.ObjectNode quote(long type,com.stayora.common.catalog.StayPlan plan) {
+        org.springframework.web.util.UriComponentsBuilder uri=UriComponentsBuilder.fromHttpUrl(address)
+                .pathSegment("internal","catalog","room-types","{id}","quote")
+                .queryParam("bookingType",plan.bookingType).queryParam("adults",plan.adults).queryParam("children",plan.children)
+                .queryParam("checkInDate",plan.checkInDate).queryParam("checkOutDate",plan.checkOutDate);
+        if("HOURLY".equals(plan.bookingType)) uri.queryParam("startTime",plan.startTime).queryParam("hours",plan.hours);
+        URI target=uri.buildAndExpand(type).toUri();
+        long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(READ_BUDGET_MS);
+        int attempts=0;
+        try {
+            while(attempts<2) {
+                long remaining=deadline-System.nanoTime(); if(remaining<=0) throw unavailable(null);
+                attempts++;
+                try {return read(target,remaining,com.fasterxml.jackson.databind.node.ObjectNode.class);}
+                catch(IOException failure) {if(attempts==2||!transientTransport(failure)) throw unavailable(failure);}
+            }
+            throw unavailable(null);
+        } finally {
+            LOG.debug("Room quote query roomTypeId={} attempts={}",type,attempts);
+        }
+    }
+
+    private <T> T read(URI uri, long remaining, Class<T> type) throws IOException {
         HttpGet get = new HttpGet(uri);
         get.setHeader(CATALOG_KEY, key);
         get.setHeader("Accept", "application/json");
@@ -127,10 +149,12 @@ class CatalogPeer {
                 Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(ATTEMPT_TIMEOUT_MS)), TimeUnit.NANOSECONDS);
         try (CloseableHttpResponse response = client.execute(get)) {
             int status = response.getStatusLine().getStatusCode();
+            if(type==com.fasterxml.jackson.databind.node.ObjectNode.class && status>=400 && status<500)
+                throw new ResponseStatusException(HttpStatus.valueOf(status),"Stay selection unavailable");
             if (status != 200 || response.getEntity() == null) {
                 throw unavailable(null);
             }
-            return json.readValue(response.getEntity().getContent(), Availability.class);
+            return json.readValue(response.getEntity().getContent(), type);
         } catch (IOException failure) {
             if (timedOut.get()) {
                 SocketTimeoutException timeoutFailure = new SocketTimeoutException("Catalog read deadline elapsed");

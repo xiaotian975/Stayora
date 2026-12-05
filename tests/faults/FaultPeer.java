@@ -74,8 +74,8 @@ public final class FaultPeer {
             String observedMode = mode;
             if (observedMode.equals("fail")) { reply(exchange, 503, "{\"code\":\"FAULT_INJECTED\"}"); return; }
             if (observedMode.equals("slow")) { Thread.sleep(1500); }
-            boolean paymentWrite = write && path.matches("/internal/payments/orders/[^/]+/(close|refund/[^/]+|settle/[^/]+)");
-            HttpURLConnection upstream = (HttpURLConnection) new URL((paymentWrite ? pay : reserve) + exchange.getRequestURI()).openConnection();
+            boolean paymentRoute = path.matches("/internal/payments/orders/[^/]+/(close|funds|refund/[^/]+|settle/[^/]+)");
+            HttpURLConnection upstream = (HttpURLConnection) new URL((paymentRoute ? pay : reserve) + exchange.getRequestURI()).openConnection();
             upstream.setConnectTimeout(2000);
             upstream.setReadTimeout(5000);
             upstream.setInstanceFollowRedirects(false);
@@ -204,8 +204,22 @@ public final class FaultPeer {
             if (commits.get() != 3 || !request(base + "/__fault/stats", null).contains("droppedAfterUpstream")) {
                 throw new AssertionError("Selective committed response-loss proof missing");
             }
+            HttpServer paymentOrigin=HttpServer.create(new InetSocketAddress("127.0.0.1",0),8);
+            paymentOrigin.createContext("/",exchange->{try{reply(exchange,200,"{\"origin\":\"payment\"}");}finally{exchange.close();}});
+            paymentOrigin.start();
+            FaultPeer routing=new FaultPeer(0,upstream,"http://127.0.0.1:"+paymentOrigin.getAddress().getPort());
+            try {
+                String routeBase="http://127.0.0.1:"+routing.server.getAddress().getPort();
+                if(!request(routeBase+"/internal/payments/orders/probe/funds?tradeNo=trade",null).contains("\"origin\":\"payment\""))
+                    throw new AssertionError("Funds read was routed to the reserve upstream");
+                if(request(routeBase+"/internal/payments/orders/probe",null).contains("\"origin\":\"payment\""))
+                    throw new AssertionError("Order read was routed to the payment upstream");
+                if(request(routeBase+"/internal/payments/maintenance/batch","{}").contains("\"origin\":\"payment\""))
+                    throw new AssertionError("Reserve owner maintenance was routed to the payment upstream");
+            } finally {routing.close();paymentOrigin.stop(0);}
             System.out.println("PASS forwarding, headers/query, 503, snapshot aging, delay, response loss after one commit and actual request counts");
             System.out.println("PASS selective refund/settlement response loss preserves unrelated reads and records committed drops");
+            System.out.println("PASS payment reads and writes use the payment upstream while order reads use reserve");
         } finally { if (proxy != null) { proxy.close(); } origin.stop(0); }
     }
     public static void main(String[] args) throws Exception {

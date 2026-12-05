@@ -1,6 +1,12 @@
 # Stayora · 客房分时区间资源调度平台
 
-**项目状态（2026-12-03）：开发与整体验收已完成。** 当前版本业务/P02、F01–F19、P03/P04、部署、Postman、重建与持久化全部通过。[最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) · [机器报告摘要](docs/acceptance-evidence/20261203-220726-512/README.md)
+**历史整体验收（2026-12-03）：** 当日冻结版本业务/P02、F01–F19、P03/P04、部署、Postman、重建与持久化全部通过。[最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) · [机器报告摘要](docs/acceptance-evidence/20261203-220726-512/README.md)
+
+**当前更新（2026-12-05）：** 已补入住客人数、钟点房与酒店套餐的前后端链路，以及主动资金核验、消费业务结果扫描补投、多批巡检、营销熔断和归档配置说明；前端接入 ES 附近搜索、逐日日历、分页订单、抽奖/优惠券与运营管理。当前代码完整构建通过 92 项 Java 单元测试，另有 83 项验收脚本检查、13 项前端回归及 7 项真实 MySQL 批量核验检查通过。
+
+**整体验收尚未完成：** 最新 P01 前两轮在 150 QPS 下通过，P99 为 830 / 122 ms；第三轮因 SQL 执行错误中止，未形成完整结果。该构建的业务/跨页/故障复验、P03、P04 和 Delivery 尚未运行，不直接沿用历史通过结论。[当前验证摘要](docs/acceptance-evidence/20261205-publication/README.md)
+
+本次五项问题的实现和最新复验进度见 [问题处理与当前版本复验](docs/FIVE-ITEMS-COMPLETION-20261204.md)；补全前的逐项核查快照见 [功能复核](docs/PROJECT-FUNCTION-REAUDIT-20261204.md)。
 
 面向自营多酒店的 Java 微服务后端，围绕**同一物理房间的时间区间预订**，实现附近酒店检索、日历查询、并发预占、支付退款、离店结算、优惠券与预订抽奖。
 
@@ -24,6 +30,10 @@
 
 前端位于 [`frontend/`](frontend/)。游客无需登录即可浏览 5 家演示酒店、房型和起价，并可按推荐、价格或名称排序。页面显示福州中心参考位置和酒店直线距离；点击“定位我的位置”并允许浏览器定位后，会按当前位置更新距离及推荐顺序。距离为直线估算，不代表驾车路线。
 
+搜索支持名称、标签和附近范围组合；“查看房型 → 查看日历”展示每日价格及库存。登录后从“我的订单”读取账号下的完整分页列表，在账号入口查看优惠券。运营账号 `demo-operator` 登录后显示“运营管理”，可维护酒店和房型、发券、模拟支付、确认离店、核查资金异常及查询巡检/事件。
+
+成人与儿童人数由住客选择，并参与容量校验、报价和预订。钟点房可选择当日时段和 1–8 小时，酒店套餐显示包含内容及价格；每笔订单预订一间物理房。运营事件页可查看各消费组的业务结果，并立即执行一轮核验。
+
 按下文启动后端并同步酒店目录后，在项目根目录运行：
 
 ```powershell
@@ -34,6 +44,8 @@ python .\dev_server.py
 然后访问 `http://127.0.0.1:5173`。
 
 ## 业务流程
+
+住客人数、钟点房及酒店套餐已接入房型目录、实时报价和预订，接口参数与运营配置见 [住宿产品 API](docs/api/stay-products.md)。
 
 **登录 → 搜索酒店 → 查询日历 → 选择房型与日期 → 预占物理房间 → 创建待支付订单 → 支付 → 到退房时间由运营确认离店 → 模拟结算。**
 
@@ -60,9 +72,12 @@ python .\dev_server.py
 | 优惠券事务 | 营销侧管理模板和发券，预订侧管理用户券；建单与锁券、支付与核销同事务；取消按有效期返还或过期 |
 | 支付与关单竞争 | 按订单锁内的数据库时间判定；最多接纳一笔正常扣款，迟到与额外扣款按流水补偿退款；完成后才结算 |
 | 可靠异步处理 | 业务与 Outbox 同事务；RocketMQ 至少一次投递；消费记录与业务变更同事务，业务唯一键提供第二层幂等 |
+| 业务结果丢失 | 同事务登记预期消费结果，后台同时检查 Inbox 和业务行；完全缺失时按原事件 ID 补投，保留回执并幂等修复；异常保留待核实原因 |
 | 日历读热点 | Caffeine → Redis cache → 有界回源；空值缓存、加载合并、随机 TTL、代次校验和失效通知；快照不代替下单校验 |
 | 流量治理 | Sentinel 热点限流、熔断；查询最多一次瞬时异常重试，可返回有效旧快照；写请求明确失败或可查询的处理中状态 |
 | 奖品与维护 | 唯一抽奖尝试、Lua 预扣与 DB 条件扣减；关单扫描、房态/资金/营销对账、受控重建、历史归档 |
+
+营销 HTTP 与库存依赖分别使用 `marketing.peer`、`marketing.inventory` Sentinel 资源；依赖失败后保留原抽奖尝试，恢复后继续处理。维护任务在固定截止时间和预算内连续处理多批，失败项延后；退款副作用使用条件领取和短租约，减少多实例重复执行。消费结果核验使用批量领取/持久化，远程查询位于数据库事务之外。
 
 订单状态为 `PENDING_PAYMENT → PAID → COMPLETED`；待支付可转 `CANCELLED` 或 `CLOSED_TIMEOUT`，已支付仅计划入住前可自助取消。首期没有独立入住登记状态及入住后的自助退款流程。角色为普通用户 `USER` 与运营 `OPERATOR`，同时校验订单和抽奖结果的用户归属。
 
@@ -101,6 +116,7 @@ Stayora/
 ├── pay-service/                    # 模拟机构、支付/退款流水、结算、资金对账
 ├── marketing-service/              # 券模板、发券、抽奖、奖品库存
 ├── task-service/                   # 巡检调度、任务状态和告警
+├── frontend/                       # 酒店预订、用户工作区、运营管理与本地 API 代理
 ├── infra/                          # MySQL 初始化、MQ 配置和 Topic 脚本
 ├── compose.yml                     # 中间件与六个应用的部署配置
 ├── .env.example / .env.test.example # 开发与测试配置示例
@@ -109,6 +125,7 @@ Stayora/
 │   ├── postman/                    # 预订取消、运营离店集合
 │   ├── perf/                       # JMeter 计划、负载生成与诊断
 │   ├── faults/                     # 故障注入辅助文件
+│   ├── acceptance/                 # 故障时序、500 条恢复、住宿产品和前端回归
 │   └── sql/                        # 数据一致性断言
 └── docs/
     ├── api/                        # 分阶段接口、事件与验收约定
@@ -158,12 +175,15 @@ function New-StayoraLocalSecret {
     'STAYORA_ES_SEARCH_ENABLED=true'
     'STAYORA_HOTEL_CACHE_ENABLED=true'
     'STAYORA_TRAFFIC_ENABLED=true'
+    'STAYORA_ARCHIVE_ENABLED=true'
 ) | Add-Content -Encoding ASCII .env
 (Get-Content .env) -replace '^STAYORA_PROFILE=.*$', 'STAYORA_PROFILE=dev,demo' |
     Set-Content -Encoding ASCII .env
 ```
 
 四个独立密钥至少 32 字节，演示密码至少 12 字符且不超过 72 字节。示例数据库密码仅用于本机开发；进程环境变量会覆盖 `.env` 同名配置。
+
+归档开关在 Compose 中默认关闭；上面的演示配置显式启用。归档仅搬迁满足保留期的终态订单，存在未完成资金或副作用任务时跳过；历史订单仍使用原单号查询。已有 `.env` 应检查并更新这些功能开关，再重新创建应用容器。
 
 ### 3. 构建与启动
 
@@ -208,7 +228,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:18082/hotels/search -Headers $headers
 | Redis state / cache | `16379` / `16380` |
 | Elasticsearch | `http://127.0.0.1:19200` |
 
-发布端口仅绑定本机，可在 `.env` 修改。MQ 通过 Compose 内网访问；预订、支付内部接口使用容器内 18183、18184，不映射到宿主机。
+发布端口仅绑定本机，可在 `.env` 修改。MQ 通过 Compose 内网访问；酒店、预订、支付、营销内部接口使用容器内 18182、18183、18184、18185，不映射到宿主机。
 
 ```powershell
 docker compose --env-file .env --profile apps logs --tail=100 reserve-service hotel-service
@@ -219,19 +239,22 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 
 ## 接口与演示
 
-业务接口携带 `Authorization: Bearer <accessToken>`，运营接口要求 `OPERATOR`；JWT 默认 30 分钟过期。
+酒店公开目录可由游客浏览；账号、下单及个人业务接口携带 `Authorization: Bearer <accessToken>`，运营接口要求 `OPERATOR`；JWT 默认 30 分钟过期。
 
 | 服务 | 接口示例 | 用途 |
 | --- | --- | --- |
 | 用户 | `POST /auth/login`、`GET /auth/me` | 登录、身份 |
 | 酒店 | `GET /hotels/search?lat=26.0614&lon=119.3222&radiusKm=5` | 附近酒店 |
 | 酒店 | `GET /room-types/101/calendar?startDate=...&endDate=...` | 日历快照 |
+| 酒店 | `POST /room-types/{id}/quote` | 住客人数、钟点房时段及套餐实时报价 |
 | 预订 | `POST /reservations` | 带 `Idempotency-Key` 提交房型与日期 |
 | 预订 | `GET /reservation-requests/{key}`、`GET /orders/{no}` | 原请求结果、本人订单 |
+| 预订 | `GET /orders?beforeId=...&limit=...&status=...` | 本人订单分页及状态筛选 |
 | 预订 | `POST /orders/{no}/cancel` | 取消；退款可异步完成 |
 | 支付 | `POST /orders/{no}/payment` | 创建或返回原支付单 |
 | 营销 | `POST /orders/{no}/draw` | 有效支付后抽奖 |
 | 运营预订 | `POST /operator/orders/{no}/checkout` | 到退房时间确认离店 |
+| 运营事件 | `GET /operator/events/results/{aggregate}`、`POST /operator/events/reconcile` | 消费业务结果查询及主动核验 |
 
 导入 [预订与取消 Postman 集合](tests/postman/stayora.postman_collection.json)，填写集合变量 `demoPassword`，地址按本机端口设置，Runner delay 为 500 ms。集合串联登录、目录初始化、搜索、建单、模拟扣款与取消。创建支付单不等于支付成功。
 
@@ -239,11 +262,26 @@ docker compose --env-file .env --profile apps down  # 停止并保留数据卷
 
 完整发券、支付、抽奖、退款及离店结算剧本见 [演示与交付说明](docs/demo-runbook.md)。官方 Newman 的 155 项断言全部通过，容器删除重建后保留数据卷，业务记录与重建前一致；结果见 [Delivery 验收归档](docs/DELIVERY-20261203-174337-071-accepted.md)。
 
-当前版本的故障专项和性能复验已全部完成：[最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) 汇总本轮结论，[验收矩阵](docs/acceptance-matrix.json) 的 F01–F19 全部为 `passed`。原始通过报告与历史失败记录均保留，当前状态以最终交付记录为准。
+2026-12-03 冻结版本的故障和性能结果保存在 [历史交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md)。12 月 4 日新增功能后的当前状态以 [本轮复验](docs/FIVE-ITEMS-COMPLETION-20261204.md) 为准；历史通过报告和失败记录均保留。
 
 ## 测试与验收
 
-当前版本整体验收报告为 `wholeProjectAccepted=true`，源码、应用内容及原始报告已独立复核。
+### 当前新增版本
+
+| 范围 | 已记录结果与边界 |
+| --- | --- |
+| 完整 Maven 构建 | 92 项 Java 单元测试通过，0 失败、0 错误 |
+| 自动检查 | 83 项验收脚本检查、13 项前端回归及 Postman 集合离线校验通过 |
+| 真实 MySQL 批量核验 | 7 项通过：100 条混合结果仅两次核验账本写入、原 ID 补投、待核实原因保留、远程探测不占数据库事务 |
+| 优化前已验证构建 | Phase3 93 项、Phase7 170 项；9 类真实恢复场景 35 项；F01–F19 共 116 项通过；其中 F17 备选房时序 5 项 |
+| 最新消息批处理优化构建 | P01 前两轮通过（150 QPS，P99 830 / 122 ms）；第三轮 SQL 错误中止，整组三轮未通过 |
+| 尚待完成 | 最新构建的业务、500 条恢复及故障复验；P03、P04、Delivery；最终演示环境部署复核 |
+
+逐构建范围、失败记录和轻量机器证据见 [本次发布验证摘要](docs/acceptance-evidence/20261205-publication/README.md) 与 [五项处理记录](docs/FIVE-ITEMS-COMPLETION-20261204.md)。优化前通过的专项不作为优化后构建通过的证明。
+
+### 历史冻结版本（2026-12-03）
+
+以下为 2026-12-03 冻结版本的验收摘要，其报告为 `wholeProjectAccepted=true`。当前新增版本正在独立复验，不直接继承这份历史结论。
 
 | 验收范围 | 实测结果 |
 | --- | --- |
@@ -283,7 +321,7 @@ P03 的正式性能窗口是预热后的稳态段。缓存关闭三轮预热分�
 
 性能辅助脚本需要 Python 3，确保 `python` 在 PATH 中。正式多轮压测与故障/重启检查按 [验收记录](docs/acceptance.md) 分别执行；短诊断和 Smoke 不算正式验收。
 
-正式 P01/P03 运行使用 `-Rounds 3` 并省略 `-Smoke`；P01 的固定参数与 200 QPS 压力点命令见 [阶段标准](docs/P01-stage-policy.md)。完整收口入口为 `scripts/verify-final-acceptance.ps1`，用于持有已归档 P01/Delivery 基线证据的验收环境，细节见 [最终交接](docs/FINAL-ACCEPTANCE-HANDOFF.md)。新克隆可使用上面的独立业务、Delivery、性能与故障脚本复现各部分。
+正式 P01/P03 运行使用 `-Rounds 3` 并省略 `-Smoke`；P01 的固定参数与 200 QPS 压力点命令见 [阶段标准](docs/P01-stage-policy.md)。完整收口入口为 `scripts/verify-final-acceptance.ps1`，用于持有已归档 P01/Delivery 基线证据的验收环境，细节见 [最终交接](docs/FINAL-ACCEPTANCE-HANDOFF.md)。新克隆可使用上面的独立业务、Delivery、性能与故障脚本复现各部分；部分验收脚本单元测试也依赖本机原始历史报告，仓库中的轻量摘要不替代完整证据目录。
 
 源码、脚本、交付文档和轻量机器报告进入 Git；逐请求 JTL、大型应用日志、构建产物及最终交付 ZIP 保存在被忽略的 `evidence/`。最终包的范围、文件名和校验方式见 [最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md)。
 
@@ -308,6 +346,8 @@ P03 的正式性能窗口是预热后的稳态段。缓存关闭三轮预热分�
 - [优惠券](docs/api/phase5-coupons.md) / [抽奖](docs/api/phase5.md)
 - [ES 检索](docs/api/phase6-search.md) / [日历缓存](docs/api/phase6-cache.md)
 - [流量治理](docs/api/phase7-traffic.md) / [历史归档](docs/api/phase7.md)
+- [住宿产品 API](docs/api/stay-products.md) / [消费业务结果核验](docs/api/event-results.md)
+- [本次发布验证摘要](docs/acceptance-evidence/20261205-publication/README.md) / [五项处理记录](docs/FIVE-ITEMS-COMPLETION-20261204.md)
 - [最终交付记录](docs/FINAL-DELIVERY-20261203-220726-512.md) / [最终交接](docs/FINAL-ACCEPTANCE-HANDOFF.md)
 - [机器报告摘要](docs/acceptance-evidence/20261203-220726-512/README.md) / [故障验收矩阵](docs/acceptance-matrix.json)
 - [完整历史验收记录](docs/acceptance.md) / [P01 阶段记录](docs/P01-HANDOFF.md)

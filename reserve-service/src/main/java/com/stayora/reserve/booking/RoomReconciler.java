@@ -29,31 +29,17 @@ class RoomReconciler {
     }
 
     int run(String batch) {
-        List<Long> due = jdbc.queryForList("SELECT id FROM room_occupancy WHERE order_id IS NOT NULL "
-                        + "AND end_ms>" + NOW + " AND reconcile_after_ms<=" + NOW
-                        + " ORDER BY reconcile_after_ms,id LIMIT 100", Long.class);
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-        int checked = 0;
-        for (Long id : due) {
-            if (System.nanoTime() >= deadline) {
-                break;
-            }
-            try {
-                tx.executeWithoutResult(status -> reconcile(id, batch));
-            } catch (RuntimeException failure) {
-                LOG.warn("Room reconcile deferred occupancyId={} batchId={}", id, batch, failure);
-                result(id, batch, "RETRY", true);
-            }
-            checked++;
-        }
-        return checked;
+        long cutoff=jdbc.queryForObject("SELECT UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000",Long.class);
+        return com.stayora.common.BatchDrain.run(3000, () -> jdbc.queryForList("SELECT id FROM room_occupancy WHERE order_id IS NOT NULL "
+                + "AND end_ms>? AND reconcile_after_ms<=? ORDER BY reconcile_after_ms,id LIMIT 100",Long.class,cutoff,cutoff), id -> {
+            try { tx.executeWithoutResult(status -> reconcile(id,batch)); }
+            catch(RuntimeException failure) { LOG.warn("Room reconcile deferred occupancyId={} batchId={}",id,batch,failure); result(id,batch,"RETRY",true); }
+        });
     }
 
     private void reconcile(long id, String batch) {
         String namespace = gate.lockRunningNamespace();
-        if (namespace == null) {
-            return;
-        }
+        if (namespace == null) { result(id,batch,"MAINTENANCE",true); return; }
         Long orderId = jdbc.queryForObject("SELECT order_id FROM room_occupancy WHERE id=?", Long.class, id);
         String table = locations.lockId(orderId);
         Map<String, Object> order = jdbc.queryForMap(

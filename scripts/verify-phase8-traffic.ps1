@@ -2,6 +2,7 @@
 param([ValidateRange(1024,65535)][int]$UserPort=48081,
       [ValidateRange(1024,65535)][int]$MarketingPort=48085)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'file-hash.ps1')
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location $root
 $saved=@{};$compose=$null;$http=$null;$evidence=$null
@@ -85,7 +86,7 @@ try{
     if($buildExit -ne 0){throw "Build failed: $evidence/build.log"}
     $artifacts=@('scripts/verify-phase8-traffic.ps1','tests/faults/FaultPeer.java','tests/sql/invariants.sql','compose.yml')
     $artifacts+=@('user-service','hotel-service','reserve-service','pay-service','marketing-service' | ForEach-Object {"$_/target/app.jar"})
-    @($artifacts | ForEach-Object {@{path=$_;sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash}}) | ConvertTo-Json | Set-Content (Join-Path $evidence 'source-hashes.json')
+    @($artifacts | ForEach-Object {@{path=$_;sha256=(Get-StayoraFileHash -LiteralPath $_ -Algorithm SHA256).Hash}}) | ConvertTo-Json | Set-Content (Join-Path $evidence 'source-hashes.json')
     $settings=@{
         STAYORA_PROFILE='test,demo';STAYORA_JWT_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))
         STAYORA_CATALOG_SECRET=([Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'))

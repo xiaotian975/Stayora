@@ -14,7 +14,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
-@Import(EventOperations.class)
+@Import({EventOperations.class, EventReceiptConfiguration.class})
 public class MessagingConfiguration {
     @Bean
     Outbox outbox(JdbcTemplate jdbc, TransactionTemplate tx, ObjectMapper json,

@@ -54,7 +54,7 @@ public class TrafficControl {
         FlowRuleManager.loadRules(Arrays.asList(flow(BOOKING, booking), flow(CALENDAR, calendar)));
         ParamFlowRuleManager.loadRules(Arrays.asList(hot(BOOKING, bookingHot), hot(CALENDAR, calendarHot)));
         List<DegradeRule> circuits = new ArrayList<>();
-        for (String dependency : Arrays.asList("catalog.read", "payment.peer", "reserve.peer")) {
+        for (String dependency : Arrays.asList("catalog.read", "payment.peer", "reserve.peer", "marketing.peer", "marketing.inventory")) {
             DegradeRule rule = new DegradeRule(dependency);
             rule.setGrade(RuleConstant.DEGRADE_GRADE_EXCEPTION_RATIO);
             rule.setCount(0.5);
@@ -111,7 +111,7 @@ public class TrafficControl {
                 if (!path.startsWith("/internal/payments/")) {
                     return execution.execute(request, body);
                 }
-                String dependency = path.matches("/internal/payments/orders/[^/]+/(close|refund/[^/]+|settle/[^/]+)") ? "payment.peer" : "reserve.peer";
+                String dependency = path.matches("/internal/payments/orders/[^/]+/(close|funds|refund/[^/]+|settle/[^/]+)") ? "payment.peer" : "reserve.peer";
                 return dependency(dependency, () -> {
                     try {
                         org.springframework.http.client.ClientHttpResponse response = execution.execute(request, body);

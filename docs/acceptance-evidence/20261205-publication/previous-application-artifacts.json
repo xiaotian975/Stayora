@@ -1,0 +1,60 @@
+{
+  "verified": true,
+  "common_jar": "stayora-common\\target\\stayora-common-0.1.0-SNAPSHOT.jar",
+  "artifacts": [
+    {
+      "service": "user-service",
+      "jar": "user-service\\target\\app.jar",
+      "sha256": "fc3ed29559d6992ef5be746e9551600d48ea68ef32e06ea31b918de65a798677",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "5be9cd043ebd3a112bfd931799e7bc94e485f10c4aaf74f72a4492beb8ba0b46",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 8
+    },
+    {
+      "service": "hotel-service",
+      "jar": "hotel-service\\target\\app.jar",
+      "sha256": "9ab0d94337c0710e825b1c0d6091f8dc1bae74dbb6d9730c43b2f4a6b0b8d662",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "19657a25a914e6a23520d02b68f34642f8412351b41efbe6fbe065e4bfd616fa",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 33
+    },
+    {
+      "service": "reserve-service",
+      "jar": "reserve-service\\target\\app.jar",
+      "sha256": "fa6bca4ad4b9cbe3d64b3231a8d1d1b88c218bac4d228ed13e3a4bbd6cd15bab",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "fcfd0abae6a99fbcc97b520fa7c56bf1770e3986b953b92ca65575591c54a501",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 58
+    },
+    {
+      "service": "pay-service",
+      "jar": "pay-service\\target\\app.jar",
+      "sha256": "2f9cdc7535f1e8bd2917e1b7a2c3b68d7347fb62eccd62e97dbcb6021c6af2f1",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "4f0373fc53b1616751bb39db3a5b64c586b9aee175b08acf5bc46c80bf441e1f",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 12
+    },
+    {
+      "service": "marketing-service",
+      "jar": "marketing-service\\target\\app.jar",
+      "sha256": "8eed8ab9e5a0b9601fe31a182bd15db6028e7471785cbec6e637976b671132c1",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "e5e47403a59fd57673d49e733544a02351b72f75dc9b537c4255196d14295e71",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 20
+    },
+    {
+      "service": "task-service",
+      "jar": "task-service\\target\\app.jar",
+      "sha256": "71f77ea40bac21cb6601ee0b7ad9a0ebab586fcb37941881e1f5da9c43c7db0e",
+      "common_sha256": "c6d39bdd9f5f0d9c6bac33320b6ae50c21e19492e4d759adbb84ae6c912f2886",
+      "content_sha256": "f32da974c676349f5fcc4263d8356e42b9eb30a2a307ff8ca62e569253a2c52f",
+      "common_content_sha256": "e9b698e3fc89a7d688b925ddfea4888a54c99debc6121c0d45ee2a496243cbe6",
+      "checked_application_entries": 6
+    }
+  ]
+}

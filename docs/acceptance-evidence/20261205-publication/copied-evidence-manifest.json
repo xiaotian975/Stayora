@@ -1,0 +1,95 @@
+{
+  "meaning": "Byte-identical selected evidence copies; referenced large local evidence is not included.",
+  "files": [
+    {
+      "path": "previous-fault-results.json",
+      "originalPath": "evidence/phase8/faults-20261204-201014-442/fault-results.json",
+      "sha256": "9ea0c5383f3cb409bc7794f9abbc4ed66fb78b8d6fb82aebb187d88b88868dc6"
+    },
+    {
+      "path": "previous-fault-summary.json",
+      "originalPath": "evidence/phase8/faults-20261204-201014-442/summary.json",
+      "sha256": "fa89dcf943998f453269c3f06c4c08836109abee5d9ce907cd9d7689ec787295"
+    },
+    {
+      "path": "previous-fault-checks.txt",
+      "originalPath": "evidence/phase8/faults-20261204-201014-442/results.log",
+      "sha256": "8adb95dfc989a2551e6be817c86a81540ce8bd2bc290cd38ebf5a373c8b1556c"
+    },
+    {
+      "path": "previous-invariants.tsv",
+      "originalPath": "evidence/phase8/faults-20261204-201014-442/invariants.tsv",
+      "sha256": "04db60bc53a2051c020a0fef8c7185ef3c21dce0b09e487eb83f35a5b252e1e2"
+    },
+    {
+      "path": "previous-f17-agent.json",
+      "originalPath": "evidence/phase8/faults-20261204-201014-442/agent-F17-18.json",
+      "sha256": "29199f2c9d074bf82120a25300008bc4798bbac640afc50e8587aa8791dcdd75"
+    },
+    {
+      "path": "previous-recovery-results.json",
+      "originalPath": "evidence/phase8/faults-recovery-20261204-201014-442/recovery-results.json",
+      "sha256": "3901b52305282ee27e502eedead7123efb43c0767c66016832dc170441da42f4"
+    },
+    {
+      "path": "previous-recovery-summary.json",
+      "originalPath": "evidence/phase8/faults-recovery-20261204-201014-442/summary.json",
+      "sha256": "e2f24ff7a6bd013ada0b4e8e7805780c482377eced9b920707cbec73dfa26846"
+    },
+    {
+      "path": "previous-closeout.json",
+      "originalPath": "evidence/phase8/closeout-20261204-201014-442/closeout.json",
+      "sha256": "99be98c799df520bd14db1dce130fae33049864b970b6b279d313a521f6de17c"
+    },
+    {
+      "path": "previous-source-identity.json",
+      "originalPath": "evidence/phase8/closeout-20261204-201014-442/source-identity.json",
+      "sha256": "bf8fbb9ebfcc3fe03e718dd206b7bfe9d05dc05fd459f823809b19a9752b1acc"
+    },
+    {
+      "path": "previous-application-artifacts.json",
+      "originalPath": "evidence/phase8/closeout-20261204-201014-442/initial-application-artifacts.json",
+      "sha256": "282ed759b0064af4b50c1895e331acc06c0822ae89494975aeafc8fcba6b8ce5"
+    },
+    {
+      "path": "historical-accepted-matrix.json",
+      "originalPath": "evidence/phase8/closeout-20261204-201014-442/acceptance-matrix-before-fiveitems.json",
+      "sha256": "b7519c480e07bc75786f7ec84de4cd39c3715a7152a8c6263c8333cbceecc7f7"
+    },
+    {
+      "path": "latest-closeout.json",
+      "originalPath": "evidence/phase8/closeout-20261204-212150-915/closeout.json",
+      "sha256": "f85cbefbdaa07cd769e80756121c106c2c055f2c0870c6d9b032dfc3b7a5447c"
+    },
+    {
+      "path": "latest-source-identity.json",
+      "originalPath": "evidence/phase8/closeout-20261204-212150-915/source-identity.json",
+      "sha256": "5439b65fbdbdb50a748ca18fc5f8b93c223c3d68a9e991f0182988fd794c0daf"
+    },
+    {
+      "path": "latest-application-artifacts.json",
+      "originalPath": "evidence/phase8/closeout-20261204-212150-915/initial-application-artifacts.json",
+      "sha256": "4b0ac87ccef17964b95b8a5cd2f535589f7d99bfc1b96ba3e3ddbbf5f0838294"
+    },
+    {
+      "path": "latest-P01-completed-rounds.jsonl",
+      "originalPath": "evidence/phase8/perf-P01-20261204-212300-274/results.jsonl",
+      "sha256": "01b0902be23457caaa5727cb2bd77868b97b4b5225e35b87cea7da07e0e186d0"
+    },
+    {
+      "path": "latest-P01-failure.txt",
+      "originalPath": "evidence/phase8/perf-P01-20261204-212300-274/failure-error.log",
+      "sha256": "623fd7635235d2c46b58acd1233a912313e14f330256fa50aefffe740ae22b2f"
+    },
+    {
+      "path": "event-batch-mysql.json",
+      "originalPath": "evidence/five-items-20261204/event-batch-mysql.json",
+      "sha256": "5241ab67478b93452cc4b7f93bbad2ab20a8c41a0caa5638425df7173ca41e2a"
+    },
+    {
+      "path": "frontend-and-collection-tests.json",
+      "originalPath": "evidence/five-items-20261204/frontend-tests.json",
+      "sha256": "362c49d975da16802a6634e29e1b50f36f7d63ec92d3daf5b34a1459068606bc"
+    }
+  ]
+}

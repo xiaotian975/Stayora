@@ -1,0 +1,58 @@
+[
+  {
+    "type": "test:pass",
+    "name": "hourly form submits selected guest counts and same-day time interval"
+  },
+  {
+    "type": "test:pass",
+    "name": "package confirmation displays the server quote and includes guest selection"
+  },
+  {
+    "type": "test:pass",
+    "name": "processing response is queried until one successful order is remembered"
+  },
+  {
+    "type": "test:pass",
+    "name": "transport retry preserves the original payload and idempotency key"
+  },
+  {
+    "type": "test:pass",
+    "name": "known capacity rejection clears the request for a corrected selection"
+  },
+  {
+    "type": "test:pass",
+    "name": "fractional hourly price is displayed without rounding away cents"
+  },
+  {
+    "type": "test:pass",
+    "name": "initial header loads server orders even though workspace is loaded after main"
+  },
+  {
+    "type": "test:pass",
+    "name": "draw eligibility and reward state use the marketing resource with explicit POST only on start"
+  },
+  {
+    "type": "test:pass",
+    "name": "coupon selection requests only the chosen room type and does not offer expired coupons"
+  },
+  {
+    "type": "test:pass",
+    "name": "daily calendar has real stock, disables sold-out dates, and bounds each page to fourteen days"
+  },
+  {
+    "type": "test:pass",
+    "name": "ordinary accounts cannot invoke operator resources from the UI"
+  },
+  {
+    "type": "test:pass",
+    "name": "operator funds panel shows durable anomalies and invokes authenticated maintenance"
+  },
+  {
+    "type": "test:pass",
+    "name": "operator event lookup exposes missing business results and invokes the real reconcile resource"
+  },
+  {
+    "type": "test:pass",
+    "name": "E:/Projects/Stayora/tests/postman/test-collections.js"
+  }
+]

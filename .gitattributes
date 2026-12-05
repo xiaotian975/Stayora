@@ -1,5 +1,2 @@
-* text=auto
-mvnw text eol=lf
-mvnw.cmd text eol=crlf
-*.sh text eol=lf
-Dockerfile text eol=lf
+# Preserve the bytes and hashes of copied acceptance evidence on every platform.
+/docs/acceptance-evidence/20261205-publication/** -text

@@ -10,6 +10,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.Collections;
 
 public final class Outbox {
     private static final int MAX_ATTEMPTS = 12;
@@ -58,7 +59,18 @@ public final class Outbox {
         jdbc.update("INSERT INTO outbox_event(event_id,event_type,aggregate_id,schema_version,payload,trace_id,"
                         + "created_ms,next_retry_ms,delay_level) VALUES"
                         + String.join(",", java.util.Collections.nCopies(events.size(), "(?,?,?,1,?,?,?,?,?)")), arguments.toArray());
+        List<Object> checks=new ArrayList<>();int targets=0;
+        for(int i=0;i<events.size();i++) for(EventResults.Target target:EventResults.targets(events.get(i).type)) {
+            Collections.addAll(checks,ids.get(i),target.group,target.service,EventResults.due(now,events.get(i).delayLevel));targets++;
+        }
+        if(targets>0) jdbc.update("INSERT INTO event_result_check(event_id,consumer_name,target_service,next_check_ms) VALUES"
+                +String.join(",",java.util.Collections.nCopies(targets,"(?,?,?,?)")),checks.toArray());
         return ids;
+    }
+
+    void registerResults(String id,String type,long created,int delay) {
+        for(EventResults.Target target:EventResults.targets(type)) jdbc.update("INSERT IGNORE INTO event_result_check(event_id,consumer_name,target_service,next_check_ms) VALUES(?,?,?,?)",
+                id,target.group,target.service,EventResults.due(created,delay));
     }
 
     public static final class NewEvent {
@@ -209,7 +221,7 @@ public final class Outbox {
                 handler.group(), event.eventId, token, event.aggregateId, timestamp);
         String owner = jdbc.queryForObject("SELECT claim_token FROM event_consumption WHERE consumer_name=? AND event_id=?",
                 String.class, handler.group(), event.eventId);
-        if (token.equals(owner)) {
+        if (token.equals(owner) || !handler.hasBusinessResult(event)) {
             handler.handle(event);
             jdbc.update("DELETE FROM event_consume_failure WHERE consumer_name=? AND event_id=?",
                     handler.group(), event.eventId);

@@ -108,6 +108,25 @@ public class CatalogPeerTest {
         }
     }
 
+    @Test public void quoteUsesReadOnlyGetAndRetriesOnlyTransientTransport() throws IOException {
+        AtomicInteger attempts=new AtomicInteger();
+        com.stayora.common.catalog.StayPlan plan=new com.stayora.common.catalog.StayPlan();
+        plan.checkInDate="2026-12-15";plan.checkOutDate="2026-12-16";
+        exercise(request->{
+            assertEquals("GET",request.getRequestLine().getMethod());
+            org.junit.Assert.assertTrue(request.getRequestLine().getUri().contains("adults=2"));
+            if(attempts.incrementAndGet()==1)throw new NoHttpResponseException("drop");
+            Reply response=new Reply(200);response.setEntity(new StringEntity("{\"totalMinor\":39900}"));return response;
+        },peer->assertEquals(39900,peer.quote(101,plan).path("totalMinor").asInt()));
+        assertEquals(2,attempts.get());
+    }
+    @Test public void quoteBusinessRejectionIsNeverRetried() throws IOException {
+        AtomicInteger attempts=new AtomicInteger();
+        com.stayora.common.catalog.StayPlan plan=new com.stayora.common.catalog.StayPlan();plan.checkInDate="2026-12-15";plan.checkOutDate="2026-12-16";
+        exercise(request->{attempts.incrementAndGet();return new Reply(409);},peer->{try{peer.quote(101,plan);fail();}catch(ResponseStatusException failure){assertEquals(409,failure.getStatus().value());}});
+        assertEquals(1,attempts.get());
+    }
+
     private interface MockExchange {
         Reply execute(HttpRequest request) throws IOException;
     }

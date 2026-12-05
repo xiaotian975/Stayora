@@ -577,6 +577,32 @@ return cjson.encode({key=key, epoch=epoch, generation=generation,
         self.docker('up', '-d', '--no-build', '--no-deps', '--force-recreate', service, timeout=180)
         self.ready(service)
 
+    def f17(self):
+        body=self.new_input(room_type=101)
+        key=self.key('first-candidate-conflict')
+        barrier=self.arm('reserve-service',BOOK+'BookingHold.execute@exit',match={'0':'hold','2.requestId':key})
+        booking=self.workers.submit(self.book,key,body)
+        self.hit('reserve-service',barrier)
+        first_token=self.token_for(key)
+        observation=self.hold_observation(body,first_token)
+        self.require(observation['marker']=='HELD' and all(piece['ownedMembers'] for piece in observation['slices']),
+                     'first physical candidate has a real Lua hold before the database conflict',attemptToken=first_token)
+        blocker='f17-'+uuid.uuid4().hex
+        try:
+            self.sql("START TRANSACTION; SELECT room_id FROM reserve_db.room_guard WHERE room_id=1011 FOR UPDATE; "
+                     "INSERT INTO reserve_db.room_occupancy(room_id,start_ms,end_ms,active,seed_key) "
+                     "SELECT 1011,start_ms,end_ms,TRUE,'%s' FROM reserve_db.booking_request WHERE request_id='%s'; COMMIT;"%(blocker,key))
+            self.release('reserve-service',barrier)
+            order=booking.result(timeout=25)
+            self.require(order['roomId']==1012,'database conflict on first held room falls through to the second physical room',orderNo=order['orderNo'])
+            self.require(self.token_for(key)!=first_token and self.no_hold(body,first_token),
+                         'failed first candidate releases its exact token before keeping the second booking')
+            self.require(self.scalar("SELECT COUNT(*) FROM reserve_db.order_record WHERE order_no='%s'"%order['orderNo'])=='1',
+                         'candidate retry creates one order and no duplicate successful request')
+        finally:
+            self.control('reserve-service','clear')
+            self.sql("DELETE FROM reserve_db.room_occupancy WHERE seed_key='%s' AND order_id IS NULL"%blocker)
+
     def f15(self):
         self.require(int(self.scalar("SELECT COUNT(*) FROM reserve_db.room_occupancy WHERE active=TRUE AND order_id IS NOT NULL")) > 1,
                      'rebuild has multiple real committed occupancies to replay')

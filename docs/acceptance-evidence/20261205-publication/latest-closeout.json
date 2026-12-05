@@ -1,0 +1,51 @@
+{
+  "status": "failed",
+  "wholeProjectAccepted": false,
+  "stages": {
+    "offline-controls": {
+      "status": "passed",
+      "agentChecks": 18,
+      "realApplicationClasses": 14
+    },
+    "P01": {
+      "status": "failed"
+    },
+    "business-P02": {
+      "status": "not_run"
+    },
+    "owner-recovery": {
+      "status": "not_run"
+    },
+    "missing-fault-timings": {
+      "status": "not_run"
+    },
+    "P03": {
+      "status": "not_run"
+    },
+    "P04": {
+      "status": "not_run"
+    },
+    "Delivery": {
+      "status": "not_run"
+    }
+  },
+  "dateTimezone": "Asia/Shanghai",
+  "historicalReferences": {
+    "P01": {
+      "accepted": true,
+      "sameApplicationContent": false
+    },
+    "Delivery": {
+      "rawReportsVerified": true
+    },
+    "inheritedAsCurrentAcceptance": false
+  },
+  "failure": {
+    "type": "RuntimeError",
+    "message": "powershell.exe exited 1: rf-20261204-212300-274-off-3-rocketmq-namesrv-1 Removed \n Container stayora-perf-20261204-212300-274-off-3-mysql-1 Removed \n Volume stayora-perf-20261204-212300-274-off-3_mysql-data Removing \n Volume stayora-perf-20261204-212300-274-off-3_rocketmq-data Removing \n Volume stayora-perf-20261204-212300-274-off-3_redis-state-data Removing \n Network stayora-perf-20261204-212300-274-off-3_default Removing \n Volume stayora-perf-20261204-212300-274-off-3_mysql-data Removed \n Volume stayora-perf-20261204-212300-274-off-3_rocketmq-data Removed \n Volume stayora-perf-20261204-212300-274-off-3_redis-state-data Removed \n Network stayora-perf-20261204-212300-274-off-3_default Removed \nSQL failed\r\nAt E:\\Projects\\Stayora\\scripts\\verify-phase8-perf.ps1:215 char:32\r\n+     if ($LASTEXITCODE -ne 0) { throw 'SQL failed' }\r\n+                                ~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : OperationStopped: (SQL failed:String) [], RuntimeException\r\n    + FullyQualifiedErrorId : SQL failed\r\n \r\n"
+  },
+  "sourceArchive": {
+    "path": "E:\\Projects\\Stayora\\evidence\\phase8\\closeout-20261204-212150-915\\Stayora-source.zip",
+    "sha256": "b1b8e1ba391885c288cd41186d55e770982d7264a7c294f748506919af8cf929"
+  }
+}

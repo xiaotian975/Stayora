@@ -26,6 +26,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'file-hash.ps1')
 if ($Stress -and ($Scenario -ne 'P01' -or $Smoke -or $Diagnostic)) { throw 'Stress is P01-only and cannot be combined with Smoke or Diagnostic.' }
 if ($JvmProfile -and !$Diagnostic) { throw 'JvmProfile is only available with Diagnostic; recordings are not formal performance acceptance.' }
 if ($TransactionProfile -and !$Diagnostic) { throw 'TransactionProfile is diagnostic-only; it cannot run formal performance acceptance.' }
@@ -672,7 +673,7 @@ try {
             'hotel-service/src/main/java/com/stayora/hotel/SourceBulkhead.java',
             'hotel-service/src/test/java/com/stayora/hotel/SourceBulkheadTest.java')) {
         Copy-Item -LiteralPath (Join-Path $root $file) -Destination (Join-Path $sourceDir (Split-Path $file -Leaf))
-        Get-FileHash -LiteralPath $file -Algorithm SHA256 | Select-Object @{n='file';e={$file}},Hash |
+        Get-StayoraFileHash -LiteralPath $file -Algorithm SHA256 | Select-Object @{n='file';e={$file}},Hash |
             ConvertTo-Json -Compress | Add-Content (Join-Path $report 'source-sha256.jsonl')
     }
     Checked docker @('version','--format','{{json .}}') | Set-Content (Join-Path $report 'docker-version.json')

@@ -16,6 +16,7 @@
 /evidence/phase6/
 /evidence/phase7/
 /evidence/phase8/
+/evidence/
 *.log
 /tests/perf/__pycache__/
 **/__pycache__/

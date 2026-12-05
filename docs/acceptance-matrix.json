@@ -1,366 +1,420 @@
 {
-  "date": "2026-12-03",
-  "meaning": "Current-version acceptance passed. Original machine reports were independently revalidated; historical gaps are preserved in the archived pre-closeout matrix.",
+  "date": "2026-12-04",
+  "meaning": "Recorded pre-optimization build F01-F19 passed. Latest optimized build has not rerun those faults; P01 stopped on a third-round SQL error. No whole-project acceptance.",
   "faults": [
     {
       "id": "F01",
       "title": "F01 Redis 写完，MySQL 回滚或进程退出",
-      "planLine": 214,
+      "planLine": 216,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F01"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F01"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F01",
+          "line": 1
         }
       ],
-      "checkCount": 15
+      "checkCount": 15,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F02",
       "title": "F02 MySQL 已提交，客户端没收到响应",
-      "planLine": 215,
+      "planLine": 217,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F02"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F02"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F02",
+          "line": 16
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F03",
       "title": "F03 Redis 写结果不明或有效记录丢失",
-      "planLine": 216,
+      "planLine": 218,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F03"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F03"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F03",
+          "line": 20
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F04",
       "title": "F04 延迟消息缺失",
-      "planLine": 217,
+      "planLine": 219,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F04"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F04"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F04",
+          "line": 24
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F05",
       "title": "F05 重复消费和投递中断",
-      "planLine": 218,
+      "planLine": 220,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F05"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F05"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F05",
+          "line": 28
         }
       ],
-      "checkCount": 8
+      "checkCount": 8,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F06",
       "title": "F06 支付回调乱序、丢失和迟到",
-      "planLine": 219,
+      "planLine": 221,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F06"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F06"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F06",
+          "line": 36
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F07",
       "title": "F07 退款或结算响应未知",
-      "planLine": 220,
+      "planLine": 222,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F07"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F07"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F07",
+          "line": 40
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F08",
       "title": "F08 下游故障与缓存退化",
-      "planLine": 221,
+      "planLine": 223,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F08"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F08"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F08",
+          "line": 44
         }
       ],
-      "checkCount": 6
+      "checkCount": 6,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F09",
       "title": "F09 缓存失效与抽奖乱序",
-      "planLine": 222,
+      "planLine": 224,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F09"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F09"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F09",
+          "line": 50
         }
       ],
-      "checkCount": 4
+      "checkCount": 4,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F10",
       "title": "F10 对账发现额外扣款或记录缺失",
-      "planLine": 223,
+      "planLine": 225,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F10"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F10"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F10",
+          "line": 54
         }
       ],
-      "checkCount": 2
+      "checkCount": 2,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F11",
       "title": "F11 关单和支付单创建并发",
-      "planLine": 224,
+      "planLine": 226,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F11"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F11"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F11",
+          "line": 56
         }
       ],
-      "checkCount": 6
+      "checkCount": 6,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F12",
       "title": "F12 Redis 重建期间写入",
-      "planLine": 225,
+      "planLine": 227,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F12"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F12"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F12",
+          "line": 62
         }
       ],
-      "checkCount": 6
+      "checkCount": 6,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F13",
       "title": "F13 Broker 已确认但业务未生效",
-      "planLine": 226,
+      "planLine": 228,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F13"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F13"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F13",
+          "line": 68
         }
       ],
-      "checkCount": 7
+      "checkCount": 7,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F14",
       "title": "F14 缓存回填与版本更新竞争",
-      "planLine": 227,
+      "planLine": 229,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F14"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F14"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F14",
+          "line": 75
         }
       ],
-      "checkCount": 10
+      "checkCount": 10,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F15",
       "title": "F15 Redis 重建中断",
-      "planLine": 228,
+      "planLine": 230,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F15"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F15"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F15",
+          "line": 85
         }
       ],
-      "checkCount": 7
+      "checkCount": 7,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F16",
       "title": "F16 Outbox 租约超时接管",
-      "planLine": 229,
+      "planLine": 231,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F16"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F16"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F16",
+          "line": 92
         }
       ],
-      "checkCount": 6
+      "checkCount": 6,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F17",
       "title": "F17 首选房冲突但有备选房",
-      "planLine": 230,
+      "planLine": 232,
       "status": "passed",
-      "observed": "当前业务/P02 已验证抽奖资格及取消后旧支付事件不能重新开放资格。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase7/20261203-200548-911/results.log",
-          "label": "old payment cannot reopen cancelled qualification"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
+          "case": "F17"
+        },
+        {
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F17",
+          "line": 98
         }
-      ]
+      ],
+      "checkCount": 5,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F18",
       "title": "F18 建单完成后短期限到期",
-      "planLine": 231,
+      "planLine": 233,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F18"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F18"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F18",
+          "line": 103
         }
       ],
-      "checkCount": 5
+      "checkCount": 5,
+      "latestBuildRevalidation": "not_run"
     },
     {
       "id": "F19",
       "title": "F19 归档与迟到扣款",
-      "planLine": 232,
+      "planLine": 234,
       "status": "passed",
-      "observed": "当前版本真实专项通过，原始记录已复核。",
+      "observed": "消息批处理优化前已记录构建真实故障专项通过；优化后构建尚待复验。",
       "gap": "",
       "evidence": [
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/fault-results.json",
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-results.json",
           "case": "F19"
         },
         {
-          "path": "evidence/phase8/faults-20261203-220726-512/results.log",
-          "case": "F19"
+          "path": "docs/acceptance-evidence/20261205-publication/previous-fault-checks.txt",
+          "case": "F19",
+          "line": 108
         }
       ],
-      "checkCount": 9
+      "checkCount": 9,
+      "latestBuildRevalidation": "not_run"
     }
   ],
-  "wholeProjectAccepted": true,
-  "closeout": "evidence/phase8/closeout-20261203-220726-512/closeout.json",
-  "independentReview": "evidence/phase8/closeout-20261203-220726-512/independent-review.json",
-  "historicalMatrix": "evidence/phase8/closeout-20261203-220726-512/acceptance-matrix-before-final-closeout.json"
+  "wholeProjectAccepted": false,
+  "closeout": "docs/acceptance-evidence/20261205-publication/latest-closeout.json",
+  "historicalMatrix": "docs/acceptance-evidence/20261205-publication/historical-accepted-matrix.json",
+  "historicalAcceptance": {
+    "date": "2026-12-03",
+    "meaning": "Current-version acceptance passed. Original machine reports were independently revalidated; historical gaps are preserved in the archived pre-closeout matrix.",
+    "wholeProjectAccepted": true,
+    "closeout": "docs/acceptance-evidence/20261203-220726-512/closeout.json",
+    "independentReview": "docs/acceptance-evidence/20261203-220726-512/independent-review.json"
+  },
+  "previousAcceptedMatrix": "docs/acceptance-evidence/20261205-publication/historical-accepted-matrix.json",
+  "sourceIdentitySha256": "619e176ecaa89bb53ba35fb1a71b39e8e6ecd07b538a2bb884f1c150bd276e7c",
+  "faultEvidenceCloseout": "docs/acceptance-evidence/20261205-publication/previous-closeout.json",
+  "latestSourceIdentitySha256": "399b9266e74ebaed16920e4db77c09a5880fe88005a57893ec83e28fb80f726f",
+  "latestBuildRevalidation": "not_run"
 }

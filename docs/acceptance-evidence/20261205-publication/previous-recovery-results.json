@@ -1,0 +1,202 @@
+{
+  "REQUESTS": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "two live reserve instances automatically abort and release all five hundred expired requests",
+        "timeMs": 1796386998905
+      }
+    ]
+  },
+  "ROOMS": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "five hundred distinct real bookings created",
+        "timeMs": 1796387011890,
+        "group": "A"
+      },
+      {
+        "label": "room reconciliation reaches the last page despite one failed first-page token",
+        "timeMs": 1796387086156,
+        "cycles": 3
+      },
+      {
+        "label": "bad token remains a visible unresolved result",
+        "timeMs": 1796387086487
+      },
+      {
+        "label": "all five hundred room repairs converge after restoring the token",
+        "timeMs": 1796387090217,
+        "cycles": 1
+      },
+      {
+        "label": "Redis contains every original committed booking token after repair",
+        "timeMs": 1796387100359
+      }
+    ]
+  },
+  "CLOSE": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "close scan drains later pages while a first-page order is deferred",
+        "timeMs": 1796387159019,
+        "cycles": 2
+      },
+      {
+        "label": "failed closure is not falsely reported closed",
+        "timeMs": 1796387159033
+      },
+      {
+        "label": "all five hundred due orders close after failure recovery",
+        "timeMs": 1796387162870,
+        "cycles": 1
+      }
+    ]
+  },
+  "CHANNEL": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "five hundred distinct real bookings created",
+        "timeMs": 1796387173914,
+        "group": "B"
+      },
+      {
+        "label": "channel scan confirms five hundred minus the one mismatched first charge",
+        "timeMs": 1796387262756,
+        "cycles": 3
+      },
+      {
+        "label": "mismatched payment snapshot remains pending",
+        "timeMs": 1796387263170
+      },
+      {
+        "label": "all five hundred missing callbacks converge through provider reconciliation",
+        "timeMs": 1796387294461,
+        "cycles": 2
+      },
+      {
+        "label": "every provider charge has exactly one accepted order payment",
+        "timeMs": 1796387294880
+      }
+    ]
+  },
+  "FUNDS": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "order-origin funds checks reach page five while one first-page order requires review",
+        "timeMs": 1796387347837,
+        "cycles": 2
+      },
+      {
+        "label": "missing funds evidence is never marked repaired",
+        "timeMs": 1796387348165
+      },
+      {
+        "label": "all five hundred funds checks verify after restoring real evidence",
+        "timeMs": 1796387351787,
+        "cycles": 1
+      }
+    ]
+  },
+  "RESULTS": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "missing business-result scan repairs later pages despite one invalid first event",
+        "timeMs": 1796387395786,
+        "cycles": 2
+      },
+      {
+        "label": "invalid business payload remains visible for review",
+        "timeMs": 1796387396182
+      },
+      {
+        "label": "all five hundred lost projections recover with their original event IDs",
+        "timeMs": 1796387402233,
+        "cycles": 1
+      },
+      {
+        "label": "business repair retains the original consumer inbox token",
+        "timeMs": 1796387402637
+      },
+      {
+        "label": "repeated result reconciliation preserves exactly five hundred projections",
+        "timeMs": 1796387408153
+      }
+    ]
+  },
+  "EFFECTS": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "refund compensation drains beyond first-page failure with concurrent maintenance",
+        "timeMs": 1796387519368,
+        "cycles": 3
+      },
+      {
+        "label": "failed refund retains a pending state",
+        "timeMs": 1796387519406
+      },
+      {
+        "label": "all five hundred refunds and their acknowledgements converge",
+        "timeMs": 1796387523696,
+        "cycles": 1
+      },
+      {
+        "label": "concurrent retries retain one refund number per real charge",
+        "timeMs": 1796387524099
+      }
+    ]
+  },
+  "ARCHIVE": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "five hundred eligible terminal orders archive across multiple transaction batches",
+        "timeMs": 1796387554563,
+        "cycles": 1
+      },
+      {
+        "label": "one hundred unfinished-funds orders remain in the active table",
+        "timeMs": 1796387554907
+      },
+      {
+        "label": "archived new-product order keeps its metadata and remains readable",
+        "timeMs": 1796387554952
+      },
+      {
+        "label": "concurrent repeated archive never duplicates history",
+        "timeMs": 1796387555297
+      }
+    ]
+  },
+  "MARKETING": {
+    "status": "passed",
+    "checks": [
+      {
+        "label": "actual prize inventory failures open the marketing circuit",
+        "timeMs": 1796387572002
+      },
+      {
+        "label": "circuit rejection preserves original durable draw attempts",
+        "timeMs": 1796387572398
+      },
+      {
+        "label": "blocked marketing dependency fails within a bounded time",
+        "timeMs": 1796387572402
+      },
+      {
+        "label": "restored inventory closes the circuit and finishes the same four attempts",
+        "timeMs": 1796387580903
+      },
+      {
+        "label": "circuit recovery never redraws or duplicates a reward",
+        "timeMs": 1796387581178
+      }
+    ]
+  }
+}

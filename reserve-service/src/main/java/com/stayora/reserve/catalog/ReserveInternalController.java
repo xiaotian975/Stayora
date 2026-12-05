@@ -32,6 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/internal/catalog")
 public class ReserveInternalController {
     private final ReserveCatalog catalog;
+    private final StayQuotes quotes;
     private final JdbcTemplate jdbc;
     private final Environment environment;
     private final byte[] internalKey;
@@ -39,10 +40,11 @@ public class ReserveInternalController {
     private final HttpServletRequest request;
     private final Clock clock = Clock.systemUTC();
 
-    public ReserveInternalController(ReserveCatalog catalog, JdbcTemplate jdbc, Environment environment,
+    public ReserveInternalController(ReserveCatalog catalog, StayQuotes quotes, JdbcTemplate jdbc, Environment environment,
                                      HttpServletRequest request, @Value("${STAYORA_CATALOG_PORT:18183}") int internalPort,
                                      @Value("${STAYORA_CATALOG_SECRET:}") String secret) {
         this.catalog = catalog;
+        this.quotes = quotes;
         this.jdbc = jdbc;
         this.environment = environment;
         this.request = request;
@@ -93,6 +95,22 @@ public class ReserveInternalController {
         insertProbe("first", firstRoom, baseDate.plusDays(1));
         insertProbe("second", secondRoom, baseDate.plusDays(2));
         insertProbe("single", 1021L, baseDate.plusDays(3));
+    }
+
+    @PostMapping("/room-types/{id}/quote")
+    public java.util.Map<String, Object> quote(@RequestHeader(value = "X-Stayora-Catalog-Key", required = false) String key,
+                                              @PathVariable long id, @RequestBody com.stayora.common.catalog.StayPlan plan) {
+        authorize(key);
+        return quotes.quote(id, plan);
+    }
+
+    @org.springframework.web.bind.annotation.InitBinder
+    void directFields(org.springframework.web.bind.WebDataBinder binder) {binder.initDirectFieldAccess();}
+
+    @GetMapping("/room-types/{id}/quote")
+    public java.util.Map<String,Object> readQuote(@RequestHeader(value="X-Stayora-Catalog-Key",required=false) String key,
+            @PathVariable long id, @org.springframework.web.bind.annotation.ModelAttribute com.stayora.common.catalog.StayPlan plan) {
+        authorize(key); return quotes.quote(id,plan);
     }
 
     private void insertProbe(String slot, long room, LocalDate date) {

@@ -29,9 +29,10 @@ public class OrderPaymentController {
     private final Environment environment;
     private final OrderMaintenance maintenance;
     private final RoomRebuild roomRebuild;
+    private final OrderFundsAudit funds;
 
     public OrderPaymentController(OrderLifecycle orders, OrderEffects effects, Environment environment, OrderMaintenance maintenance,
-                                  RoomRebuild roomRebuild,
+                                  RoomRebuild roomRebuild, OrderFundsAudit funds,
                                   @Value("${STAYORA_CATALOG_PORT:18183}") int internalPort,
                                   @Value("${STAYORA_PAYMENT_SECRET:}") String secret) {
         this.orders = orders;
@@ -41,6 +42,7 @@ public class OrderPaymentController {
         this.environment = environment;
         this.maintenance = maintenance;
         this.roomRebuild = roomRebuild;
+        this.funds = funds;
     }
 
     @GetMapping("/internal/payments/orders/{no}")
@@ -72,6 +74,13 @@ public class OrderPaymentController {
     public java.util.Map<String, Object> rebuildRooms() {
         return roomRebuild.rebuild();
     }
+
+    @GetMapping("/operator/funds/audits")
+    public Object audits(@org.springframework.web.bind.annotation.RequestParam(defaultValue="9223372036854775807") long beforeId,
+                         @org.springframework.web.bind.annotation.RequestParam(defaultValue="50") int limit) {return funds.reviews(beforeId,limit);}
+
+    @PostMapping("/operator/maintenance/run")
+    public Object inspectNow() {return maintenance.run(java.util.UUID.randomUUID().toString());}
 
     @PostMapping("/orders/{no}/cancel")
     public BookingStore.OrderView cancel(@PathVariable String no, @AuthenticationPrincipal Jwt token) {

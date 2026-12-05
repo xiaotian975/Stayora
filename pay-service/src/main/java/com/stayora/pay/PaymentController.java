@@ -84,6 +84,13 @@ public class PaymentController {
         }
     }
 
+    @PostMapping("/operator/orders/{no}/payment")
+    public PaymentStore.PaymentView operatorPayment(@PathVariable String no) {
+        Order order=reserve.exchange("/internal/payments/orders/{no}",HttpMethod.GET,new HttpEntity<>(peer.headers()),Order.class,no).getBody();
+        if(order==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return payments.create(order);
+    }
+
     @PostMapping("/provider/callback")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void callback(@RequestHeader(value = "X-Provider-Signature", required = false) String signature,
@@ -128,6 +135,14 @@ public class PaymentController {
     public void close(@PathVariable String no, HttpServletRequest request) {
         requirePeer(request);
         payments.close(no);
+    }
+
+    @GetMapping("/internal/payments/orders/{no}/funds")
+    public Map<String,Object> verifyFunds(@PathVariable String no, @org.springframework.web.bind.annotation.RequestParam String tradeNo,
+                                         @org.springframework.web.bind.annotation.RequestParam long amountMinor,
+                                         @org.springframework.web.bind.annotation.RequestParam String currency, HttpServletRequest request) {
+        requirePeer(request);
+        return payments.verifyFunds(no,tradeNo,amountMinor,currency);
     }
 
     @PostMapping("/internal/payments/orders/{no}/refund/{trade}")

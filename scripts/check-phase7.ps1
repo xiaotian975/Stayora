@@ -30,9 +30,15 @@ SELECT o.id,o.order_no FROM reserve_db.orders o JOIN reserve_db.booking_request 
     } finally {
         $null = Phase4Sql "DROP TRIGGER reserve_db.fail_archive; DROP TABLE reserve_db.archive_failure_probe"
     }
-    for ($batch = 0; $batch -lt 10; $batch++) {
-        Require ((Request $archiveUrl -Token $operator -Method POST).archived -eq 50) "archive batch $batch moves fifty eligible orders"
+    $moved = 0
+    for ($cycle = 0; $cycle -lt 3 -and $moved -lt 500; $cycle++) {
+        $before = [int](Phase4Sql "SELECT COUNT(*) FROM reserve_db.orders_history")
+        $result = Request $archiveUrl -Token $operator -Method POST
+        $after = [int](Phase4Sql "SELECT COUNT(*) FROM reserve_db.orders_history")
+        Require ($result.archived -eq ($after-$before) -and $result.archived -gt 0 -and $after -le 500) "archive cycle $cycle reports its actual committed multi-batch progress"
+        $moved += $result.archived
     }
+    Require ($moved -eq 500) 'archive drains five hundred eligible orders within three owner cycles'
     Require ((Phase4Sql "SELECT COUNT(*) FROM reserve_db.orders_history") -eq '500') 'five hundred historical orders are archived'
     Require ((Phase4Sql "SELECT COUNT(*) FROM reserve_db.orders o JOIN reserve_db.booking_request b ON b.id=o.booking_request_id WHERE b.request_id LIKE 'p7-archive-%'") -eq '100') 'one hundred pending-refund orders remain active'
     Require ((Request $archiveUrl -Token $operator -Method POST).archived -eq 0) 'repeated archive creates no duplicate history'

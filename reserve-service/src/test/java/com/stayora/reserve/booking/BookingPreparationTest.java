@@ -278,6 +278,7 @@ public class BookingPreparationTest {
             steps.add("register"); seed(input, registrationWinner == null ? owner : registrationWinner, "PROCESSING"); return current();
         }
         @Override long now() { return NOW; }
+        @Override long productPrice(BookingInput input) { return input.price(39900,9900,45900,4); }
         @Override public List<Long> candidates(BookingState state) {
             steps.add("candidates");
             if (failCandidates) { throw new DataAccessResourceFailureException("Injected preparation failure"); }

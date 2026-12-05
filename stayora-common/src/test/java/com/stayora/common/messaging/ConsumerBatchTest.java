@@ -135,6 +135,18 @@ public class ConsumerBatchTest {
     }
 
     private ConsumeConcurrentlyContext context() { return new ConsumeConcurrentlyContext(new MessageQueue("topic", "broker", 0)); }
+
+    @Test public void repairsMissingBusinessProjectionWithoutDeletingTheInboxAndDoesNotDuplicateIt() {
+        Fixture fixture=new Fixture();Outbox outbox=fixture.outbox();EventEnvelope event=event("repair");
+        EventHandler repairable=new EventHandler(){
+            public String group(){return "test";}public String tags(){return "TEST";}
+            public boolean hasBusinessResult(EventEnvelope value){return fixture.effects.contains(value.eventId);}
+            public void handle(EventEnvelope value){fixture.effects.add(value.eventId);}
+        };
+        outbox.consume(event,repairable);String original=fixture.inbox.get("repair");fixture.effects.clear();
+        outbox.consume(event,repairable);outbox.consume(event,repairable);
+        assertEquals(Collections.singletonList("repair"),fixture.effects);assertEquals(original,fixture.inbox.get("repair"));
+    }
     private EventEnvelope event(String id) {
         EventEnvelope event = new EventEnvelope();
         event.schemaVersion = 1;

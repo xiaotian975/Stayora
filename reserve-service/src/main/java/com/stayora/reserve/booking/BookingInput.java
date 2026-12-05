@@ -8,40 +8,21 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 
-public final class BookingInput {
+public final class BookingInput extends com.stayora.common.catalog.StayPlan {
     public long hotelId;
     public long roomTypeId;
-    public String checkInDate;
-    public String checkOutDate;
     public String couponCode;
-    LocalDate startDate;
-    LocalDate endDate;
 
     void validate(String key) {
         if (key == null || !key.matches("[A-Za-z0-9._:-]{1,128}") || hotelId < 1 || roomTypeId < 1
-                || checkInDate == null || checkOutDate == null
-                || !checkInDate.matches("\\d{4}-\\d{2}-\\d{2}") || !checkOutDate.matches("\\d{4}-\\d{2}-\\d{2}")
                 || (couponCode != null && !couponCode.matches("[A-Za-z0-9._-]{1,64}"))) {
             throw new BookingFailure(400, "INVALID_ARGUMENT");
         }
         try {
-            startDate = LocalDate.parse(checkInDate);
-            endDate = LocalDate.parse(checkOutDate);
-        } catch (DateTimeParseException failure) {
+            validatePlan();
+        } catch (IllegalArgumentException failure) {
             throw new BookingFailure(400, "INVALID_ARGUMENT");
         }
-        long nights = ChronoUnit.DAYS.between(startDate, endDate);
-        if (nights < 1 || nights > 14) {
-            throw new BookingFailure(400, "INVALID_ARGUMENT");
-        }
-    }
-
-    long startMs() {
-        return StayDates.checkIn(startDate).toEpochMilli();
-    }
-
-    long endMs() {
-        return StayDates.checkOut(endDate).toEpochMilli();
     }
 
     long nights() {
@@ -51,6 +32,11 @@ public final class BookingInput {
     String digest() {
         String canonical = hotelId + "\n" + roomTypeId + "\n" + startDate + "\n" + endDate + "\n"
                 + (couponCode == null ? "" : couponCode);
+        // Retain the digest of legacy requests with the default overnight selection.
+        if (!"OVERNIGHT".equals(bookingType) || adults != 2 || children != 0) {
+            canonical += "\n" + bookingType + "\n" + adults + "\n" + children;
+            if ("HOURLY".equals(bookingType)) canonical += "\n" + startTime + "\n" + hours;
+        }
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
             char[] hex = "0123456789abcdef".toCharArray();

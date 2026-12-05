@@ -17,37 +17,42 @@ class OrderMaintenance {
     private final OrderEffects effects;
     private final RoomReconciler rooms;
     private final OrderArchive archive;
+    private final OrderFundsAudit funds;
 
-    OrderMaintenance(JdbcTemplate jdbc, OrderLifecycle orders, OrderEffects effects, RoomReconciler rooms, OrderArchive archive) {
+    OrderMaintenance(JdbcTemplate jdbc, OrderLifecycle orders, OrderEffects effects, RoomReconciler rooms, OrderArchive archive, OrderFundsAudit funds) {
         this.jdbc = jdbc;
         this.orders = orders;
         this.effects = effects;
         this.rooms = rooms;
         this.archive = archive;
+        this.funds = funds;
     }
 
     Map<String, Integer> run(String batchId) {
-        List<String> due = jdbc.queryForList("SELECT order_no FROM orders WHERE status='PENDING_PAYMENT' "
-                        + "AND expires_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 "
-                        + "AND close_check_after_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 "
-                        + "ORDER BY close_check_after_ms,expires_ms,id LIMIT 100", String.class);
-        int closed = 0;
-        for (String number : due) {
+        long cutoff=jdbc.queryForObject("SELECT UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000",Long.class);
+        final int[] closed={0};
+        com.stayora.common.BatchDrain.run(5000, () -> jdbc.queryForList("SELECT order_no FROM orders WHERE status='PENDING_PAYMENT' "
+                        + "AND expires_ms<=? AND close_check_after_ms<=? ORDER BY close_check_after_ms,expires_ms,id LIMIT 100",String.class,cutoff,cutoff), number -> {
             try {
                 if (orders.closeIfDue(number)) {
-                    closed++;
+                    closed[0]++;
                 }
             } catch (RuntimeException failure) {
                 LOG.warn("Auto-close deferred orderNo={}", number, failure);
                 jdbc.update("UPDATE orders SET close_check_after_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+30000 "
                         + "WHERE order_no=? AND status='PENDING_PAYMENT'", number);
             }
+        });
+        int coupons=0;
+        long deadline=System.nanoTime()+1000000000L;
+        for(int page=0;page<100 && System.nanoTime()<deadline;page++) {
+            int count=jdbc.update("UPDATE user_coupon SET status='EXPIRED' WHERE status='AVAILABLE' AND expires_ms<=? ORDER BY expires_ms,id LIMIT 100",cutoff);
+            coupons+=count; if(count<100) break;
         }
-        int coupons = jdbc.update("UPDATE user_coupon SET status='EXPIRED' WHERE status='AVAILABLE' "
-                + "AND expires_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 ORDER BY expires_ms,id LIMIT 100");
         Map<String, Integer> results = new LinkedHashMap<>();
-        results.put("closed", closed);
+        results.put("closed", closed[0]);
         results.put("expiredCoupons", coupons);
+        results.put("fundsChecks", funds.run(batchId));
         results.put("effects", effects.deliverReady());
         results.put("roomChecks", rooms.run(batchId));
         results.put("archived", archive.run());

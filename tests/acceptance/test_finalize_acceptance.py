@@ -3,11 +3,12 @@ import copy
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from archive_delivery import INVARIANTS, load, read
 from fault_cases import FaultCases
-from finalize_acceptance import ROOT, business_resume_changes, verify_business, verify_faults, verify_p03, verify_p04, verify_resume_business
+from finalize_acceptance import ROOT, business_resume_changes, verify_business, verify_faults, verify_p01, verify_p03, verify_p04, verify_resume_business, verify_recovery
 
 
 class AcceptanceGateTest(unittest.TestCase):
@@ -73,6 +74,23 @@ class AcceptanceGateTest(unittest.TestCase):
     def test_original_business_evidence_has_required_p02_and_f17_labels(self):
         result = verify_business(ROOT / 'evidence/phase8/20261202-220232-661')
         self.assertTrue(result['p02'] and result['f17'])
+        self.assertIn('picks another room',result['f17Evidence']['label'])
+        self.assertIn('phase3',result['f17Evidence']['path'])
+
+    def p01_fixture(self,mutate=None):
+        source=ROOT/'evidence/phase8/perf-P01-20261203-121255-722'
+        rows=[json.loads(line) for line in read(source/'results.jsonl').splitlines() if line.strip()]
+        if mutate:mutate(rows)
+        self.write('acceptance-summary.json',load(source/'acceptance-summary.json'))
+        (self.folder/'results.jsonl').write_text('\n'.join(json.dumps(r) for r in rows),encoding='utf-8')
+    def test_p01_needs_all_formal_rounds(self):
+        self.p01_fixture();self.assertTrue(verify_p01(self.folder)['passed'])
+        self.p01_fixture(lambda rows:rows.pop())
+        with self.assertRaises(ValueError):verify_p01(self.folder)
+    def test_p01_rejects_diagnostic_and_lowered_latency_criteria(self):
+        for mutate in (lambda rows:rows[0].update(smoke=True),lambda rows:rows[0]['measurement'].update(p99=1501)):
+            self.p01_fixture(mutate)
+            with self.assertRaises(ValueError):verify_p01(self.folder)
 
     def test_missing_business_stage_is_rejected(self):
         row = {'stage': 'Phase3', 'passed': 93, 'evidence': str(ROOT / 'evidence/phase3/20261202-220233-251')}
@@ -86,7 +104,6 @@ class AcceptanceGateTest(unittest.TestCase):
     def fault_fixture(self):
         self.write('summary.json', {'passed': True, 'cleanupExitCode': 0})
         rows = {f'F{i:02}': {'status': 'passed', 'checks': [{'label': 'fixture'}]} for i in range(1, 20)}
-        rows['F17'] = {'status': 'requires_current_business_suite', 'checks': []}
         self.write('fault-results.json', rows)
         (self.folder / 'invariants.tsv').write_text('\n'.join(name + '\t0' for name in sorted(INVARIANTS)), encoding='utf-8')
         return rows
@@ -119,7 +136,7 @@ class AcceptanceGateTest(unittest.TestCase):
             verify_faults(self.folder)
 
     def test_every_missing_timing_entry_has_an_executable_case(self):
-        self.assertEqual({f'f{i:02}' for i in range(1, 20) if i != 17},
+        self.assertEqual({f'f{i:02}' for i in range(1, 20)},
                          {name for name in vars(FaultCases) if len(name) == 3 and name.startswith('f') and name[1:].isdigit()})
 
     def test_acceptance_harness_only_change_can_reuse_business(self):
@@ -172,6 +189,33 @@ class AcceptanceGateTest(unittest.TestCase):
         for artifact in compiled['artifacts']:
             artifact['sha256'] = 'different-zip-timestamp'
         self.assertTrue(verify_resume_business(folder, source, compiled)['passed'])
+
+    def recovery_fixture(self):
+        folder=self.folder/'evidence/phase8/faults-recovery-20261204-000000-000'
+        folder.mkdir(parents=True)
+        artifact={'verified':True,'artifacts':[{'service':'reserve-service','sha256':'jar','content_sha256':'app','common_content_sha256':'common'}]}
+        source={'files':[]}
+        rows={name:{'status':'passed','checks':[{'label':'real queue proof'}]} for name in ('REQUESTS','ROOMS','CLOSE','CHANNEL','FUNDS','RESULTS','EFFECTS','ARCHIVE','MARKETING')}
+        for name,value in {'summary.json':{'passed':True,'cleanupExitCode':0},'recovery-results.json':rows,
+                           'application-artifacts.json':artifact,'source-identity.json':source,'deployed-jar-sha256.json':{'reserve-service':'jar'}}.items():
+            (folder/name).write_text(json.dumps(value),encoding='utf-8')
+        return folder,artifact,source
+
+    def test_recovery_requires_every_queue_and_matching_actual_jars(self):
+        folder,artifact,source=self.recovery_fixture()
+        with patch('finalize_acceptance.ROOT',self.folder):
+            self.assertTrue(verify_recovery(folder,artifact,source)['passed'])
+            (folder/'deployed-jar-sha256.json').write_text(json.dumps({'reserve-service':'different'}))
+            with self.assertRaises(ValueError):verify_recovery(folder,artifact,source)
+
+    def test_recovery_cannot_inherit_a_different_application_or_missing_queue(self):
+        folder,artifact,source=self.recovery_fixture()
+        with patch('finalize_acceptance.ROOT',self.folder):
+            changed=copy.deepcopy(artifact);changed['artifacts'][0]['content_sha256']='new-business'
+            with self.assertRaises(ValueError):verify_recovery(folder,changed,source)
+            rows=load(folder/'recovery-results.json');rows['FUNDS']['status']='not_run'
+            (folder/'recovery-results.json').write_text(json.dumps(rows))
+            with self.assertRaises(ValueError):verify_recovery(folder,artifact,source)
 
 
 if __name__ == '__main__':

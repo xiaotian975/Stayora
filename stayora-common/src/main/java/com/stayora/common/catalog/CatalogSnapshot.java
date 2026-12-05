@@ -8,6 +8,11 @@ public final class CatalogSnapshot {
     public long hotelId;
     public long version;
     public long priceMinor;
+    public int maxGuests = 2;
+    public long hourlyPriceMinor;
+    public long packagePriceMinor;
+    public String packageName = "";
+    public String packageDescription = "";
     public boolean enabled;
     public List<Room> rooms = new ArrayList<>();
 

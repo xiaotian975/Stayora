@@ -11,4 +11,6 @@ public interface EventHandler {
         return null;
     }
     void handle(EventEnvelope event);
+    /** Verify a durable business projection in addition to its inbox receipt. */
+    default boolean hasBusinessResult(EventEnvelope event) { return true; }
 }

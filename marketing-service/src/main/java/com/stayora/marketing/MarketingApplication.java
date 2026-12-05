@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 
 @SpringBootApplication
-@Import({RequestIdFilter.class, StayoraSecurity.class, MessagingConfiguration.class})
+@Import({RequestIdFilter.class, StayoraSecurity.class, MessagingConfiguration.class, com.stayora.common.traffic.TrafficControl.class})
 public class MarketingApplication {
     public static void main(String[] args) {
         SpringApplication.run(MarketingApplication.class, args);

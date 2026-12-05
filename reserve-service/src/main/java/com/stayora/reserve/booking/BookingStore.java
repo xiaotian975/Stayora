@@ -56,13 +56,15 @@ public class BookingStore {
         }
         try {
             long timestamp = now();
-            if (!StayDates.validRange(input.startDate, input.endDate, true,
+            if ("HOURLY".equals(input.bookingType) ? !input.validAt(Clock.fixed(Instant.ofEpochMilli(timestamp), ZoneOffset.UTC))
+                    : !StayDates.validRange(input.startDate, input.endDate, true,
                     Clock.fixed(Instant.ofEpochMilli(timestamp), ZoneOffset.UTC))) {
                 throw new BookingFailure(400, "INVALID_ARGUMENT");
             }
             if (state.startMs - timestamp < 1800000) {
                 throw new BookingFailure(400, "CHECK_IN_TOO_SOON");
             }
+            productPrice(input);
             List<Long> rooms = candidates(state);
             if (rooms.isEmpty()) {
                 throw new BookingFailure(409, "NO_AVAILABILITY");
@@ -200,9 +202,11 @@ public class BookingStore {
         Coupon coupon = validCoupon(current, input.couponCode, timestamp);
         long original;
         try {
-            original = Math.multiplyExact(prices.get(0), input.nights());
+            original = productPrice(input);
         } catch (ArithmeticException overflow) {
             throw new BookingFailure(409, "INVALID_ROOM_PRICE");
+        } catch (IllegalArgumentException invalid) {
+            throw new BookingFailure(409, invalid.getMessage());
         }
         long discount = coupon == null ? 0 : Math.min(original - 1, coupon.discount);
         String orderNo = UUID.randomUUID().toString();
@@ -227,6 +231,10 @@ public class BookingStore {
                 original - discount, new SqlParameterValue(Types.BIGINT, coupon == null ? null : coupon.id));
 
         Long orderId = jdbc.queryForObject("SELECT id FROM orders WHERE order_no=?", Long.class, orderNo);
+        jdbc.update("INSERT INTO order_stay_detail(order_no,booking_type,adults,children,package_name,package_description) "
+                        + "SELECT ?,?,?,?,IF(?='PACKAGE',package_name,''),IF(?='PACKAGE',package_description,'') "
+                        + "FROM room_type_directory WHERE id=?",
+                orderNo, input.bookingType, input.adults, input.children, input.bookingType, input.bookingType, current.typeId);
         jdbc.update("INSERT INTO order_identity(id,order_no) VALUES(?,?)", orderId, orderNo);
         jdbc.update("INSERT INTO room_occupancy(room_id,start_ms,end_ms,order_id,attempt_token) VALUES(?,?,?,?,?)",
                 current.roomId, current.startMs, current.endMs, orderId, current.attemptToken);
@@ -242,6 +250,20 @@ public class BookingStore {
                 new Outbox.NewEvent("ORDER_CLOSE_DUE", orderNo, event, closeDelayLevel),
                 new Outbox.NewEvent("ROOM_OCCUPANCY_CHANGED", orderNo, event, 0)));
         return true;
+    }
+
+    long productPrice(BookingInput input) {
+        List<java.util.Map<String, Object>> products = jdbc.queryForList(
+                "SELECT price_minor,max_guests,hourly_price_minor,package_price_minor FROM room_type_directory "
+                        + "WHERE id=? AND hotel_id=? AND enabled=TRUE", input.roomTypeId, input.hotelId);
+        if (products.isEmpty()) throw new BookingFailure(404, "ROOM_TYPE_NOT_FOUND");
+        java.util.Map<String, Object> product = products.get(0);
+        try {
+            return input.price(((Number) product.get("price_minor")).longValue(),
+                    ((Number) product.get("hourly_price_minor")).longValue(),
+                    ((Number) product.get("package_price_minor")).longValue(), ((Number) product.get("max_guests")).intValue());
+        } catch (ArithmeticException overflow) { throw new BookingFailure(409, "INVALID_ROOM_PRICE"); }
+        catch (IllegalArgumentException invalid) { throw new BookingFailure(409, invalid.getMessage()); }
     }
 
     @Transactional
@@ -269,21 +291,23 @@ public class BookingStore {
     }
 
     public OrderView order(long userId, String orderNo) {
-        List<OrderView> rows = jdbc.query("SELECT * FROM order_record WHERE user_id=? AND order_no=?",
+        List<OrderView> rows = jdbc.query("SELECT o.*,COALESCE(d.booking_type,'OVERNIGHT') AS booking_type,"
+                        + "COALESCE(d.adults,2) AS adults,COALESCE(d.children,0) AS children,"
+                        + "COALESCE(d.package_name,'') AS package_name,COALESCE(d.package_description,'') AS package_description "
+                        + "FROM order_record o LEFT JOIN order_stay_detail d ON d.order_no=o.order_no WHERE o.user_id=? AND o.order_no=?",
                 (row, number) -> new OrderView(row), userId, orderNo);
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    List<Long> expiredRequests() {
-        long timestamp = now();
-        return jdbc.queryForList("SELECT id FROM booking_request WHERE status='PROCESSING' "
+    List<Long> expiredRequests(long timestamp, long afterId) {
+        return jdbc.queryForList("SELECT id FROM booking_request WHERE status='PROCESSING' AND id>? "
                         + "AND (processing_deadline_ms<=? OR attempt_deadline_ms<=?) ORDER BY id LIMIT 50",
-                Long.class, timestamp, timestamp);
+                Long.class, afterId, timestamp, timestamp);
     }
 
-    List<BookingState> pendingReleases() {
-        return jdbc.query("SELECT * FROM booking_request WHERE release_pending=TRUE ORDER BY id LIMIT 50",
-                (row, number) -> new BookingState(row));
+    List<BookingState> pendingReleases(long afterId) {
+        return jdbc.query("SELECT * FROM booking_request WHERE release_pending=TRUE AND id>? ORDER BY id LIMIT 50",
+                (row, number) -> new BookingState(row), afterId);
     }
 
     void confirmRelease(BookingState state) {
@@ -348,6 +372,13 @@ public class BookingStore {
         public final long amountMinor;
         public final String currency;
         public final String expiresAt;
+        public final String bookingType;
+        public final int adults;
+        public final int children;
+        public final String startsAt;
+        public final String endsAt;
+        public final String packageName;
+        public final String packageDescription;
 
         OrderView(ResultSet row) throws SQLException {
             paymentStatus = row.getString("payment_status");
@@ -365,6 +396,13 @@ public class BookingStore {
             amountMinor = row.getLong("payable_amount_minor");
             currency = row.getString("currency");
             expiresAt = Instant.ofEpochMilli(row.getLong("expires_ms")).toString();
+            bookingType = row.getString("booking_type");
+            adults = row.getInt("adults");
+            children = row.getInt("children");
+            startsAt = Instant.ofEpochMilli(row.getLong("checkin_ms")).atZone(StayDates.ZONE).toOffsetDateTime().toString();
+            endsAt = Instant.ofEpochMilli(row.getLong("checkout_ms")).atZone(StayDates.ZONE).toOffsetDateTime().toString();
+            packageName = row.getString("package_name");
+            packageDescription = row.getString("package_description");
         }
     }
 }

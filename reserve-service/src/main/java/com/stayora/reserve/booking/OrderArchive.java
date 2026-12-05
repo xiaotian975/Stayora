@@ -29,9 +29,20 @@ class OrderArchive {
         if (!enabled) {
             return 0;
         }
+        long cutoff = jdbc.queryForObject(
+                "SELECT CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED)-7776000000", Long.class);
+        long deadline = System.nanoTime() + 2000000000L;
+        int total = 0;
+        for (int page = 0; page < 100 && System.nanoTime() < deadline; page++) {
+            int count = batch(cutoff);
+            total += count;
+            if (count == 0) break;
+        }
+        return total;
+    }
+
+    private int batch(long cutoff) {
         return tx.execute(status -> {
-            long cutoff = jdbc.queryForObject(
-                    "SELECT CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED)-7776000000", Long.class);
             List<Long> candidates = jdbc.queryForList("SELECT o.id FROM orders o WHERE o.status IN "
                             + "('CANCELLED','CLOSED_TIMEOUT','COMPLETED') AND o.terminal_ms>0 AND o.terminal_ms<? "
                             + "AND o.checkout_ms<? AND o.refund_status IN ('NONE','REFUNDED') "

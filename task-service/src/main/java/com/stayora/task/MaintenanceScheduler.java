@@ -36,7 +36,7 @@ class MaintenanceScheduler {
                          @Value("${STAYORA_RESERVE_URL:http://127.0.0.1:18183}") String reserve,
                          @Value("${STAYORA_PAY_URL:http://127.0.0.1:18184}") String pay) {
         this.jdbc = jdbc;
-        this.http = builder.setConnectTimeout(Duration.ofSeconds(2)).setReadTimeout(Duration.ofSeconds(25)).build();
+        this.http = builder.setConnectTimeout(Duration.ofSeconds(2)).setReadTimeout(Duration.ofSeconds(45)).build();
         this.peer = new PaymentPeer(secret);
         this.reserve = reserve;
         this.pay = pay;

@@ -61,11 +61,16 @@ class DrawService {
         if (token != null) {
             try {
                 finish(number);
-            } catch (JedisException | org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException failure) {
+            } catch (JedisException | org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException | ResponseStatusException failure) {
+                if(failure instanceof ResponseStatusException && !((ResponseStatusException)failure).getStatus().is5xxServerError())throw (ResponseStatusException)failure;
                 LOG.warn("Draw deferred order={} reason={}", number, failure.toString());
             }
         }
         return view(number, user);
+    }
+
+    boolean projectionAtLeast(String number,long user,long version) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM draw_order WHERE order_no=? AND user_id=? AND order_version>=?",Long.class,number,user,version)>0;
     }
 
     DrawView view(String number, long user) {
@@ -135,18 +140,19 @@ class DrawService {
         if (!enabled) {
             return;
         }
-        List<String> pending = jdbc.queryForList("SELECT order_no FROM draw_attempt WHERE result='PROCESSING' "
-                + "AND next_attempt_ms<=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 ORDER BY next_attempt_ms,order_no LIMIT 16",
-                String.class);
-        for (String number : pending) {
+        long cutoff = jdbc.queryForObject("SELECT UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000", Long.class);
+        com.stayora.common.BatchDrain.run(2000, () -> jdbc.queryForList("SELECT order_no FROM draw_attempt WHERE result='PROCESSING' "
+                + "AND next_attempt_ms<=? ORDER BY next_attempt_ms,order_no LIMIT 16", String.class, cutoff), number -> {
             try {
                 finish(number);
+                jdbc.update("UPDATE draw_attempt SET next_attempt_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+15000 "
+                        + "WHERE order_no=? AND activity_id=? AND result='PROCESSING'", number, ACTIVITY);
             } catch (RuntimeException failure) {
                 jdbc.update("UPDATE draw_attempt SET next_attempt_ms=UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000+15000 "
                         + "WHERE order_no=? AND activity_id=? AND result='PROCESSING'", number, ACTIVITY);
                 LOG.warn("Draw retry pending order={} reason={}", number, failure.toString());
             }
-        }
+        });
     }
 
     @Scheduled(fixedDelayString = "${STAYORA_DRAW_RECONCILE_MS:30000}")

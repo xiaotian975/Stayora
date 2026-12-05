@@ -16,6 +16,10 @@ class ReserveEventHandlers {
         return new EventHandler() {
             @Override public String group() { return "stayora-reserve-capture"; }
             @Override public String tags() { return "PAYMENT_CAPTURED"; }
+            @Override public boolean hasBusinessResult(EventEnvelope event) {
+                try {return orders.captureRecorded(json.readValue(event.payload,Capture.class).tradeNo);}
+                catch(JsonProcessingException invalid){throw new IllegalArgumentException("Invalid capture probe",invalid);}
+            }
             @Override public void handle(EventEnvelope event) {
                 try {
                     Capture capture = json.readValue(event.payload, Capture.class);
@@ -39,6 +43,7 @@ class ReserveEventHandlers {
             @Override public String tags() { return "ORDER_CLOSE_DUE"; }
             @Override public String topic() { return RocketEvents.CLOSE_TOPIC; }
             @Override public void handle(EventEnvelope event) { orders.closeIfDue(event.aggregateId); }
+            @Override public boolean hasBusinessResult(EventEnvelope event) {return orders.closeResultExists(event.aggregateId);}
         };
     }
 }

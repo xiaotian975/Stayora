@@ -18,15 +18,187 @@
 
 ## 前端界面
 
-以下截图按页面浏览顺序展示搜索区、酒店列表中段、列表底部和房型详情弹窗。酒店目录共 5 家，向下滚动可查看完整列表。
+**2026-12-05 已重新截图：** 以下为当前代码连接真实后端的页面，共 37 张，覆盖桌面完整首页、各类住宿预订、账号业务、运营管理六个页面及移动端。首页包含全部 5 家酒店与页脚；长列表、表单和事件结果另拍完整弹窗，避免只截到上半部分。
 
-![Stayora 酒店首页与搜索区](docs/screenshots/stayora-hotel-ui.png)
+![当前 Stayora 完整首页：搜索、位置、五家酒店与页脚](docs/screenshots/20261205/01-home-full.png)
 
-![Stayora 酒店列表中段](docs/screenshots/stayora-hotel-list-middle.png)
+[完整截图目录与说明](docs/screenshots/20261205/README.md) · [截图清单与校验](docs/screenshots/20261205/capture-manifest.json)
 
-![Stayora 酒店列表底部与页脚](docs/screenshots/stayora-hotel-list-bottom.png)
+展开以下分组查看各功能，点击图片可查看原图。支付、发券和抽奖使用真实演示接口；本次抽奖结果为未中奖，民宿目录按实际空目录提示展示。截图记录不同操作时刻，不代替完整性能验收结论。
 
-![Stayora 酒店详情与房型选择弹窗](docs/screenshots/stayora-hotel-detail.png)
+<details>
+<summary>搜索、筛选与目录（5 张）</summary>
+
+**首页搜索、成人儿童人数、附近范围与参考位置**
+
+![首页搜索、成人儿童人数、附近范围与参考位置](docs/screenshots/20261205/02-home-search.png)
+
+**附近范围、名称和标签组合搜索**
+
+![附近范围、名称和标签组合搜索](docs/screenshots/20261205/25-nearby-search.png)
+
+**价格优先排序与完整五家酒店**
+
+![价格优先排序与完整五家酒店](docs/screenshots/20261205/26-price-sort.png)
+
+**酒店名称排序与完整五家酒店**
+
+![酒店名称排序与完整五家酒店](docs/screenshots/20261205/27-name-sort.png)
+
+**民宿入口的真实空目录提示**
+
+![民宿入口的真实空目录提示](docs/screenshots/20261205/30-homestay-empty.png)
+
+</details>
+
+<details>
+<summary>房型、日历、钟点房与酒店套餐（7 张）</summary>
+
+**酒店照片、可订房型、容量与实时报价**
+
+![酒店照片、可订房型、容量与实时报价](docs/screenshots/20261205/03-hotel-rooms.png)
+
+**14 天逐日价格、剩余库存及前后翻页**
+
+![14 天逐日价格、剩余库存及前后翻页](docs/screenshots/20261205/04-daily-calendar.png)
+
+**钟点房搜索：2 成人 1 儿童及 4 小时时段**
+
+![钟点房搜索：2 成人 1 儿童及 4 小时时段](docs/screenshots/20261205/10-hourly-search.png)
+
+**钟点房按入住人数筛选后的房型与每小时价格**
+
+![钟点房按入住人数筛选后的房型与每小时价格](docs/screenshots/20261205/11-hourly-rooms.png)
+
+**钟点房日期、时段、人数与按小时总价**
+
+![钟点房日期、时段、人数与按小时总价](docs/screenshots/20261205/12-hourly-confirm.png)
+
+**酒店套餐名称、包含内容和按晚报价**
+
+![酒店套餐名称、包含内容和按晚报价](docs/screenshots/20261205/13-package-rooms.png)
+
+**酒店套餐预订确认**
+
+![酒店套餐预订确认](docs/screenshots/20261205/14-package-confirm.png)
+
+</details>
+
+<details>
+<summary>选券、下单与支付（6 张）</summary>
+
+**标准过夜房预订确认和优惠券入口**
+
+![标准过夜房预订确认和优惠券入口](docs/screenshots/20261205/06-booking-confirm.png)
+
+**预订选券、金额和有效期**
+
+![预订选券、金额和有效期](docs/screenshots/20261205/07-coupon-selection.png)
+
+**真实提交后的预订成功结果及订单号**
+
+![真实提交后的预订成功结果及订单号](docs/screenshots/20261205/08-booking-created.png)
+
+**选券后的待支付单与支付截止时间**
+
+![选券后的待支付单与支付截止时间](docs/screenshots/20261205/09-payment.png)
+
+**酒店套餐的待支付单**
+
+![酒店套餐的待支付单](docs/screenshots/20261205/09b-package-payment.png)
+
+**运营模拟扣款后的已支付状态**
+
+![运营模拟扣款后的已支付状态](docs/screenshots/20261205/09c-payment-captured.png)
+
+</details>
+
+<details>
+<summary>账号、订单、优惠券、抽奖与退款（9 张）</summary>
+
+**账号登录**
+
+![账号登录](docs/screenshots/20261205/05-login.png)
+
+**账号入口：我的订单、优惠券及退出登录**
+
+![账号入口：我的订单、优惠券及退出登录](docs/screenshots/20261205/29-account-menu.png)
+
+**完整订单列表、不同状态操作与下一页按钮**
+
+![完整订单列表、不同状态操作与下一页按钮](docs/screenshots/20261205/15-orders-list.png)
+
+**已支付订单详情、人数、优惠及资金状态**
+
+![已支付订单详情、人数、优惠及资金状态](docs/screenshots/20261205/16-order-detail.png)
+
+**个人优惠券列表和使用状态**
+
+![个人优惠券列表和使用状态](docs/screenshots/20261205/18-coupons-wallet.png)
+
+**已支付订单的抽奖资格与开始按钮**
+
+![已支付订单的抽奖资格与开始按钮](docs/screenshots/20261205/17a-draw-eligibility.png)
+
+**实际抽奖结果：本次未中奖**
+
+![实际抽奖结果：本次未中奖](docs/screenshots/20261205/17b-draw-result.png)
+
+**取消后的订单详情和已退款状态**
+
+![取消后的订单详情和已退款状态](docs/screenshots/20261205/33-cancel-refund.png)
+
+**预订、订单、模拟支付及住客人数帮助**
+
+![预订、订单、模拟支付及住客人数帮助](docs/screenshots/20261205/28-booking-help.png)
+
+</details>
+
+<details>
+<summary>运营管理全部六个页面（7 张）</summary>
+
+**订单查询、模拟支付与订单操作**
+
+![订单查询、模拟支付与订单操作](docs/screenshots/20261205/19-operator-orders.png)
+
+**已支付订单的离店结算操作入口**
+
+![已支付订单的离店结算操作入口](docs/screenshots/20261205/19b-operator-checkout.png)
+
+**酒店资料、房型价格和容量、套餐内容及物理房间完整表单**
+
+![酒店资料、房型价格和容量、套餐内容及物理房间完整表单](docs/screenshots/20261205/20-operator-catalog.png)
+
+**优惠券模板、定向发放与真实发放回执**
+
+![优惠券模板、定向发放与真实发放回执](docs/screenshots/20261205/21-operator-coupons.png)
+
+**资金核验状态、原因、时间及巡检入口**
+
+![资金核验状态、原因、时间及巡检入口](docs/screenshots/20261205/22-operator-funds.png)
+
+**完整巡检记录表格与分页按钮**
+
+![完整巡检记录表格与分页按钮](docs/screenshots/20261205/23-operator-maintenance.png)
+
+**事件状态、业务结果核验、原编号重投及消费失败记录**
+
+![事件状态、业务结果核验、原编号重投及消费失败记录](docs/screenshots/20261205/24-operator-events.png)
+
+</details>
+
+<details>
+<summary>移动端（2 张）</summary>
+
+**390 像素宽移动端完整首页、五家酒店和页脚**
+
+![390 像素宽移动端完整首页、五家酒店和页脚](docs/screenshots/20261205/31-mobile-home.png)
+
+**移动端房型详情和日历入口**
+
+![移动端房型详情和日历入口](docs/screenshots/20261205/32-mobile-room.png)
+
+</details>
 
 前端位于 [`frontend/`](frontend/)。游客无需登录即可浏览 5 家演示酒店、房型和起价，并可按推荐、价格或名称排序。页面显示福州中心参考位置和酒店直线距离；点击“定位我的位置”并允许浏览器定位后，会按当前位置更新距离及推荐顺序。距离为直线估算，不代表驾车路线。
 

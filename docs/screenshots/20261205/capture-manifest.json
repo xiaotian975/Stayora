@@ -1,0 +1,289 @@
+{
+  "capturedOn": "2026-12-05",
+  "sourceCommitBeforeCapture": "3d1c80211fa7e499b02c2fb612c510b848ea1a05",
+  "capture": "Actual Chrome browser against localhost frontend and Java services",
+  "screenshotCount": 37,
+  "fullDesktopViewport": {
+    "width": 1440,
+    "height": 1080
+  },
+  "mobileViewport": {
+    "width": 390,
+    "height": 844
+  },
+  "panelCapture": "Complete visible panel; browser viewport enlarged for long scrollable panels",
+  "usesMockedHttpResponses": false,
+  "frontendRegressionChecks": {
+    "passed": 13,
+    "failed": 0
+  },
+  "fullProjectAcceptance": false,
+  "sourceFiles": {
+    "frontend/index.html": "a989e22b8d0f44cce8acf972ad89a643df33545c3e02f2f568ddaddf5ecbce63",
+    "frontend/src/main.js": "0b42b9ed7e2f89a65642fa2cc269a9d8f24a83dd6ec4c08987f32cb6e76fffdd",
+    "frontend/src/workspace.js": "aba75a44dca0d596ae811f9e1dfdeef56911406ece42e60261cc37337303957f",
+    "frontend/src/style.css": "f8eabe39cedb5254e2514875c12005a087dbc0a439ea7880d9f22134388ba875",
+    "frontend/src/workspace.css": "08096232008c06b609c12682123f0241aeb826d51e4c719b39d2886c33bcfa8c"
+  },
+  "files": [
+    {
+      "file": "01-home-full.png",
+      "label": "完整桌面首页：导航、搜索、位置、五家酒店与页脚",
+      "width": 1440,
+      "height": 1611,
+      "sha256": "efe85747ee6b8f904f4374d834b42cc011d1d1610d1902732ed1f74a25b48246"
+    },
+    {
+      "file": "02-home-search.png",
+      "label": "首页搜索、成人儿童人数、附近范围与参考位置",
+      "width": 1440,
+      "height": 1080,
+      "sha256": "16f672c22d63d09da3d0b997c428d53c9c9512b663572d7d0b0974b3f0cb7fdd"
+    },
+    {
+      "file": "25-nearby-search.png",
+      "label": "附近范围、名称和标签组合搜索",
+      "width": 1440,
+      "height": 1080,
+      "sha256": "526ba5320b6d216f4e59379711f06384731e02d8557b1f8bf0a99f155d17ffbd"
+    },
+    {
+      "file": "26-price-sort.png",
+      "label": "价格优先排序与完整五家酒店",
+      "width": 1440,
+      "height": 1611,
+      "sha256": "bf9146b0cbc9d60019efd68bd3d1d8dfd61be1f59ff7ad08d3f8dfb00d5c8b37"
+    },
+    {
+      "file": "27-name-sort.png",
+      "label": "酒店名称排序与完整五家酒店",
+      "width": 1440,
+      "height": 1611,
+      "sha256": "a9b51c4de6f7155fe3ba852dc3875107f8aec985982797e35227a4799a705d85"
+    },
+    {
+      "file": "30-homestay-empty.png",
+      "label": "民宿入口的真实空目录提示",
+      "width": 1440,
+      "height": 1080,
+      "sha256": "222aeb51243f708e0618c703cc3de8368d2f61b07aa988366dea3903d92204b5"
+    },
+    {
+      "file": "03-hotel-rooms.png",
+      "label": "酒店照片、可订房型、容量与实时报价",
+      "width": 520,
+      "height": 504,
+      "sha256": "22192d355e87c7f722e314a1f66edab23fc504cf36bd796ffeb24097a5c10159"
+    },
+    {
+      "file": "04-daily-calendar.png",
+      "label": "14 天逐日价格、剩余库存及前后翻页",
+      "width": 960,
+      "height": 480,
+      "sha256": "ad49fd1243009237ec839a6edeb84e35cf168f11960602c89c4c4094fc63dbb1"
+    },
+    {
+      "file": "10-hourly-search.png",
+      "label": "钟点房搜索：2 成人 1 儿童及 4 小时时段",
+      "width": 1440,
+      "height": 1080,
+      "sha256": "35686bd37fc45ebf781815eb882f01bfdb61923277c71b71c1b91602afdfae98"
+    },
+    {
+      "file": "11-hourly-rooms.png",
+      "label": "钟点房按入住人数筛选后的房型与每小时价格",
+      "width": 520,
+      "height": 436,
+      "sha256": "ec33e0d1583e08ba3cec2b91a75847e5de8606e90a6ec6ba9aa8e558a34a36ac"
+    },
+    {
+      "file": "12-hourly-confirm.png",
+      "label": "钟点房日期、时段、人数与按小时总价",
+      "width": 520,
+      "height": 460,
+      "sha256": "c1ef67fc5a80241657c6bfcf9512b784006a15f01d9fef44f59acdf82098e112"
+    },
+    {
+      "file": "13-package-rooms.png",
+      "label": "酒店套餐名称、包含内容和按晚报价",
+      "width": 520,
+      "height": 534,
+      "sha256": "da6517b60336ce33ab01dabc18903dbd6b096ef405bc4fc0ddc317c7b9bc8930"
+    },
+    {
+      "file": "14-package-confirm.png",
+      "label": "酒店套餐预订确认",
+      "width": 520,
+      "height": 460,
+      "sha256": "aa1ea907aa09948e3a6adec457e274018a3e99c759717cbc54142db1473af0ac"
+    },
+    {
+      "file": "06-booking-confirm.png",
+      "label": "标准过夜房预订确认和优惠券入口",
+      "width": 520,
+      "height": 460,
+      "sha256": "4d089e73e232c376a55138b79286cfc7e8b952cb16fa2115925c8dadf27d58ab"
+    },
+    {
+      "file": "07-coupon-selection.png",
+      "label": "预订选券、金额和有效期",
+      "width": 520,
+      "height": 782,
+      "sha256": "34b108d644a5506f020a71d89aa0b6c6e1a5d5180261a4a7949f8ef618462ed6"
+    },
+    {
+      "file": "08-booking-created.png",
+      "label": "真实提交后的预订成功结果及订单号",
+      "width": 520,
+      "height": 336,
+      "sha256": "39a850b6172b231e71162cb7b1a656ae8e5f7b3cd9c5c058b16313cb06e89150"
+    },
+    {
+      "file": "09-payment.png",
+      "label": "选券后的待支付单与支付截止时间",
+      "width": 520,
+      "height": 426,
+      "sha256": "859807812f6b928bfd8200664f5c910901f55ca75bf98bf1a050c32237a6ac5e"
+    },
+    {
+      "file": "09b-package-payment.png",
+      "label": "酒店套餐的待支付单",
+      "width": 520,
+      "height": 426,
+      "sha256": "0e0ca708c466bb5f5af3afcff300655cf1694b568204c028f35e22fef19935fe"
+    },
+    {
+      "file": "09c-payment-captured.png",
+      "label": "运营模拟扣款后的已支付状态",
+      "width": 520,
+      "height": 426,
+      "sha256": "88b0e6dfe873f668a6bbc5859160f4f62d995122663923874ee03883f73f2707"
+    },
+    {
+      "file": "05-login.png",
+      "label": "账号登录",
+      "width": 520,
+      "height": 415,
+      "sha256": "26ed689197fbce0b0412daf11777d8bccd79039af4e960a8c0f52f65f1990108"
+    },
+    {
+      "file": "29-account-menu.png",
+      "label": "账号入口：我的订单、优惠券及退出登录",
+      "width": 520,
+      "height": 288,
+      "sha256": "550a92fd331d77ef7a2a64fb77bb2220416027eac3d1ddfd01c20311b44ac674"
+    },
+    {
+      "file": "15-orders-list.png",
+      "label": "完整订单列表、不同状态操作与下一页按钮",
+      "width": 960,
+      "height": 2063,
+      "sha256": "0336e0a0970e2834e9b9a19719b7c34e8acb200d3ee22889c6021706c6fc4ccb"
+    },
+    {
+      "file": "16-order-detail.png",
+      "label": "已支付订单详情、人数、优惠及资金状态",
+      "width": 520,
+      "height": 534,
+      "sha256": "8b875d5ebf5b0f8d60901790e6c6e212d1436984d2d850a61a63189c657fa232"
+    },
+    {
+      "file": "18-coupons-wallet.png",
+      "label": "个人优惠券列表和使用状态",
+      "width": 520,
+      "height": 956,
+      "sha256": "55c64acaa90c3a1e13dd132f197c1e290ac84acdd243048003682d748fa977a0"
+    },
+    {
+      "file": "17a-draw-eligibility.png",
+      "label": "已支付订单的抽奖资格与开始按钮",
+      "width": 520,
+      "height": 382,
+      "sha256": "fbc6820645fc09ba570997093f8acf53537c87c62f2fb8051abd01acefd89c7d"
+    },
+    {
+      "file": "17b-draw-result.png",
+      "label": "实际抽奖结果：本次未中奖",
+      "width": 520,
+      "height": 374,
+      "sha256": "147b066cedc885df6869f12b9ab00bd40daf34d49611c2b188fef067b7c8226b"
+    },
+    {
+      "file": "33-cancel-refund.png",
+      "label": "取消后的订单详情和已退款状态",
+      "width": 520,
+      "height": 534,
+      "sha256": "062c8cdb4462394fedf5276f2922ae83c337a80a581385b315b2b8bc60710563"
+    },
+    {
+      "file": "28-booking-help.png",
+      "label": "预订、订单、模拟支付及住客人数帮助",
+      "width": 520,
+      "height": 460,
+      "sha256": "9c678261ea542581cb56a8d0498bcfbad3d9f6c088dccffc586ea86fdba52f35"
+    },
+    {
+      "file": "19-operator-orders.png",
+      "label": "订单查询、模拟支付与订单操作",
+      "width": 960,
+      "height": 1076,
+      "sha256": "fe04929aa8a223c41f3f09a8abf63d5498951d327cf11e35f75969fd403af7eb"
+    },
+    {
+      "file": "19b-operator-checkout.png",
+      "label": "已支付订单的离店结算操作入口",
+      "width": 960,
+      "height": 1111,
+      "sha256": "3e3e21ef6727ebdf8fe0525d3a6b1039eb078b2e1e9b83d96ce34617371fba6e"
+    },
+    {
+      "file": "20-operator-catalog.png",
+      "label": "酒店资料、房型价格和容量、套餐内容及物理房间完整表单",
+      "width": 960,
+      "height": 1186,
+      "sha256": "b2d706004985aefd76c1f250c118776ec3b3f5abe7b774134fafef541251c268"
+    },
+    {
+      "file": "21-operator-coupons.png",
+      "label": "优惠券模板、定向发放与真实发放回执",
+      "width": 960,
+      "height": 508,
+      "sha256": "52f73f54f99676e37a5cbaeba5cce3ce156b16d797b005193c14e1eeb839c456"
+    },
+    {
+      "file": "22-operator-funds.png",
+      "label": "资金核验状态、原因、时间及巡检入口",
+      "width": 960,
+      "height": 576,
+      "sha256": "4cdc293a3d7f3206df40d905bf4b02aba45886624835a769cd7e6bd75ee2202a"
+    },
+    {
+      "file": "23-operator-maintenance.png",
+      "label": "完整巡检记录表格与分页按钮",
+      "width": 960,
+      "height": 2186,
+      "sha256": "fa4ec607adbd5b04e1f3fadc7a8f721f8a161d34140579d7e181e5ad6182f6d5"
+    },
+    {
+      "file": "24-operator-events.png",
+      "label": "事件状态、业务结果核验、原编号重投及消费失败记录",
+      "width": 960,
+      "height": 1042,
+      "sha256": "887eb24ca885ddedf866371891ee1d865bd82077cb388c07a462e924866a7c28"
+    },
+    {
+      "file": "31-mobile-home.png",
+      "label": "390 像素宽移动端完整首页、五家酒店和页脚",
+      "width": 390,
+      "height": 1875,
+      "sha256": "10b1c9c736b1adeb8904335e0f1b16f4cfcdf2b712e98b337d08a7ae1f7baa3e"
+    },
+    {
+      "file": "32-mobile-room.png",
+      "label": "移动端房型详情和日历入口",
+      "width": 350,
+      "height": 478,
+      "sha256": "473656a8a71e48672e6289ee38a3ecc2014d1874655d6af4099333efcd240027"
+    }
+  ]
+}
